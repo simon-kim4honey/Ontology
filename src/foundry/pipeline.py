@@ -34,7 +34,7 @@ class RunResult:
 
 
 def _input_hash(project: Project, sources: list[SourceInput], mapping: dict, core: CorePackage,
-                extra_packages: list[dict], data_base: str) -> str:
+                extra_packages: list[dict], data_base: str, extension: dict | None = None) -> str:
     payload = {
         "project": [project.project_id, project.mode], "data_base": data_base, "compiler": __version__,
         "sources": sorted([s.logical_table, s.key_namespace, s.origin, hashlib.sha256(s.data).hexdigest()]
@@ -43,18 +43,21 @@ def _input_hash(project: Project, sources: list[SourceInput], mapping: dict, cor
         "core": [core.package_id, core.version, core.content_sha256],
         "packages": extra_packages,
     }
+    if extension is not None:  # T1 입력 해시는 그대로 유지
+        payload["extension"] = hashlib.sha256(dumps(extension)).hexdigest()
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()
 
 
 def run_pipeline(project: Project, sources: list[SourceInput], mapping: dict, core: CorePackage, *,
                  coverage: dict | None = None, regression_dataset: str | None = None,
                  data_base: str = DEFAULT_DATA_BASE, extra_packages: list[dict] | None = None,
-                 tamper=None) -> RunResult:
-    """tamper: 테스트 전용 훅(컴파일 결과 변조). 제품 경로에서는 None."""
+                 tamper=None, extension: dict | None = None, approval_issues: list[Issue] | None = None) -> RunResult:
+    """tamper: 테스트 전용 훅(컴파일 결과 변조). 제품 경로에서는 None.
+    extension/approval_issues: T2 후보 조립 결과(foundry.mapping.extension.assemble)."""
     extra_packages = extra_packages or []
-    input_hash = _input_hash(project, sources, mapping, core, extra_packages, data_base)
+    input_hash = _input_hash(project, sources, mapping, core, extra_packages, data_base, extension)
     run_id = "run-" + input_hash[:16]
-    out = compile_snapshot(project, sources, mapping, core, data_base)
+    out = compile_snapshot(project, sources, mapping, core, data_base, extension, approval_issues or [])
     issues = list(out.issues)
     ran = {"input", "approval"}
     q_results: list[dict] = []
@@ -84,9 +87,15 @@ def run_pipeline(project: Project, sources: list[SourceInput], mapping: dict, co
 
 
 def write_run(result: RunResult, out_root: Path, core: CorePackage, coverage: dict | None,
-              extra_packages: list[dict] | None = None) -> Path:
+              extra_packages: list[dict] | None = None, *, parent_release_id: str | None = None,
+              proposal_stage: list[dict] | None = None, release_files: bool = False) -> Path:
+    """release_files: 릴리스 저장소 경로에서 영향 분석 재현용 mapping.json·extension.json을 함께 남긴다."""
     out = result.compiled
     files = {"validation.json": dumps(result.validation), "report.md": render_report(result).encode("utf-8")}
+    if release_files:
+        files["mapping.json"] = dumps(out.mapping)
+        if out.extension is not None:
+            files["extension.json"] = dumps(out.extension)
     graphs = {}
     if result.status == "validated":  # 검증 실패 그래프는 산출물로 노출하지 않는다
         graphs = {"ontology.ttl": out.ontology, "shapes.ttl": out.shapes, "facts.ttl": out.facts}
@@ -99,7 +108,8 @@ def write_run(result: RunResult, out_root: Path, core: CorePackage, coverage: di
         return {
             "schema_version": "1", "run_id": result.run_id, "status": result.status,
             "project": {"id": out.project.project_id, "mode": out.project.mode},
-            "parent_release_id": None, "compiler_version": __version__, "input_hash": result.input_hash,
+            "parent_release_id": parent_release_id, "compiler_version": __version__,
+            "input_hash": result.input_hash,
             "packages": [{"id": core.package_id, "version": core.version, "content_sha256": core.content_sha256},
                          *(extra_packages or [])],
             "mapping": {"id": out.mapping["mapping_id"], "version": out.mapping["version"],
@@ -109,7 +119,12 @@ def write_run(result: RunResult, out_root: Path, core: CorePackage, coverage: di
                          "origin": a.origin, "sha256": a.sha256, "records": len(a.records)}
                         for a in sorted(out.assets, key=lambda a: a.asset_id)],
             "artifacts": artifacts,
-            "proposal_stage": None,
+            "proposal_stage": proposal_stage,
+            **({"extension": {"namespace": out.extension["namespace"],
+                              "sha256": hashlib.sha256(dumps(out.extension)).hexdigest(),
+                              "proposals": out.extension["proposals"]}} if out.extension else {}),
+            **({"mapping_proposals": out.mapping.get("proposals", []),
+                "mapping_derived_from": out.mapping.get("derived_from")} if "derived_from" in out.mapping else {}),
         }
 
     return write_bundle(out_root, out.project.project_id, result.run_id, files, graphs,
@@ -132,6 +147,11 @@ def render_report(result: RunResult) -> str:
             lines.append(f"  - `{i['code']}` {i['message']} {loc}".rstrip())
     if out.facts is not None:
         lines += ["", "## 산출", "", f"- 사실 트리플 {len(out.facts)}개, 근거 {len(out.evidence)}건"]
+    if out.extension:
+        e = out.extension
+        lines.append(f"- 확장 `{e['namespace']}`: 클래스 {len(e['classes'])}, "
+                     f"속성 {len(e['object_properties']) + len(e['datatype_properties'])}, 셰이프 {len(e['shapes'])} "
+                     "(후보 " + ", ".join(f"{p['id']}@{p['revision']}" for p in e["proposals"]) + ")")
     omitted = out.coverage_report["omitted_values"]
     if omitted:
         lines += ["", "## 커버리지(생략된 값)", ""]

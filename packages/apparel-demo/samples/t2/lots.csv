@@ -1,0 +1,4 @@
+site_id,lot_id,product_id,produced_at,inspection_required,sewing_line
+A,001,P01,2026-01-01T09:30:00Z,true,L1
+B,001,P02,2026-01-01T09:30:00Z,true,L3
+A,002,P01,2026-01-01T11:00:00Z,unknown,L2

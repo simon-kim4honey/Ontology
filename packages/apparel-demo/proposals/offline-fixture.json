@@ -1,0 +1,61 @@
+{
+  "schema_version": "1",
+  "note": "OfflineFixtureProvider 고정 응답. 데모 전용 합성 후보이며 실제 모델 출력이 아니다. ${...}는 요청에 실린 자산·근거 ID로만 치환된다.",
+  "model": "none",
+  "prompt_version": "fixture-1",
+  "response": {
+    "schema_version": "1",
+    "candidates": [
+      {
+        "schema_version": "1",
+        "kind": "add_property",
+        "name": "sewingLine",
+        "label_ko": "봉제 라인",
+        "domain": ["ProductionLot"],
+        "range": null,
+        "datatype": "xsd:string",
+        "evidence_ids": ["${evidence:lots:sewing_line}"],
+        "basis": "source_observed",
+        "reason": "lots 원천에 sewing_line 열이 있고 로트마다 값이 하나씩 채워져 있음(합성 데모)",
+        "blocking_question": null
+      },
+      {
+        "schema_version": "1",
+        "kind": "add_shape",
+        "target_class": "ProductionLot",
+        "property": "sewingLine",
+        "min_count": 0,
+        "max_count": 1,
+        "datatype": "xsd:string",
+        "node_class": null,
+        "evidence_ids": ["${evidence:lots:sewing_line}"],
+        "basis": "source_observed",
+        "reason": "로트당 봉제 라인 값은 최대 하나(원천 통계: 행 수 = 비어 있지 않은 값 수)",
+        "blocking_question": null
+      },
+      {
+        "schema_version": "1",
+        "kind": "column_mapping",
+        "target": {"table": "lots", "extension_property": "sewingLine"},
+        "input": {"asset_id": "${asset:lots}", "header": "sewing_line"},
+        "transform": "trim",
+        "enum_table": null,
+        "evidence_ids": ["${evidence:lots:sewing_line}"],
+        "basis": "source_observed",
+        "reason": "열 이름과 확장 속성 의미가 일치(합성 데모)",
+        "blocking_question": null
+      },
+      {
+        "schema_version": "1",
+        "kind": "add_class",
+        "name": "FabricRoll",
+        "label_ko": "원단 롤",
+        "subclass_of": null,
+        "evidence_ids": [],
+        "basis": "hypothesis",
+        "reason": "봉제 업종 일반 상식: 재단은 원단 롤 단위로 이루어진다(원천 근거 없음, 미확인)",
+        "blocking_question": "원단 롤 단위를 별도로 추적하고 있습니까?"
+      }
+    ]
+  }
+}

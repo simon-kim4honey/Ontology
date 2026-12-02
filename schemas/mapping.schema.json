@@ -84,22 +84,44 @@
         ],
         "properties": {
           "target": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "table",
-              "field"
-            ],
-            "properties": {
-              "table": {
-                "type": "string",
-                "pattern": "^[a-z][a-z0-9_]*$"
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "table",
+                  "field"
+                ],
+                "properties": {
+                  "table": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]*$"
+                  },
+                  "field": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]*$"
+                  }
+                }
               },
-              "field": {
-                "type": "string",
-                "pattern": "^[a-z][a-z0-9_]*$"
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "table",
+                  "extension_property"
+                ],
+                "properties": {
+                  "table": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]*$"
+                  },
+                  "extension_property": {
+                    "type": "string",
+                    "pattern": "^[a-z][A-Za-z0-9]*$"
+                  }
+                }
               }
-            }
+            ]
           },
           "input": {
             "type": "object",
@@ -143,6 +165,44 @@
             "required": [
               "enum_table"
             ]
+          }
+        }
+      }
+    },
+    "derived_from": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mapping_id",
+        "version"
+      ],
+      "properties": {
+        "mapping_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+$"
+        }
+      }
+    },
+    "proposals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "revision"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
           }
         }
       }

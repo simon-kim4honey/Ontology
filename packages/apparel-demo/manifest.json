@@ -21,9 +21,24 @@
         "defects": "samples/t0/defects.csv"
       },
       "coverage": "samples/t0/coverage.json"
+    },
+    "t2": {
+      "note": "T2 확장 시연용 합성 샘플. t0과 같은 원천 계통(같은 키 공간)이며 lots에 sewing_line 열 하나만 더했다. 공통 필드 값은 t0과 같아 t0 독립 기대값으로 회귀한다(tests/unit/test_t2_extension.py가 확인).",
+      "key_namespace": "apparel-demo-t0",
+      "tables": {
+        "products": "samples/t0/products.csv",
+        "sites": "samples/t0/sites.csv",
+        "lots": "samples/t2/lots.csv",
+        "steps": "samples/t0/steps.csv",
+        "inspections": "samples/t0/inspections.csv",
+        "defects": "samples/t0/defects.csv"
+      },
+      "coverage": "samples/t0/coverage.json",
+      "regression_dataset": "apparel-demo/t0"
     }
   },
   "content_sha256": null,
   "mapping": "mappings/apparel-demo.json",
-  "generator": "generator.json"
+  "generator": "generator.json",
+  "proposal_fixture": "proposals/offline-fixture.json"
 }

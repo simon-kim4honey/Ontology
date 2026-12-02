@@ -1,22 +1,28 @@
 """승인된 컬럼 매핑 검사와 적용. 변환은 허용 목록(identity|trim|parse_iso_datetime|enum_lookup)만 쓴다."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
 from foundry.domain.model import Issue
 from foundry.domain.packages import CorePackage
 from foundry.domain.schemas import schema_errors
 from foundry.ingest.csv_input import ParsedTable
+from foundry.mapping.extension import extension_property
 
 
 @dataclass
 class MappedRecord:
     record_index: int
     values: dict[str, str | None]  # 논리 필드 → 변환 후 값(빈 값은 None)
+    ext_values: dict[str, str | None] = field(default_factory=dict)  # 확장 속성 → 변환 후 값
 
 
-def check_mapping(mapping: dict, core: CorePackage) -> list[Issue]:
+def is_extension_column(col: dict) -> bool:
+    return "extension_property" in col["target"]
+
+
+def check_mapping(mapping: dict, core: CorePackage, extension: dict | None = None) -> list[Issue]:
     def issue(code: str, msg: str, **kw) -> Issue:
         return Issue("approval", code, msg, **kw)
 
@@ -30,7 +36,11 @@ def check_mapping(mapping: dict, core: CorePackage) -> list[Issue]:
     if want != core.version:
         issues.append(issue("PACKAGE_VERSION_MISMATCH", f"매핑 기준 {want} != 코어 {core.version}"))
     targets: set[tuple[str, str]] = set()
+    ext_targets: set[tuple[str, str]] = set()
     for col in mapping["columns"]:
+        if is_extension_column(col):
+            issues += _check_extension_column(col, mapping, core, extension, ext_targets)
+            continue
         t, f = col["target"]["table"], col["target"]["field"]
         table = core.table(t)
         field = next((x for x in table["fields"] if x["name"] == f), None) if table else None
@@ -52,6 +62,31 @@ def check_mapping(mapping: dict, core: CorePackage) -> list[Issue]:
     return issues
 
 
+def _check_extension_column(col: dict, mapping: dict, core: CorePackage, extension: dict | None,
+                            seen: set[tuple[str, str]]) -> list[Issue]:
+    """확장 속성 값 매핑: 승인된 확장 데이터 속성이며 해당 표의 클래스에 적용되어야 한다."""
+    t, name = col["target"]["table"], col["target"]["extension_property"]
+    out: list[Issue] = []
+    p = extension_property(extension, name)
+    binding = core.binding(t)
+    if p is None or binding is None:
+        return [Issue("approval", "UNDEFINED_TARGET", f"승인된 확장에 없는 대상 {t}.{name}", table=t, column=name)]
+    if "datatype" not in p:
+        return [Issue("approval", "EXTENSION_OBJECT_VALUE_UNSUPPORTED",
+                      f"{name}: 객체 확장 속성 값 매핑은 T2 범위 밖", table=t, column=name)]
+    if binding["class"] not in p["domain"]:
+        out.append(Issue("approval", "EXTENSION_DOMAIN_MISMATCH", f"{name} 적용 클래스에 {binding['class']} 없음",
+                         table=t, column=name))
+    if (t, name) in seen:
+        out.append(Issue("approval", "DUPLICATE_TARGET", f"대상 중복 {t}.{name}", table=t, column=name))
+    seen.add((t, name))
+    if (p["datatype"] == "xsd:dateTime") != (col["transform"] == "parse_iso_datetime"):
+        out.append(Issue("approval", "TRANSFORM_TYPE_MISMATCH", f"{t}.{name}: {col['transform']}", table=t, column=name))
+    if col["transform"] == "enum_lookup" and col["enum_table"] not in mapping["enum_tables"]:
+        out.append(Issue("approval", "UNDEFINED_ENUM_TABLE", col["enum_table"], table=t, column=name))
+    return out
+
+
 def normalize_datetime(raw: str) -> str | None:
     """오프셋이 있는 ISO 시각만 받아 UTC 'Z' 표기로 정규화. 시간대를 추측하지 않는다."""
     try:
@@ -66,18 +101,27 @@ def normalize_datetime(raw: str) -> str | None:
 
 
 def source_headers(mapping: dict, table: str) -> dict[str, str]:
-    return {c["target"]["field"]: c["input"]["header"] for c in mapping["columns"] if c["target"]["table"] == table}
+    return {c["target"]["field"]: c["input"]["header"] for c in mapping["columns"]
+            if c["target"]["table"] == table and not is_extension_column(c)}
 
 
-def apply_mapping(parsed: ParsedTable, mapping: dict, core: CorePackage) -> tuple[list[MappedRecord], list[Issue]]:
+def extension_headers(mapping: dict, table: str) -> dict[str, str]:
+    return {c["target"]["extension_property"]: c["input"]["header"] for c in mapping["columns"]
+            if c["target"]["table"] == table and is_extension_column(c)}
+
+
+def apply_mapping(parsed: ParsedTable, mapping: dict, core: CorePackage,
+                  extension: dict | None = None) -> tuple[list[MappedRecord], list[Issue]]:
     contract = core.table(parsed.logical_table)
-    cols = [c for c in mapping["columns"] if c["target"]["table"] == parsed.logical_table]
+    all_cols = [c for c in mapping["columns"] if c["target"]["table"] == parsed.logical_table]
+    cols = [c for c in all_cols if not is_extension_column(c)]
+    ext_cols = [c for c in all_cols if is_extension_column(c)]
     issues: list[Issue] = []
 
     def issue(code: str, msg: str, **kw) -> Issue:
         return Issue("input", code, msg, table=parsed.logical_table, asset_id=parsed.asset_id, **kw)
 
-    for c in cols:
+    for c in all_cols:
         if c["input"]["header"] not in parsed.headers:
             issues.append(issue("MISSING_SOURCE_COLUMN", f"원천 헤더 없음 {c['input']['header']!r}",
                                 column=c["input"]["header"]))
@@ -125,6 +169,33 @@ def apply_mapping(parsed: ParsedTable, mapping: dict, core: CorePackage) -> tupl
                 ok = False
                 continue
             values[fname] = value
+        ext_values: dict[str, str | None] = {}
+        for c in ext_cols:  # 확장 값은 선택적: 빈 값은 생략, 형식 오류는 차단
+            name, header = c["target"]["extension_property"], c["input"]["header"]
+            raw = rec[header]
+            value = raw.strip() if c["transform"] == "trim" else raw
+            if c["transform"] == "enum_lookup":
+                value = mapping["enum_tables"][c["enum_table"]].get(raw)
+                if value is None and raw != "":
+                    issues.append(issue("ENUM_LOOKUP_MISS", f"{raw!r}", record_index=i, column=header))
+                    ok = False
+                    continue
+            if value in ("", None):
+                ext_values[name] = None
+                continue
+            dtype = extension_property(extension, name)["datatype"]
+            if c["transform"] == "parse_iso_datetime":
+                value = normalize_datetime(value)
+                if value is None:
+                    issues.append(issue("INVALID_DATETIME", f"오프셋 포함 ISO 시각 아님 {raw!r}",
+                                        record_index=i, column=header))
+                    ok = False
+                    continue
+            elif dtype == "xsd:boolean" and value not in ("true", "false"):
+                issues.append(issue("INVALID_BOOLEAN", f"{value!r}", record_index=i, column=header))
+                ok = False
+                continue
+            ext_values[name] = value
         if ok:
-            out.append(MappedRecord(i, values))
+            out.append(MappedRecord(i, values, ext_values))
     return out, issues
