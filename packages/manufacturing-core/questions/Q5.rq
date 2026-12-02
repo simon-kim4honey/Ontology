@@ -1,0 +1,26 @@
+# Q5. 이 로트는 각 공정을 어느 설비에서 거쳤나?
+# 바인딩: ?in_site_id, ?in_lot_id (xsd:string). 고정 템플릿.
+# 설비 기록이 없는 공정도 행으로 내고 설비 열은 비운다(OPTIONAL). 경고 표시는 실행기(C2)가 한다.
+PREFIX mfg: <https://example.org/ontology-foundry/mfg#>
+
+SELECT DISTINCT ?step_id ?step_code ?started_at ?equipment_id ?equipment_label ?lot ?run ?equipment
+WHERE {
+  ?site a mfg:Site ;
+        mfg:siteId ?in_site_id .
+  ?lot a mfg:ProductionLot ;
+       mfg:lotId ?in_lot_id ;
+       mfg:atSite ?site .
+  ?run a mfg:ProcessRun ;
+       mfg:forLot ?lot ;
+       mfg:stepId ?step_id ;
+       mfg:stepCode ?step_code ;
+       mfg:startedAt ?started_at .
+  OPTIONAL {
+    ?run mfg:usesEquipment ?equipment .
+    ?equipment a mfg:Equipment ;
+               mfg:installedAt ?site ;
+               mfg:equipmentId ?equipment_id ;
+               mfg:label ?equipment_label .
+  }
+}
+ORDER BY ?started_at ?step_id ?equipment_id

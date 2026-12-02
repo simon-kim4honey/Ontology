@@ -27,6 +27,22 @@
     {
       "name": "DefectObservation",
       "label_ko": "불량 관측"
+    },
+    {
+      "name": "Equipment",
+      "label_ko": "설비"
+    },
+    {
+      "name": "Material",
+      "label_ko": "자재"
+    },
+    {
+      "name": "MaterialLot",
+      "label_ko": "자재 로트"
+    },
+    {
+      "name": "MaterialConsumption",
+      "label_ko": "자재 투입"
     }
   ],
   "object_properties": [
@@ -56,7 +72,8 @@
       "name": "forLot",
       "domain": [
         "ProcessRun",
-        "Inspection"
+        "Inspection",
+        "MaterialConsumption"
       ],
       "range": "ProductionLot",
       "cardinality": {
@@ -74,6 +91,54 @@
         "min": 1,
         "max": 1
       }
+    },
+    {
+      "name": "installedAt",
+      "domain": [
+        "Equipment"
+      ],
+      "range": "Site",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "note": "v0.2. 로트의 atSite와 별도 속성"
+    },
+    {
+      "name": "usesEquipment",
+      "domain": [
+        "ProcessRun"
+      ],
+      "range": "Equipment",
+      "cardinality": {
+        "min": 0,
+        "max": null
+      },
+      "note": "v0.2. step_equipment 연결 표에서 생성. 기록이 없을 수 있음"
+    },
+    {
+      "name": "ofMaterial",
+      "domain": [
+        "MaterialLot"
+      ],
+      "range": "Material",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "note": "v0.2"
+    },
+    {
+      "name": "consumesMaterialLot",
+      "domain": [
+        "MaterialConsumption"
+      ],
+      "range": "MaterialLot",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "note": "v0.2"
     }
   ],
   "datatype_properties": [
@@ -81,7 +146,9 @@
       "name": "label",
       "domain": [
         "Product",
-        "Site"
+        "Site",
+        "Equipment",
+        "Material"
       ],
       "datatype": "xsd:string",
       "review_status": "spec_declared",
@@ -252,6 +319,58 @@
       "datatype": "xsd:string",
       "review_status": "pending_review",
       "note": "위와 동일",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "name": "equipmentId",
+      "domain": [
+        "Equipment"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "note": "v0.2. 공장 안의 설비 번호. 식별자 속성 승인 대기(미확정 #2와 동일)",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "name": "materialId",
+      "domain": [
+        "Material"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "note": "v0.2. 자재 코드. 식별자 속성 승인 대기",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "name": "materialLotId",
+      "domain": [
+        "MaterialLot"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "note": "v0.2. 자재 안의 로트 번호. 식별자 속성 승인 대기",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "name": "consumptionId",
+      "domain": [
+        "MaterialConsumption"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "note": "v0.2. 로트 안의 투입 기록 번호. 식별자 속성 승인 대기",
       "cardinality": {
         "min": 1,
         "max": 1

@@ -69,6 +69,8 @@ def compile_snapshot(project: Project, sources: list[SourceInput], mapping: dict
         if parsed:
             assets.append(parsed)
     for t in core.constraints["tables"]:
+        if t.get("optional"):  # 선택 표: 없으면 그 표에 의존하는 질문만 보류된다
+            continue
         if not any(a.logical_table == t["name"] for a in assets):
             issues.append(Issue("input", "MISSING_TABLE", f"{t['name']} 입력 없음", table=t["name"]))
     total = sum(len(a.records) for a in assets)
@@ -76,6 +78,14 @@ def compile_snapshot(project: Project, sources: list[SourceInput], mapping: dict
         issues.append(Issue("input", "ROW_LIMIT", f"{total} rows > {limits['max_rows_per_run']}"))
     out = CompileOutput(project, mapping, assets, issues, extension=extension)
     if approval_issues:
+        return _finish(out)
+
+    mapped_tables = {c["target"]["table"] for c in mapping["columns"]}
+    for a in assets:  # 매핑 열이 하나도 없는 표는 사실로 옮길 수 없다(승인된 매핑 필요)
+        if a.logical_table not in mapped_tables:
+            issues.append(Issue("approval", "UNMAPPED_TABLE", f"{a.logical_table}: 승인된 매핑 열 없음",
+                                table=a.logical_table, asset_id=a.asset_id))
+    if any(i.code == "UNMAPPED_TABLE" for i in issues):
         return _finish(out)
 
     # (2)(3) 매핑 적용, 키 등록, PK·FK 검사

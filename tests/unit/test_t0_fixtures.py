@@ -17,7 +17,7 @@ def read_csv(path):
 @pytest.fixture(scope="module")
 def tables(apparel_manifest, constraints):
     paths = apparel_manifest["samples"]["t0"]["tables"]
-    assert set(paths) == {t["name"] for t in constraints["tables"]}
+    assert set(paths) == {t["name"] for t in constraints["tables"] if not t.get("optional")}
     return {name: read_csv(APPAREL / rel) for name, rel in paths.items()}
 
 

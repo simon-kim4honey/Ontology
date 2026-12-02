@@ -1,0 +1,3 @@
+{"schema_version": "1", "dataset": "apparel-demo/v02", "author": "human:proposal-transcription", "source": "공통 코어 확장안 v0.2 §합성 데이터·독립 정답 계획 (사용자 승인 2026-12-02)", "question_id": "Q7", "case_id": "Q7_unknown",
+ "inputs": {"material_id": "M-FAB", "material_lot_id": "R-9999"},
+ "expected": {"status": "undetermined", "rows": [], "note": "활성 릴리스에 없는 자재 로트"}}

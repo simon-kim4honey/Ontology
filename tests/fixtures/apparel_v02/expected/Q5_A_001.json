@@ -1,0 +1,5 @@
+{"schema_version": "1", "dataset": "apparel-demo/v02", "author": "human:proposal-transcription", "source": "공통 코어 확장안 v0.2 §합성 데이터·독립 정답 계획 (사용자 승인 2026-12-02)", "question_id": "Q5", "case_id": "Q5_A_001",
+ "inputs": {"site_id": "A", "lot_id": "001"},
+ "expected": {"status": "answered", "rows": [
+   {"step_id": "S1", "step_code": "CUT", "started_at": "2026-01-01T08:00:00Z", "equipment_id": "A-CUT-01", "equipment_label": "재단기 1호"},
+   {"step_id": "S2", "step_code": "SEW", "started_at": "2026-01-01T09:00:00Z", "equipment_id": "A-SEW-01", "equipment_label": "미싱 1호"}]}}

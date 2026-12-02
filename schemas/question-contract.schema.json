@@ -101,6 +101,10 @@
                 "items": {
                   "type": "string"
                 }
+              },
+              "nullable": {
+                "type": "boolean",
+                "description": "true면 값이 없을 수 있음(OPTIONAL). 기본 false"
               }
             }
           }
@@ -172,7 +176,8 @@
       "items": {
         "enum": [
           "lot_exists",
-          "coverage_confirmed"
+          "coverage_confirmed",
+          "material_lot_exists"
         ]
       }
     }

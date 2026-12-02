@@ -82,6 +82,66 @@
       "foreign_keys": [
         {"fields": ["site_id", "lot_id", "inspection_id"], "ref_table": "inspections", "ref_fields": ["site_id", "lot_id", "inspection_id"]}
       ]
+    },
+    {
+      "name": "equipment", "description": "설비(v0.2). 공장 안에서 식별", "optional": true,
+      "fields": [
+        {"name": "site_id", "type": "code", "required": true},
+        {"name": "equipment_id", "type": "code", "required": true},
+        {"name": "label", "type": "text", "required": true}
+      ],
+      "primary_key": ["site_id", "equipment_id"],
+      "foreign_keys": [
+        {"fields": ["site_id"], "ref_table": "sites", "ref_fields": ["site_id"]}
+      ]
+    },
+    {
+      "name": "step_equipment", "description": "공정 실행-설비 연결 표(v0.2). 클래스 없이 usesEquipment 관계만 만든다", "optional": true,
+      "fields": [
+        {"name": "site_id", "type": "code", "required": true},
+        {"name": "lot_id", "type": "code", "required": true},
+        {"name": "step_id", "type": "code", "required": true},
+        {"name": "equipment_id", "type": "code", "required": true}
+      ],
+      "primary_key": ["site_id", "lot_id", "step_id", "equipment_id"],
+      "foreign_keys": [
+        {"fields": ["site_id", "lot_id", "step_id"], "ref_table": "steps", "ref_fields": ["site_id", "lot_id", "step_id"]},
+        {"fields": ["site_id", "equipment_id"], "ref_table": "equipment", "ref_fields": ["site_id", "equipment_id"]}
+      ]
+    },
+    {
+      "name": "materials", "description": "자재 품목(v0.2)", "optional": true,
+      "fields": [
+        {"name": "material_id", "type": "code", "required": true},
+        {"name": "label", "type": "text", "required": true}
+      ],
+      "primary_key": ["material_id"], "foreign_keys": []
+    },
+    {
+      "name": "material_lots", "description": "자재 로트(v0.2). 자재 ID와 함께 식별", "optional": true,
+      "fields": [
+        {"name": "material_id", "type": "code", "required": true},
+        {"name": "material_lot_id", "type": "code", "required": true}
+      ],
+      "primary_key": ["material_id", "material_lot_id"],
+      "foreign_keys": [
+        {"fields": ["material_id"], "ref_table": "materials", "ref_fields": ["material_id"]}
+      ]
+    },
+    {
+      "name": "consumptions", "description": "자재 투입(v0.2). 생산 로트에 자재 로트가 들어간 기록. 수량·단위는 v0.2 범위 밖", "optional": true,
+      "fields": [
+        {"name": "site_id", "type": "code", "required": true},
+        {"name": "lot_id", "type": "code", "required": true},
+        {"name": "consumption_id", "type": "code", "required": true},
+        {"name": "material_id", "type": "code", "required": true},
+        {"name": "material_lot_id", "type": "code", "required": true}
+      ],
+      "primary_key": ["site_id", "lot_id", "consumption_id"],
+      "foreign_keys": [
+        {"fields": ["site_id", "lot_id"], "ref_table": "lots", "ref_fields": ["site_id", "lot_id"]},
+        {"fields": ["material_id", "material_lot_id"], "ref_table": "material_lots", "ref_fields": ["material_id", "material_lot_id"]}
+      ]
     }
   ]
 }

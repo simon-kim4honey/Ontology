@@ -1,0 +1,64 @@
+{
+  "schema_version": "1",
+  "id": "Q7",
+  "question_ko": "이 자재 로트가 들어간 생산 로트는?",
+  "inputs": [
+    {
+      "name": "material_id",
+      "type": "code",
+      "required": true,
+      "sparql_var": "in_material_id"
+    },
+    {
+      "name": "material_lot_id",
+      "type": "code",
+      "required": true,
+      "sparql_var": "in_material_lot_id"
+    }
+  ],
+  "query_file": "Q7.rq",
+  "returns": {
+    "columns": [
+      {
+        "name": "site_id",
+        "type": "code"
+      },
+      {
+        "name": "lot_id",
+        "type": "code"
+      },
+      {
+        "name": "product_id",
+        "type": "code"
+      }
+    ],
+    "row_key": [
+      "site_id",
+      "lot_id"
+    ]
+  },
+  "ordering": {
+    "ordered": false,
+    "by": []
+  },
+  "dedup": "distinct_rows",
+  "assumptions": [
+    "현재 입력의 투입 기록에 있는 로트만 대상이다. 리콜 범위 확정은 담당자 책임이다."
+  ],
+  "empty_result": "현재 입력에 이 자재 로트의 투입 기록 없음",
+  "undetermined_when": [
+    "입력 자재 로트가 활성 릴리스에 없음"
+  ],
+  "expected_results": [
+    "tests/fixtures/apparel_v02/expected/Q7_R1001.json",
+    "tests/fixtures/apparel_v02/expected/Q7_unknown.json"
+  ],
+  "evidence_vars": [
+    "material_lot",
+    "consumption",
+    "lot"
+  ],
+  "preconditions": [
+    "material_lot_exists"
+  ]
+}
