@@ -71,6 +71,27 @@ def test_claude_failures_retry_once_then_hold(request_and_evidence, failures, co
     assert len(out.usage) == 2
 
 
+def test_claude_http_error_records_error_type_and_message(request_and_evidence):
+    request, _ = request_and_evidence
+    body = {"type": "error", "error": {"type": "invalid_request_error", "message": "x" * 1000}}
+    err = anthropic.BadRequestError("bad", response=httpx2.Response(400, request=REQ), body=body)
+    prov, _ = claude([err, err])
+    out = request_candidates(prov, request)
+    assert out.needs_manual_review and all("http_400" in e for e in out.errors)
+    for u in out.usage:
+        assert u["error_type"] == "invalid_request_error"
+        assert u["error_message"] == "x" * 300  # 길이 제한
+        assert not set(u) & {"prompt", "response", "text", "content", "api_key"}
+
+
+def test_claude_http_error_without_body_records_nones(request_and_evidence):
+    request, _ = request_and_evidence
+    err = anthropic.APIStatusError("overloaded", response=httpx2.Response(529, request=REQ), body=None)
+    prov, _ = claude([err, err])
+    out = request_candidates(prov, request)
+    assert all(u["error_type"] is None and u["error_message"] is None for u in out.usage)
+
+
 def test_claude_recovers_on_retry(request_and_evidence):
     request, _ = request_and_evidence
     prov, _ = claude([anthropic.APITimeoutError(request=REQ), response(parse_batch(good_batch(request)))])

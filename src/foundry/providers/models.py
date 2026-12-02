@@ -73,6 +73,26 @@ class ProviderCallError(RuntimeError):
     """제공자 호출 실패(시간 초과·거절·형식 오류·HTTP 오류). 원문은 담지 않는다."""
 
 
+API_ERROR_MESSAGE_MAX = 300
+
+
+def api_error_summary(e: Exception) -> dict:
+    """HTTP 오류 응답의 오류 유형·메시지·요청 ID만 남긴다(원인 진단용).
+
+    API 오류 본문({"error": {"type", "message"}})만 읽는다. 프롬프트·응답 원문과 키는 담지 않으며,
+    메시지는 길이를 제한한다. 이 값은 진단 기록일 뿐 제품 동작으로 해석하지 않는다.
+    """
+    body = getattr(e, "body", None)
+    err = body.get("error") if isinstance(body, dict) else None
+    err = err if isinstance(err, dict) else {}
+    message = err.get("message")
+    return {
+        "error_type": err.get("type") if isinstance(err.get("type"), str) else None,
+        "error_message": message[:API_ERROR_MESSAGE_MAX] if isinstance(message, str) else None,
+        "request_id": getattr(e, "request_id", None),
+    }
+
+
 def user_content(request: dict) -> str:
     return "요청:\n" + json.dumps(request, ensure_ascii=False, sort_keys=True)
 
@@ -128,6 +148,7 @@ class ClaudeProvider:
         except self._anthropic.APITimeoutError:
             raise ProviderCallError("timeout") from None
         except self._anthropic.APIStatusError as e:
+            self.last_usage.update(api_error_summary(e))
             raise ProviderCallError(f"http_{e.status_code}") from None
         except self._anthropic.APIConnectionError:
             raise ProviderCallError("connection") from None
