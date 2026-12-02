@@ -106,5 +106,38 @@
       "lot_prefix": "B"
     }
   ],
-  "material_lots_per_material": 5
+  "material_lots_per_material": 5,
+  "variant_params": {
+    "site_cross": {
+      "lot": [
+        "A",
+        "001"
+      ],
+      "to_site": "B",
+      "tables": [
+        "inspections",
+        "defects"
+      ]
+    },
+    "unknown_material_lot": {
+      "material_lot_id": "R-9999"
+    },
+    "foreign_site_equipment": {
+      "equipment": {
+        "site_id": "B",
+        "equipment_id": "B-CUT-01",
+        "label": "B 재단기"
+      }
+    },
+    "consumption_swapped": {
+      "lot": [
+        "A",
+        "002"
+      ],
+      "to": [
+        "M-THR",
+        "T-55"
+      ]
+    }
+  }
 }

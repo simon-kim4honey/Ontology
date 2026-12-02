@@ -1,0 +1,137 @@
+{
+  "schema_version": "1",
+  "note": "합성 생성기 어휘. 데모 전용. 고객 사실 아님.",
+  "sites": [
+    {
+      "site_id": "K1",
+      "label": "제1공장"
+    },
+    {
+      "site_id": "K2",
+      "label": "제2공장"
+    }
+  ],
+  "products": [
+    {
+      "product_id": "P-100",
+      "label": "브래킷"
+    },
+    {
+      "product_id": "P-200",
+      "label": "하우징"
+    },
+    {
+      "product_id": "P-300",
+      "label": "커버"
+    }
+  ],
+  "step_codes": [
+    "BLANK",
+    "PRESS",
+    "WELD",
+    "PAINT"
+  ],
+  "defect_codes": [
+    "BURR",
+    "CRACK",
+    "DENT"
+  ],
+  "inspection_kind": "FINAL",
+  "start": "2026-03-01T15:00:00Z",
+  "equipment": [
+    {
+      "site_id": "K1",
+      "equipment_id": "BL-01",
+      "label": "K1 BLANK 1호",
+      "step_code": "BLANK"
+    },
+    {
+      "site_id": "K1",
+      "equipment_id": "PR-01",
+      "label": "K1 PRESS 1호",
+      "step_code": "PRESS"
+    },
+    {
+      "site_id": "K1",
+      "equipment_id": "WE-01",
+      "label": "K1 WELD 1호",
+      "step_code": "WELD"
+    },
+    {
+      "site_id": "K1",
+      "equipment_id": "PA-01",
+      "label": "K1 PAINT 1호",
+      "step_code": "PAINT"
+    },
+    {
+      "site_id": "K2",
+      "equipment_id": "BL-01",
+      "label": "K2 BLANK 1호",
+      "step_code": "BLANK"
+    },
+    {
+      "site_id": "K2",
+      "equipment_id": "PR-01",
+      "label": "K2 PRESS 1호",
+      "step_code": "PRESS"
+    },
+    {
+      "site_id": "K2",
+      "equipment_id": "WE-01",
+      "label": "K2 WELD 1호",
+      "step_code": "WELD"
+    },
+    {
+      "site_id": "K2",
+      "equipment_id": "PA-01",
+      "label": "K2 PAINT 1호",
+      "step_code": "PAINT"
+    }
+  ],
+  "equipment_recorded_ratio": 0.85,
+  "materials": [
+    {
+      "material_id": "M-COIL",
+      "label": "냉연 코일",
+      "lot_prefix": "H"
+    },
+    {
+      "material_id": "M-WIRE",
+      "label": "용접 와이어",
+      "lot_prefix": "W"
+    }
+  ],
+  "material_lots_per_material": 4,
+  "variant_params": {
+    "site_cross": {
+      "lot": [
+        "K1",
+        "L0001"
+      ],
+      "to_site": "K2",
+      "tables": [
+        "defects"
+      ]
+    },
+    "unknown_material_lot": {
+      "material_lot_id": "H99999"
+    },
+    "foreign_site_equipment": {
+      "equipment": {
+        "site_id": "K2",
+        "equipment_id": "PR-09",
+        "label": "프레스 9호(2공장)"
+      }
+    },
+    "consumption_swapped": {
+      "lot": [
+        "K2",
+        "L0001"
+      ],
+      "to": [
+        "M-COIL",
+        "H24002"
+      ]
+    }
+  }
+}

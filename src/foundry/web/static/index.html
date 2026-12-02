@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>온톨로지 파운드리</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <h1>온톨로지 파운드리 <span class="muted">로컬 개발 인스턴스</span></h1>
+  <div class="bar">
+    <label>프로젝트
+      <select id="project"></select>
+    </label>
+    <form id="new-project" class="inline">
+      <input id="new-name" placeholder="새 프로젝트 이름" required maxlength="200">
+      <select id="new-mode"><option value="demo">demo</option><option value="customer">customer</option></select>
+      <button type="submit">만들기</button>
+    </form>
+    <label>업종 패키지
+      <select id="industry"></select>
+    </label>
+    <span id="active" class="pill"></span>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="upload" aria-selected="true">1. 업로드</button>
+    <button role="tab" data-tab="review">2. 매핑 검토</button>
+    <button role="tab" data-tab="releases">3. 릴리스 비교</button>
+    <button role="tab" data-tab="query">4. 질의·출처</button>
+  </nav>
+</header>
+<main>
+  <section id="tab-upload" class="tab">
+    <h2>원천 업로드</h2>
+    <p class="muted" id="disclaimer"></p>
+    <div class="card">
+      <h3>데모 샘플 불러오기</h3>
+      <label>샘플 <select id="sample"></select></label>
+      <button id="load-sample">샘플 CSV 모두 올리기</button>
+      <p class="muted" id="sample-note"></p>
+    </div>
+    <div class="card">
+      <h3>CSV 직접 올리기</h3>
+      <form id="upload-form" class="inline">
+        <select id="up-table"></select>
+        <input id="up-ns" placeholder="키 공간(key_namespace)" required maxlength="128">
+        <input id="up-file" type="file" accept=".csv,text/csv" required>
+        <button type="submit">올리기</button>
+      </form>
+    </div>
+    <h3>올린 원천</h3>
+    <table id="sources"><thead><tr><th>ID</th><th>논리 표</th><th>키 공간</th><th>출처</th><th>SHA-256</th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <section id="tab-review" class="tab" hidden>
+    <h2>매핑 검토</h2>
+    <div class="card">
+      <h3>승인된 기반 매핑 <span id="mapping-version" class="muted"></span></h3>
+      <table id="mapping"><thead><tr><th>논리 표</th><th>필드</th><th>원천 헤더</th><th>변환</th></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="card">
+      <h3>후보</h3>
+      <button id="propose">오프라인 후보 제안</button>
+      <span class="muted">원본 행 값은 보내지 않고 헤더·통계·근거 ID만 씁니다.</span>
+      <table id="proposals"><thead><tr><th>ID</th><th>종류</th><th>내용</th><th>근거 수준</th><th>상태</th><th>이유·확인 질문</th><th>결정</th></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="card">
+      <h3>컴파일</h3>
+      <p class="muted">현재 원천 전체와 승인된 후보로 스냅샷을 고정해 검증합니다. 검증 통과는 배포가 아닙니다.</p>
+      <button id="compile">승인 후보로 컴파일</button>
+      <div id="run-result"></div>
+    </div>
+  </section>
+
+  <section id="tab-releases" class="tab" hidden>
+    <h2>릴리스 비교</h2>
+    <table id="releases"><thead><tr><th>릴리스</th><th>부모</th><th>승인</th><th>활성</th><th></th></tr></thead><tbody></tbody></table>
+    <div id="release-detail"></div>
+  </section>
+
+  <section id="tab-query" class="tab" hidden>
+    <h2>질의·출처</h2>
+    <p class="muted">활성 릴리스에만 질의합니다.</p>
+    <form id="query-form" class="card">
+      <label>질문 <select id="question"></select></label>
+      <div id="question-inputs" class="inline"></div>
+      <button type="submit">실행</button>
+    </form>
+    <div id="answer"></div>
+    <div id="evidence"></div>
+  </section>
+  <div id="toast" role="status" aria-live="polite"></div>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

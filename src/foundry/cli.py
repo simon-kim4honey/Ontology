@@ -1,10 +1,11 @@
 """로컬 명령. 외부 API·MCP·인증 키 없이 동작한다.
 
-  python -m foundry demo [--industry apparel-demo] [--scenario normal] [--seed 0] [--out out]
+  python -m foundry demo [--industry <패키지>] [--scenario normal] [--seed 0] [--out out]
   python -m foundry generate --scenario scale --seed 1 --out DIR
   python -m foundry question RUN_DIR Q1 site_id=A lot_id=001
   python -m foundry evidence RUN_DIR EVIDENCE_ID
   python -m foundry review-demo [--store out/store]   (T2: 후보 검토→확장 컴파일→영향→활성화·복구)
+  python -m foundry serve [--store out/store] [--port 8765]   (T3: 로컬 화면·HTTP, 루프백 전용)
 """
 from __future__ import annotations
 
@@ -13,7 +14,7 @@ import json
 import sys
 from pathlib import Path
 
-from foundry.domain.packages import load_core, load_industry
+from foundry.domain.packages import load_core, load_index, load_industry
 from foundry.pipeline import DEFAULT_DATA_BASE, run_pipeline, write_run
 from foundry.questions.runner import QuestionInputError, QuestionRunner
 from foundry.releases.bundle import get_evidence, load_bundle
@@ -31,7 +32,7 @@ def cmd_demo(args) -> int:
     extra = [{"id": pkg.package_id, "version": pkg.manifest["version"], "content_sha256": pkg.content_sha256}]
     result = run_pipeline(sc.project, sc.sources(), sc.mapping, core, coverage=sc.coverage,
                           regression_dataset=sc.regression_dataset, data_base=args.data_base,
-                          extra_packages=extra, tamper=sc.tamper)
+                          extra_packages=extra, tamper=sc.tamper, expectation_files=sc.expectation_files)
     run_dir = write_run(result, Path(args.out), core, sc.coverage, extra)
     summary = {
         "scenario": sc.scenario_id, "notes": sc.notes, "status": result.status, "run_dir": str(run_dir),
@@ -98,14 +99,15 @@ def cmd_review_demo(args) -> int:
                 for t, p in sorted(pkg.sample_paths(sample).items())]
 
     def compile_(sample: str, revs: list) -> dict:
-        s = pkg.manifest["samples"][sample]
         return svc.compile(pid, sources(sample), pkg.mapping, revs, coverage=pkg.coverage(sample),
-                           regression_dataset=s.get("regression_dataset", f"{pkg.package_id}/{sample}"))
+                           regression_dataset=pkg.regression_datasets(sample),
+                           expectation_files=pkg.expectation_files(sample))
 
-    base = compile_("t0", [])
+    plan = pkg.manifest["review_demo"]
+    base = compile_(plan["base_sample"], [])
     svc.activate(pid, base["release_id"], None, DEV_ACTOR, "기준 릴리스")
     prov = OfflineFixtureProvider(pkg.root / pkg.manifest["proposal_fixture"])
-    proposed = svc.propose(pid, sources("t2"), prov)
+    proposed = svc.propose(pid, sources(plan["extension_sample"]), prov)
     review, revs = [], []
     for prop_id in proposed["proposal_ids"]:
         p = svc.get_proposal(pid, prop_id)
@@ -114,7 +116,7 @@ def cmd_review_demo(args) -> int:
             revs.append((prop_id, p["revision"]))
         review.append({"id": prop_id, "kind": p["kind"], "basis": p["basis"],
                        "state": svc.get_proposal(pid, prop_id)["state"]})
-    ext = compile_("t2", revs)
+    ext = compile_(plan["extension_sample"], revs)
     release = svc.get_release(pid, ext["release_id"]) if ext["release_id"] else None
     if ext["release_id"]:
         svc.activate(pid, ext["release_id"], base["release_id"], DEV_ACTOR, "확장 배포")
@@ -127,12 +129,27 @@ def cmd_review_demo(args) -> int:
     return 0 if ext["status"] == "validated" else 2
 
 
+def cmd_serve(args) -> int:
+    from foundry.web.server import make_server
+
+    server = make_server(Path(args.store), load_core(), args.host, args.port)
+    host, port = server.server_address[:2]
+    print(f"http://{host}:{port}/  (루프백 전용 개발 인스턴스, Ctrl+C로 종료)", flush=True)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="foundry", description="온톨로지 파운드리 오프라인 명령")
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name, fn in (("demo", cmd_demo), ("generate", cmd_generate)):
         p = sub.add_parser(name)
-        p.add_argument("--industry", default="apparel-demo")
+        p.add_argument("--industry", default=None, help="업종 패키지 ID(기본: packages/index.json default_demo)")
         p.add_argument("--scenario", default="normal" if name == "demo" else "scale")
         p.add_argument("--seed", type=int, default=0)
         p.add_argument("--size", type=int, default=200, help="scale 시나리오 로트 수")
@@ -150,8 +167,15 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("evidence_id")
     p.set_defaults(fn=cmd_evidence)
     p = sub.add_parser("review-demo")
-    p.add_argument("--industry", default="apparel-demo")
+    p.add_argument("--industry", default=None, help="업종 패키지 ID(기본: packages/index.json default_demo)")
     p.add_argument("--store", default="out/store")
     p.set_defaults(fn=cmd_review_demo)
+    p = sub.add_parser("serve")
+    p.add_argument("--store", default="out/store")
+    p.add_argument("--host", default="127.0.0.1", help="루프백만 허용")
+    p.add_argument("--port", type=int, default=8765)
+    p.set_defaults(fn=cmd_serve)
     args = ap.parse_args(argv)
+    if getattr(args, "industry", "unset") is None:
+        args.industry = load_index()["default_demo"]
     return args.fn(args)
