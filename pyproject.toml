@@ -11,6 +11,8 @@ dependencies = ["rdflib>=7", "pyshacl>=0.26", "jsonschema>=4.20", "pydantic>=2.6
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "jsonschema>=4.20"]
+models = ["anthropic>=2.16"]  # T4 실제 모델 어댑터(Claude). Cloudflare는 표준 라이브러리만 쓴다
+mcp = ["mcp>=2.3"]            # T4 읽기 전용 제품 MCP 서버
 
 [tool.setuptools.packages.find]
 where = ["src"]

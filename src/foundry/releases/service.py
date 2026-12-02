@@ -229,15 +229,22 @@ class FoundryService:
         return out
 
     # --- 후보 제안·검토 ---------------------------------------------------------
-    def propose(self, project_id: str, source_ids: list[str], provider: ProposalProvider) -> dict:
+    def propose(self, project_id: str, source_ids: list[str], provider: ProposalProvider,
+                base_mapping: dict | None = None) -> dict:
         proj = self._project(project_id)
+        config = getattr(provider, "config", None)
+        if proj["mode"] == "customer" and getattr(provider, "external", False) and \
+                not getattr(config, "allow_customer_data", False):
+            # 운영자가 허용하지 않은 외부 모델로 고객 데이터(헤더·통계 포함)를 보내지 않는다
+            raise Forbidden("고객 프로젝트에는 운영자가 허용한 외부 제공자만 쓸 수 있음",
+                            {"provider": provider.name})
         sources = self._sources(project_id, source_ids)
         assets = []
         for s in sources:
             parsed, _ = parse_csv(s, self.core.constraints["limits"]["max_file_bytes"])
             if parsed:
                 assets.append(parsed)
-        request, evidence = build_request(self.core, proj["mode"], assets)
+        request, evidence = build_request(self.core, proj["mode"], assets, base_mapping)
         meta = {"source_ids": source_ids, "provider": provider.name, "model": provider.model,
                 "prompt_version": provider.prompt_version, "request_schema_version": request["schema_version"],
                 "response_schema_version": request["response_schema_version"]}
@@ -253,6 +260,7 @@ class FoundryService:
                                  json.dumps(e["locator"], ensure_ascii=False), e["basis"]))
         outcome = request_candidates(provider, request)
         meta["attempts"], meta["provider_errors"] = outcome.attempts, outcome.errors
+        meta["usage"] = outcome.usage  # 토큰·지연·요청 ID만(원문·키 없음)
         if outcome.needs_manual_review:  # 재시도 후에도 실패 → 후보 없이 수동 검토로
             self._set_run(run_id, "failed", meta=meta)
             return {"run_id": run_id, "status": "failed", "needs_manual_review": True, "proposal_ids": [],

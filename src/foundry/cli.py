@@ -5,7 +5,8 @@
   python -m foundry question RUN_DIR Q1 site_id=A lot_id=001
   python -m foundry evidence RUN_DIR EVIDENCE_ID
   python -m foundry review-demo [--store out/store]   (T2: 후보 검토→확장 컴파일→영향→활성화·복구)
-  python -m foundry serve [--store out/store] [--port 8765]   (T3: 로컬 화면·HTTP, 루프백 전용)
+  python -m foundry serve [--store out/store] [--port 8765] [--provider-config cfg.json]   (T3·T4)
+  python -m foundry mcp [--store out/store]   (T4: 읽기 전용 제품 MCP, stdio)
 """
 from __future__ import annotations
 
@@ -132,7 +133,10 @@ def cmd_review_demo(args) -> int:
 def cmd_serve(args) -> int:
     from foundry.web.server import make_server
 
-    server = make_server(Path(args.store), load_core(), args.host, args.port)
+    from foundry.providers.models import ProviderConfig
+
+    provider = ProviderConfig.load(Path(args.provider_config) if args.provider_config else None)
+    server = make_server(Path(args.store), load_core(), args.host, args.port, provider)
     host, port = server.server_address[:2]
     print(f"http://{host}:{port}/  (루프백 전용 개발 인스턴스, Ctrl+C로 종료)", flush=True)
     try:
@@ -141,6 +145,13 @@ def cmd_serve(args) -> int:
         pass
     finally:
         server.server_close()
+    return 0
+
+
+def cmd_mcp(args) -> int:
+    from foundry.mcp_server import run_stdio  # mcp는 선택 의존성: 이 명령에서만 불러온다
+
+    run_stdio(Path(args.store), load_core())
     return 0
 
 
@@ -174,7 +185,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--store", default="out/store")
     p.add_argument("--host", default="127.0.0.1", help="루프백만 허용")
     p.add_argument("--port", type=int, default=8765)
+    p.add_argument("--provider-config", default=None,
+                   help="후보 제공자 설정 JSON(provider: offline|claude|cloudflare). 기본은 오프라인 픽스처")
     p.set_defaults(fn=cmd_serve)
+    p = sub.add_parser("mcp", help="읽기 전용 제품 MCP 서버(stdio). mcp 패키지 필요")
+    p.add_argument("--store", default="out/store")
+    p.set_defaults(fn=cmd_mcp)
     args = ap.parse_args(argv)
     if getattr(args, "industry", "unset") is None:
         args.industry = load_index()["default_demo"]
