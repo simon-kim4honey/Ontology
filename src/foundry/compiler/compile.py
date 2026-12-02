@@ -1,0 +1,180 @@
+"""결정론적 컴파일러.
+
+순서: (1) 승인 스냅샷 로드 (2) 마스터·키공간 등록 (3) PK 중복·FK·타입 검사
+(4) 선언/셰이프/사실 분리 생성 (5) 사실별 근거 기록 (6) 리포트용 결과 반환.
+차단 오류가 있으면 그래프를 만들지 않는다.
+"""
+from __future__ import annotations
+
+import hashlib
+from dataclasses import dataclass, field
+
+from rdflib import RDF, XSD, Graph, Literal, URIRef
+
+from foundry.compiler.emit import build_ontology, build_shapes, vocab
+from foundry.compiler.iri import entity_iri
+from foundry.domain.model import ALLOWED_ORIGIN, Issue, Project, SourceInput
+from foundry.domain.packages import CorePackage
+from foundry.ingest.csv_input import ParsedTable, parse_csv
+from foundry.mapping.apply import MappedRecord, apply_mapping, check_mapping, source_headers
+
+
+@dataclass
+class CompileOutput:
+    project: Project
+    mapping: dict
+    assets: list[ParsedTable]
+    issues: list[Issue]
+    ontology: Graph | None = None
+    shapes: Graph | None = None
+    facts: Graph | None = None
+    evidence: list[dict] = field(default_factory=list)
+    coverage_report: dict = field(default_factory=lambda: {"omitted_values": []})
+
+    @property
+    def blocked(self) -> bool:
+        return bool(self.issues)
+
+
+def compile_snapshot(project: Project, sources: list[SourceInput], mapping: dict, core: CorePackage,
+                     data_base: str) -> CompileOutput:
+    issues: list[Issue] = []
+    # (1) 승인 상태와 프로젝트 유형
+    approval_issues = check_mapping(mapping, core)
+    issues += approval_issues
+    expected_origin = ALLOWED_ORIGIN[project.mode]
+    assets: list[ParsedTable] = []
+    limits = core.constraints["limits"]
+    seen: set[tuple[str, str]] = set()
+    for src in sources:
+        if core.table(src.logical_table) is None:
+            issues.append(Issue("input", "UNKNOWN_TABLE", f"논리 입력 아님 {src.logical_table}", table=src.logical_table))
+            continue
+        if src.origin != expected_origin:
+            issues.append(Issue("input", "MODE_ORIGIN_MISMATCH",
+                                f"{project.mode} 프로젝트에는 {expected_origin} 입력만 허용 (받은 값 {src.origin})",
+                                table=src.logical_table))
+        if (src.logical_table, src.key_namespace) in seen:
+            issues.append(Issue("input", "DUPLICATE_TABLE", f"{src.logical_table}@{src.key_namespace} 중복",
+                                table=src.logical_table))
+        seen.add((src.logical_table, src.key_namespace))
+        parsed, errs = parse_csv(src, limits["max_file_bytes"])
+        issues += errs
+        if parsed:
+            assets.append(parsed)
+    for t in core.constraints["tables"]:
+        if not any(a.logical_table == t["name"] for a in assets):
+            issues.append(Issue("input", "MISSING_TABLE", f"{t['name']} 입력 없음", table=t["name"]))
+    total = sum(len(a.records) for a in assets)
+    if total > limits["max_rows_per_run"]:
+        issues.append(Issue("input", "ROW_LIMIT", f"{total} rows > {limits['max_rows_per_run']}"))
+    out = CompileOutput(project, mapping, assets, issues)
+    if approval_issues:
+        return _finish(out)
+
+    # (2)(3) 매핑 적용, 키 등록, PK·FK 검사
+    mapped: dict[str, list[MappedRecord]] = {}
+    keys: dict[tuple[str, str], dict[tuple, int]] = {}
+    for a in assets:
+        recs, errs = apply_mapping(a, mapping, core)
+        issues += errs
+        mapped[a.asset_id] = recs
+        pk = core.table(a.logical_table)["primary_key"]
+        reg = keys.setdefault((a.key_namespace, a.logical_table), {})
+        for r in recs:
+            k = tuple(r.values[f] for f in pk)
+            if k in reg:
+                issues.append(Issue("input", "PK_DUPLICATE", f"{dict(zip(pk, k))} 중복 (첫 레코드 {reg[k]})",
+                                    table=a.logical_table, asset_id=a.asset_id, record_index=r.record_index))
+            else:
+                reg[k] = r.record_index
+    for a in assets:
+        headers = source_headers(mapping, a.logical_table)
+        for fk in core.table(a.logical_table)["foreign_keys"]:
+            targets = keys.get((a.key_namespace, fk["ref_table"]), {})
+            for r in mapped[a.asset_id]:
+                k = tuple(r.values[f] for f in fk["fields"])
+                if None not in k and k not in targets:
+                    issues.append(Issue("input", "ORPHAN_FK",
+                                        f"{fk['ref_table']}{dict(zip(fk['ref_fields'], k))} 없음",
+                                        table=a.logical_table, asset_id=a.asset_id, record_index=r.record_index,
+                                        column=",".join(headers[f] for f in fk["fields"])))
+    if issues:
+        return _finish(out)
+
+    # (4)(5) 선언·셰이프·사실과 근거
+    out.ontology = build_ontology(core)
+    out.shapes = build_shapes(core)
+    out.facts, out.evidence, out.coverage_report = _build_facts(project, assets, mapped, mapping, core, data_base)
+    return _finish(out)
+
+
+def _finish(out: CompileOutput) -> CompileOutput:
+    out.issues = sorted(set(out.issues), key=Issue.sort_key)
+    return out
+
+
+def _literal(value: str, datatype: str) -> Literal:
+    if datatype == "xsd:dateTime":
+        return Literal(value, datatype=XSD.dateTime)
+    if datatype == "xsd:boolean":
+        if value not in ("true", "false"):
+            raise ValueError(f"boolean 값 아님 {value!r}")
+        return Literal(value == "true")
+    return Literal(value)
+
+
+def evidence_id(s: URIRef, p: URIRef, o, asset_sha: str, record_index: int) -> str:
+    raw = f"{s.n3()} {p.n3()} {o.n3()}|{asset_sha}|{record_index}"
+    return "ev-" + hashlib.sha256(raw.encode("utf-8")).hexdigest()[:20]
+
+
+def _build_facts(project: Project, assets: list[ParsedTable], mapped: dict[str, list[MappedRecord]],
+                 mapping: dict, core: CorePackage, data_base: str) -> tuple[Graph, list[dict], dict]:
+    ns = vocab(core)
+    g = Graph()
+    g.bind(core.terms["prefix"], ns)
+    evidence: list[dict] = []
+    omitted: list[dict] = []
+    mapping_ref = {"id": mapping["mapping_id"], "version": mapping["version"]}
+
+    for a in sorted(assets, key=lambda x: (x.logical_table, x.key_namespace, x.asset_id)):
+        b = core.binding(a.logical_table)
+        if b is None:
+            continue
+        headers = source_headers(mapping, a.logical_table)
+
+        def iri(table: str, key: list[str]) -> URIRef:
+            return entity_iri(data_base, project.mode, project.project_id, a.key_namespace, table, key)
+
+        for r in mapped[a.asset_id]:
+            subj = iri(a.logical_table, [r.values[k] for k in b["iri_key"]])
+
+            def add(p: URIRef, o, fields: list[str]) -> None:
+                g.add((subj, p, o))
+                evidence.append({
+                    "id": evidence_id(subj, p, o, a.sha256, r.record_index),
+                    "subject": str(subj), "predicate": str(p), "object": o.n3(),
+                    "asset_id": a.asset_id, "content_sha256": a.sha256, "logical_table": a.logical_table,
+                    "locator": {"record_index": r.record_index, "columns": [headers[f] for f in fields]},
+                    "basis": "source_observed", "mapping": mapping_ref,
+                })
+
+            add(RDF.type, ns[b["class"]], b["iri_key"])
+            for d in b["datatype_fields"]:
+                value = r.values.get(d["field"])
+                if value is None:
+                    continue
+                pdef = core.property_def(d["property"])
+                if value in pdef.get("omit_values", []):
+                    omitted.append({"subject": str(subj), "property": d["property"], "value": value,
+                                    "asset_id": a.asset_id, "record_index": r.record_index,
+                                    "column": headers[d["field"]]})
+                    continue
+                add(ns[d["property"]], _literal(value, pdef["datatype"]), [d["field"]])
+            for o in b["object_fields"]:
+                obj = iri(o["ref_table"], [r.values[f] for f in o["fields"]])
+                add(ns[o["property"]], obj, o["fields"])
+    evidence.sort(key=lambda e: (e["subject"], e["predicate"], e["object"], e["id"]))
+    omitted.sort(key=lambda x: (x["subject"], x["property"]))
+    return g, evidence, {"omitted_values": omitted}

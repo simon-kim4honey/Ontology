@@ -2,7 +2,7 @@
 # 바인딩: ?in_site_id, ?in_lot_id (xsd:string, 타입 검증 후 주입). 고정 템플릿.
 PREFIX mfg: <https://example.org/ontology-foundry/mfg#>
 
-SELECT DISTINCT ?product_id ?site_id
+SELECT DISTINCT ?product_id ?site_id ?lot ?site ?product
 WHERE {
   ?site a mfg:Site ;
         mfg:siteId ?in_site_id .

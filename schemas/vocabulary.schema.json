@@ -4,54 +4,167 @@
   "title": "공통 어휘 선언 (terms.json)",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "package_id", "namespace", "prefix", "classes", "object_properties", "datatype_properties"],
+  "required": [
+    "schema_version",
+    "package_id",
+    "namespace",
+    "prefix",
+    "classes",
+    "object_properties",
+    "datatype_properties"
+  ],
   "properties": {
-    "schema_version": {"const": "1"},
-    "package_id": {"type": "string"},
-    "namespace": {"type": "string", "pattern": "^https://[^\\s#]+[#/]$"},
-    "prefix": {"type": "string", "pattern": "^[a-z][a-z0-9]*$"},
+    "schema_version": {
+      "const": "1"
+    },
+    "package_id": {
+      "type": "string"
+    },
+    "namespace": {
+      "type": "string",
+      "pattern": "^https://[^\\s#]+[#/]$"
+    },
+    "prefix": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*$"
+    },
     "classes": {
-      "type": "array", "minItems": 1,
+      "type": "array",
+      "minItems": 1,
       "items": {
-        "type": "object", "additionalProperties": false,
-        "required": ["name", "label_ko"],
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "label_ko"
+        ],
         "properties": {
-          "name": {"$ref": "#/$defs/class_name"},
-          "label_ko": {"type": "string"},
-          "subclass_of": {"$ref": "#/$defs/class_name"}
+          "name": {
+            "$ref": "#/$defs/class_name"
+          },
+          "label_ko": {
+            "type": "string"
+          },
+          "subclass_of": {
+            "$ref": "#/$defs/class_name"
+          }
         }
       }
     },
     "object_properties": {
       "type": "array",
       "items": {
-        "type": "object", "additionalProperties": false,
-        "required": ["name", "domain", "range"],
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "domain",
+          "range",
+          "cardinality"
+        ],
         "properties": {
-          "name": {"$ref": "#/$defs/prop_name"},
-          "domain": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/class_name"}},
-          "range": {"$ref": "#/$defs/class_name"},
-          "note": {"type": "string"}
+          "name": {
+            "$ref": "#/$defs/prop_name"
+          },
+          "domain": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/class_name"
+            }
+          },
+          "range": {
+            "$ref": "#/$defs/class_name"
+          },
+          "note": {
+            "type": "string"
+          },
+          "cardinality": {
+            "$ref": "#/$defs/cardinality"
+          }
         }
       }
     },
     "datatype_properties": {
       "type": "array",
       "items": {
-        "type": "object", "additionalProperties": false,
-        "required": ["name", "domain", "datatype"],
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "domain",
+          "datatype",
+          "cardinality"
+        ],
         "properties": {
-          "name": {"$ref": "#/$defs/prop_name"},
-          "domain": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/class_name"}},
-          "datatype": {"enum": ["xsd:string", "xsd:boolean", "xsd:dateTime"]},
-          "review_status": {"enum": ["spec_declared", "pending_review"]},
-          "note": {"type": "string"}
+          "name": {
+            "$ref": "#/$defs/prop_name"
+          },
+          "domain": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/class_name"
+            }
+          },
+          "datatype": {
+            "enum": [
+              "xsd:string",
+              "xsd:boolean",
+              "xsd:dateTime"
+            ]
+          },
+          "review_status": {
+            "enum": [
+              "spec_declared",
+              "pending_review"
+            ]
+          },
+          "note": {
+            "type": "string"
+          },
+          "cardinality": {
+            "$ref": "#/$defs/cardinality"
+          },
+          "omit_values": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
         }
       }
     }
   },
   "$defs": {
-    "class_name": {"type": "string", "pattern": "^[A-Z][A-Za-z0-9]*$"},
-    "prop_name": {"type": "string", "pattern": "^[a-z][A-Za-z0-9]*$"}
+    "class_name": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Za-z0-9]*$"
+    },
+    "prop_name": {
+      "type": "string",
+      "pattern": "^[a-z][A-Za-z0-9]*$"
+    },
+    "cardinality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min",
+        "max"
+      ],
+      "properties": {
+        "min": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        }
+      }
+    }
   }
 }

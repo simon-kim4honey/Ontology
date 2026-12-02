@@ -5,7 +5,9 @@
   "kind": "industry_demo",
   "project_mode": "demo",
   "origin": "synthetic",
-  "depends_on": {"manufacturing-core": "0.1.0-dev"},
+  "depends_on": {
+    "manufacturing-core": "0.1.0-dev"
+  },
   "disclaimer": "기능 검증용 가상 데이터. 실제 고객 자료가 아니다.",
   "samples": {
     "t0": {
@@ -21,5 +23,7 @@
       "coverage": "samples/t0/coverage.json"
     }
   },
-  "content_sha256": null
+  "content_sha256": null,
+  "mapping": "mappings/apparel-demo.json",
+  "generator": "generator.json"
 }

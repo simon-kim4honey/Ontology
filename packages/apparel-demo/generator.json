@@ -1,0 +1,41 @@
+{
+  "schema_version": "1",
+  "note": "합성 생성기 어휘. 데모 전용. 고객 사실 아님.",
+  "sites": [
+    {
+      "site_id": "A",
+      "label": "Factory A"
+    },
+    {
+      "site_id": "B",
+      "label": "Factory B"
+    }
+  ],
+  "products": [
+    {
+      "product_id": "P01",
+      "label": "Jacket"
+    },
+    {
+      "product_id": "P02",
+      "label": "Shirt"
+    },
+    {
+      "product_id": "P03",
+      "label": "Pants"
+    }
+  ],
+  "step_codes": [
+    "CUT",
+    "SEW",
+    "PRESS",
+    "PACK"
+  ],
+  "defect_codes": [
+    "SEAM",
+    "STAIN",
+    "SIZE"
+  ],
+  "inspection_kind": "FINAL",
+  "start": "2026-01-01T00:00:00Z"
+}

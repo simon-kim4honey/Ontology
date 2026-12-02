@@ -1,0 +1,256 @@
+{
+  "schema_version": "1",
+  "mapping_id": "apparel-demo",
+  "version": "1",
+  "package_versions": {
+    "manufacturing-core": "0.1.0-dev"
+  },
+  "approval": {
+    "state": "approved",
+    "approved_by": "demo-fixture",
+    "decision_ref": "docs/IMPLEMENTATION.md §5 T0 봉제 예시 (합성, 데모 전용 승인)"
+  },
+  "enum_tables": {},
+  "columns": [
+    {
+      "target": {
+        "table": "products",
+        "field": "product_id"
+      },
+      "input": {
+        "header": "product_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "products",
+        "field": "label"
+      },
+      "input": {
+        "header": "label"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "sites",
+        "field": "site_id"
+      },
+      "input": {
+        "header": "site_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "sites",
+        "field": "label"
+      },
+      "input": {
+        "header": "label"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "lots",
+        "field": "site_id"
+      },
+      "input": {
+        "header": "site_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "lots",
+        "field": "lot_id"
+      },
+      "input": {
+        "header": "lot_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "lots",
+        "field": "product_id"
+      },
+      "input": {
+        "header": "product_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "lots",
+        "field": "produced_at"
+      },
+      "input": {
+        "header": "produced_at"
+      },
+      "transform": "parse_iso_datetime"
+    },
+    {
+      "target": {
+        "table": "lots",
+        "field": "inspection_required"
+      },
+      "input": {
+        "header": "inspection_required"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "steps",
+        "field": "site_id"
+      },
+      "input": {
+        "header": "site_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "steps",
+        "field": "lot_id"
+      },
+      "input": {
+        "header": "lot_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "steps",
+        "field": "step_id"
+      },
+      "input": {
+        "header": "step_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "steps",
+        "field": "step_code"
+      },
+      "input": {
+        "header": "step_code"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "steps",
+        "field": "started_at"
+      },
+      "input": {
+        "header": "started_at"
+      },
+      "transform": "parse_iso_datetime"
+    },
+    {
+      "target": {
+        "table": "inspections",
+        "field": "site_id"
+      },
+      "input": {
+        "header": "site_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "inspections",
+        "field": "lot_id"
+      },
+      "input": {
+        "header": "lot_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "inspections",
+        "field": "inspection_id"
+      },
+      "input": {
+        "header": "inspection_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "inspections",
+        "field": "kind"
+      },
+      "input": {
+        "header": "kind"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "inspections",
+        "field": "inspected_at"
+      },
+      "input": {
+        "header": "inspected_at"
+      },
+      "transform": "parse_iso_datetime"
+    },
+    {
+      "target": {
+        "table": "defects",
+        "field": "site_id"
+      },
+      "input": {
+        "header": "site_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "defects",
+        "field": "lot_id"
+      },
+      "input": {
+        "header": "lot_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "defects",
+        "field": "inspection_id"
+      },
+      "input": {
+        "header": "inspection_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "defects",
+        "field": "observation_id"
+      },
+      "input": {
+        "header": "observation_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "defects",
+        "field": "defect_code"
+      },
+      "input": {
+        "header": "defect_code"
+      },
+      "transform": "identity"
+    }
+  ]
+}

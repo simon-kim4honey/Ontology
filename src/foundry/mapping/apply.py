@@ -1,0 +1,130 @@
+"""승인된 컬럼 매핑 검사와 적용. 변환은 허용 목록(identity|trim|parse_iso_datetime|enum_lookup)만 쓴다."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime, timezone
+
+from foundry.domain.model import Issue
+from foundry.domain.packages import CorePackage
+from foundry.domain.schemas import schema_errors
+from foundry.ingest.csv_input import ParsedTable
+
+
+@dataclass
+class MappedRecord:
+    record_index: int
+    values: dict[str, str | None]  # 논리 필드 → 변환 후 값(빈 값은 None)
+
+
+def check_mapping(mapping: dict, core: CorePackage) -> list[Issue]:
+    def issue(code: str, msg: str, **kw) -> Issue:
+        return Issue("approval", code, msg, **kw)
+
+    errs = schema_errors(mapping, "mapping.schema.json")
+    if errs:
+        return [issue("MAPPING_SCHEMA", e) for e in errs]
+    issues: list[Issue] = []
+    if mapping["approval"]["state"] != "approved":
+        issues.append(issue("MAPPING_NOT_APPROVED", f"매핑 상태 {mapping['approval']['state']}"))
+    want = mapping["package_versions"].get(core.package_id)
+    if want != core.version:
+        issues.append(issue("PACKAGE_VERSION_MISMATCH", f"매핑 기준 {want} != 코어 {core.version}"))
+    targets: set[tuple[str, str]] = set()
+    for col in mapping["columns"]:
+        t, f = col["target"]["table"], col["target"]["field"]
+        table = core.table(t)
+        field = next((x for x in table["fields"] if x["name"] == f), None) if table else None
+        if field is None:
+            issues.append(issue("UNDEFINED_TARGET", f"계약에 없는 대상 {t}.{f}", table=t, column=f))
+            continue
+        if (t, f) in targets:
+            issues.append(issue("DUPLICATE_TARGET", f"대상 중복 {t}.{f}", table=t, column=f))
+        targets.add((t, f))
+        is_dt = field["type"] == "datetime_offset"
+        if is_dt != (col["transform"] == "parse_iso_datetime"):
+            issues.append(issue("TRANSFORM_TYPE_MISMATCH", f"{t}.{f}: {col['transform']}", table=t, column=f))
+        if col["transform"] == "enum_lookup" and col["enum_table"] not in mapping["enum_tables"]:
+            issues.append(issue("UNDEFINED_ENUM_TABLE", col["enum_table"], table=t, column=f))
+    for t in sorted({t for t, _ in targets}):
+        for f in core.table(t)["fields"]:
+            if f["required"] and (t, f["name"]) not in targets:
+                issues.append(issue("MISSING_REQUIRED_MAPPING", f"{t}.{f['name']} 매핑 없음", table=t, column=f["name"]))
+    return issues
+
+
+def normalize_datetime(raw: str) -> str | None:
+    """오프셋이 있는 ISO 시각만 받아 UTC 'Z' 표기로 정규화. 시간대를 추측하지 않는다."""
+    try:
+        dt = datetime.fromisoformat(raw)
+    except ValueError:
+        return None
+    if dt.tzinfo is None or "T" not in raw:
+        return None
+    dt = dt.astimezone(timezone.utc)
+    frac = f".{dt.microsecond:06d}" if dt.microsecond else ""
+    return dt.strftime("%Y-%m-%dT%H:%M:%S") + frac + "Z"
+
+
+def source_headers(mapping: dict, table: str) -> dict[str, str]:
+    return {c["target"]["field"]: c["input"]["header"] for c in mapping["columns"] if c["target"]["table"] == table}
+
+
+def apply_mapping(parsed: ParsedTable, mapping: dict, core: CorePackage) -> tuple[list[MappedRecord], list[Issue]]:
+    contract = core.table(parsed.logical_table)
+    cols = [c for c in mapping["columns"] if c["target"]["table"] == parsed.logical_table]
+    issues: list[Issue] = []
+
+    def issue(code: str, msg: str, **kw) -> Issue:
+        return Issue("input", code, msg, table=parsed.logical_table, asset_id=parsed.asset_id, **kw)
+
+    for c in cols:
+        if c["input"]["header"] not in parsed.headers:
+            issues.append(issue("MISSING_SOURCE_COLUMN", f"원천 헤더 없음 {c['input']['header']!r}",
+                                column=c["input"]["header"]))
+    if issues:
+        return [], issues
+    fields = {f["name"]: f for f in contract["fields"]}
+    pk = set(contract["primary_key"])
+    out: list[MappedRecord] = []
+    for i, rec in enumerate(parsed.records, start=1):
+        values: dict[str, str | None] = {}
+        ok = True
+        for c in cols:
+            fname, header = c["target"]["field"], c["input"]["header"]
+            raw = rec[header]
+            fdef = fields[fname]
+            value: str | None = raw
+            if c["transform"] == "trim":
+                value = raw.strip()
+            elif c["transform"] == "enum_lookup":
+                value = mapping["enum_tables"][c["enum_table"]].get(raw)
+                if value is None and raw != "":
+                    issues.append(issue("ENUM_LOOKUP_MISS", f"{raw!r}", record_index=i, column=header))
+                    ok = False
+                    continue
+            if value == "":
+                value = None
+            if value is None:
+                if fdef["required"]:
+                    code = "PK_MISSING" if fname in pk else "MISSING_VALUE"
+                    issues.append(issue(code, f"{fname} 빈 값", record_index=i, column=header))
+                    ok = False
+                values[fname] = None
+                continue
+            if c["transform"] == "parse_iso_datetime":
+                norm = normalize_datetime(value)
+                if norm is None:
+                    issues.append(issue("INVALID_DATETIME", f"오프셋 포함 ISO 시각 아님 {value!r}",
+                                        record_index=i, column=header))
+                    ok = False
+                    continue
+                value = norm
+            if fdef["type"] == "enum" and value not in fdef["enum_values"]:
+                issues.append(issue("INVALID_ENUM", f"{value!r} not in {fdef['enum_values']}",
+                                    record_index=i, column=header))
+                ok = False
+                continue
+            values[fname] = value
+        if ok:
+            out.append(MappedRecord(i, values))
+    return out, issues

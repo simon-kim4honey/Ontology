@@ -3,7 +3,7 @@
 # 커버리지 범위 판정은 이 질의 밖(릴리스 메타데이터)에서 선행한다.
 PREFIX mfg: <https://example.org/ontology-foundry/mfg#>
 
-SELECT DISTINCT ?site_id ?lot_id ?judgement
+SELECT DISTINCT ?site_id ?lot_id ?judgement ?lot
 WHERE {
   ?lot a mfg:ProductionLot ;
        mfg:lotId ?lot_id ;

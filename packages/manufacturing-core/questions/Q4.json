@@ -3,18 +3,42 @@
   "id": "Q4",
   "question_ko": "필수 검사가 아직 기록되지 않은 로트는?",
   "inputs": [
-    {"name": "as_of", "type": "datetime_offset", "required": true, "sparql_var": "as_of"}
+    {
+      "name": "as_of",
+      "type": "datetime_offset",
+      "required": true,
+      "sparql_var": "as_of"
+    }
   ],
   "query_file": "Q4.rq",
   "returns": {
     "columns": [
-      {"name": "site_id", "type": "code"},
-      {"name": "lot_id", "type": "code"},
-      {"name": "judgement", "type": "enum", "enum_values": ["uninspected", "held_policy_unknown"]}
+      {
+        "name": "site_id",
+        "type": "code"
+      },
+      {
+        "name": "lot_id",
+        "type": "code"
+      },
+      {
+        "name": "judgement",
+        "type": "enum",
+        "enum_values": [
+          "uninspected",
+          "held_policy_unknown"
+        ]
+      }
     ],
-    "row_key": ["site_id", "lot_id"]
+    "row_key": [
+      "site_id",
+      "lot_id"
+    ]
   },
-  "ordering": {"ordered": false, "by": []},
+  "ordering": {
+    "ordered": false,
+    "by": []
+  },
   "dedup": "distinct_rows",
   "assumptions": [
     "대상: producedAt <= as_of 인 로트.",
@@ -25,6 +49,18 @@
     "as_of가 릴리스의 coverage_confirmed_from~until 범위(대상 공장·검사 유형 포함) 밖이면 질의 전체를 undetermined로 반환한다. 이 판정은 .rq 밖에서 릴리스 메타데이터로 수행한다."
   ],
   "empty_result": "확인 범위 안에서 미검사·보류 로트 없음",
-  "undetermined_when": ["as_of가 릴리스 확인 범위 밖", "릴리스에 커버리지 확인 기록 없음"],
-  "expected_results": ["tests/fixtures/apparel_t0/expected/Q4_as_of_upper_bound.json", "tests/fixtures/apparel_t0/expected/Q4_as_of_beyond_coverage.json"]
+  "undetermined_when": [
+    "as_of가 릴리스 확인 범위 밖",
+    "릴리스에 커버리지 확인 기록 없음"
+  ],
+  "expected_results": [
+    "tests/fixtures/apparel_t0/expected/Q4_as_of_upper_bound.json",
+    "tests/fixtures/apparel_t0/expected/Q4_as_of_beyond_coverage.json"
+  ],
+  "evidence_vars": [
+    "lot"
+  ],
+  "preconditions": [
+    "coverage_confirmed"
+  ]
 }

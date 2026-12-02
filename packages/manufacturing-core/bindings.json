@@ -1,0 +1,29 @@
+{
+  "schema_version": "1",
+  "package_id": "manufacturing-core",
+  "note": "논리 입력 표를 공통 어휘로 옮기는 고정 규칙. 업종과 무관하며 업종별 차이는 매핑(원천 헤더→논리 필드)에만 둔다.",
+  "tables": [
+    {"table": "products", "class": "Product", "iri_key": ["product_id"],
+     "datatype_fields": [{"field": "product_id", "property": "productId"}, {"field": "label", "property": "label"}],
+     "object_fields": []},
+    {"table": "sites", "class": "Site", "iri_key": ["site_id"],
+     "datatype_fields": [{"field": "site_id", "property": "siteId"}, {"field": "label", "property": "label"}],
+     "object_fields": []},
+    {"table": "lots", "class": "ProductionLot", "iri_key": ["site_id", "lot_id"],
+     "datatype_fields": [{"field": "lot_id", "property": "lotId"}, {"field": "produced_at", "property": "producedAt"},
+                         {"field": "inspection_required", "property": "inspectionRequired"}],
+     "object_fields": [{"property": "atSite", "fields": ["site_id"], "ref_table": "sites"},
+                       {"property": "producesProduct", "fields": ["product_id"], "ref_table": "products"}]},
+    {"table": "steps", "class": "ProcessRun", "iri_key": ["site_id", "lot_id", "step_id"],
+     "datatype_fields": [{"field": "step_id", "property": "stepId"}, {"field": "step_code", "property": "stepCode"},
+                         {"field": "started_at", "property": "startedAt"}],
+     "object_fields": [{"property": "forLot", "fields": ["site_id", "lot_id"], "ref_table": "lots"}]},
+    {"table": "inspections", "class": "Inspection", "iri_key": ["site_id", "lot_id", "inspection_id"],
+     "datatype_fields": [{"field": "inspection_id", "property": "inspectionId"}, {"field": "kind", "property": "kind"},
+                         {"field": "inspected_at", "property": "inspectedAt"}],
+     "object_fields": [{"property": "forLot", "fields": ["site_id", "lot_id"], "ref_table": "lots"}]},
+    {"table": "defects", "class": "DefectObservation", "iri_key": ["site_id", "lot_id", "inspection_id", "observation_id"],
+     "datatype_fields": [{"field": "observation_id", "property": "observationId"}, {"field": "defect_code", "property": "defectCode"}],
+     "object_fields": [{"property": "observedIn", "fields": ["site_id", "lot_id", "inspection_id"], "ref_table": "inspections"}]}
+  ]
+}

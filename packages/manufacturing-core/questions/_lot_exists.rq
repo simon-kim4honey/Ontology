@@ -1,0 +1,10 @@
+# 선행 확인: (site_id, lot_id) 로트가 그래프에 있는가. 바인딩: ?in_site_id, ?in_lot_id
+PREFIX mfg: <https://example.org/ontology-foundry/mfg#>
+
+ASK {
+  ?site a mfg:Site ;
+        mfg:siteId ?in_site_id .
+  ?lot a mfg:ProductionLot ;
+       mfg:lotId ?in_lot_id ;
+       mfg:atSite ?site .
+}
