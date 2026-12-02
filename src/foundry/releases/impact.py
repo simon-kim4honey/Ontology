@@ -35,6 +35,20 @@ def load_view(run_dir: Path) -> dict:
             "extension": opt("extension.json"), "source_inputs": sources}
 
 
+def source_tables(view: dict) -> set[str]:
+    return {s["logical_table"] for s in view["manifest"]["sources"]}
+
+
+def _material_lots(core: CorePackage, facts: Graph) -> set[tuple[str, str]]:
+    ns = vocab(core)
+    out = set()
+    for ml, ml_id in facts.subject_objects(ns.materialLotId):
+        material_id = facts.value(facts.value(ml, ns.ofMaterial), ns.materialId)
+        if material_id is not None:
+            out.add((str(material_id), str(ml_id)))
+    return out
+
+
 def _lots(core: CorePackage, facts: Graph) -> set[tuple[str, str]]:
     ns = vocab(core)
     out = set()
@@ -48,19 +62,22 @@ def _lots(core: CorePackage, facts: Graph) -> set[tuple[str, str]]:
 
 def question_cases(core: CorePackage, graphs: list[Graph], coverages: list[dict | None]) -> list[tuple[str, dict]]:
     lots = sorted(set().union(*(_lots(core, g) for g in graphs)))
+    material_lots = sorted(set().union(*(_material_lots(core, g) for g in graphs)))
     bounds = sorted({c[k] for c in coverages if c for k in ("coverage_confirmed_from", "coverage_confirmed_until")})
     cases = []
     for qid in sorted(core.questions):
         names = sorted(i["name"] for i in core.questions[qid]["inputs"])
         if names == ["lot_id", "site_id"]:
             cases += [(qid, {"site_id": s, "lot_id": lot}) for s, lot in lots]
+        elif names == ["material_id", "material_lot_id"]:
+            cases += [(qid, {"material_id": m, "material_lot_id": ml}) for m, ml in material_lots]
         elif names == ["as_of"]:
             cases += [(qid, {"as_of": b}) for b in bounds]
     return cases
 
 
-def _answers(core: CorePackage, facts: Graph, coverage: dict | None, cases) -> list[dict]:
-    runner = QuestionRunner(core, facts, [], None, coverage)
+def _answers(core: CorePackage, facts: Graph, coverage: dict | None, cases, tables: set[str]) -> list[dict]:
+    runner = QuestionRunner(core, facts, [], None, coverage, tables=tables)
     return [runner.run(qid, params) for qid, params in cases]
 
 
@@ -98,7 +115,7 @@ def compare(core: CorePackage, new: dict, old: dict | None, data_base: str, agai
     old_facts = old["graphs"]["facts.ttl"]
     nm, om = new["manifest"], old["manifest"]
     cases = question_cases(core, [new_facts, old_facts], [new["coverage"], old["coverage"]])
-    new_ans = _answers(core, new_facts, new["coverage"], cases)
+    new_ans = _answers(core, new_facts, new["coverage"], cases, source_tables(new))
     input_changed = _source_key(nm) != _source_key(om)
     result = {
         "against": against_id or om["run_id"],
@@ -109,7 +126,7 @@ def compare(core: CorePackage, new: dict, old: dict | None, data_base: str, agai
         "graphs": {n: _graph_diff(old["graphs"].get(n), new["graphs"].get(n))
                    for n in ("ontology.ttl", "shapes.ttl", "facts.ttl")},
         "cases": len(cases),
-        "vs_previous": [d for d in _diff_answers(core, cases, _answers(core, old_facts, old["coverage"], cases),
+        "vs_previous": [d for d in _diff_answers(core, cases, _answers(core, old_facts, old["coverage"], cases, source_tables(old)),
                                                  new_ans) if d["changed"]],
     }
     result["mapping_impact"] = _mapping_impact(core, new, old, cases, new_ans, data_base)
@@ -126,6 +143,6 @@ def _mapping_impact(core, new, old, cases, new_ans, data_base) -> dict:
     if rerun.compiled.facts is None or rerun.status != "validated":
         return {"comparable": False, "reason": "이전 매핑을 새 원천에 적용할 수 없음",
                 "issues": sorted({i.code for i in rerun.issues})}
-    before = _answers(core, rerun.compiled.facts, new["coverage"], cases)
+    before = _answers(core, rerun.compiled.facts, new["coverage"], cases, source_tables(new))
     return {"comparable": True,
             "changes": [d for d in _diff_answers(core, cases, before, new_ans) if d["changed"]]}

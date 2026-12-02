@@ -270,9 +270,9 @@ def test_v01_input_still_compiles_without_optional_tables(core):
 
 def test_new_tables_without_approved_mapping_are_blocked_not_crashed(core):
     pkg = load_industry("apparel-demo")
-    r = run_pipeline(Project("p", "demo"), _sources(pkg, "v02"), pkg.mapping, core)
+    m = copy.deepcopy(pkg.mapping)  # 새 표 열이 없는 매핑(v0.1 범위)으로 v0.2 입력을 넣는 경우
+    m["columns"] = [c for c in m["columns"] if c["target"]["table"] not in V02_TABLES]
+    r = run_pipeline(Project("p", "demo"), _sources(pkg, "v02"), m, core)
     assert r.status == "blocked" and r.compiled.facts is None
     unmapped = {i.table for i in r.issues if i.code == "UNMAPPED_TABLE"}
     assert unmapped == set(V02_TABLES) and all(i.layer == "approval" for i in r.issues)
-    m = copy.deepcopy(pkg.mapping)
-    assert m["package_versions"] == {"manufacturing-core": core.version}  # 버전 상향·매핑 v2는 C2

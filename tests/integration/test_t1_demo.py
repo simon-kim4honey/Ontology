@@ -56,8 +56,10 @@ def test_all_four_questions_match_independent_expectations(demo_run):
     validation = json.loads((run_dir / "validation.json").read_text(encoding="utf-8"))
     results = {q["case_id"]: q for q in validation["questions"]}
     assert set(results) == {"Q1_A_001", "Q1_B_001", "Q2_A_001", "Q3_A_001", "Q3_B_001",
-                            "Q4_as_of_upper_bound", "Q4_as_of_beyond_coverage"}
-    assert {q["question_id"] for q in results.values()} == {"Q1", "Q2", "Q3", "Q4"}
+                            "Q4_as_of_upper_bound", "Q4_as_of_beyond_coverage",
+                            # 코어 v0.2(C2): 기본 데모 샘플이 v02가 되어 Q5~Q7 독립 정답도 회귀한다
+                            "Q5_A_001", "Q5_A_002", "Q6_A_001", "Q6_B_001", "Q7_R1001", "Q7_unknown"}
+    assert {q["question_id"] for q in results.values()} == {"Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7"}
     assert all(q["passed"] for q in results.values()), [q for q in results.values() if not q["passed"]]
 
 
@@ -83,7 +85,7 @@ def test_evidence_lookup_from_question_answer(demo_run, core):
     assert len(defect) == 1
     assert defect[0]["source_values"] == {"defect_code": "SEAM"}
     assert defect[0]["locator"]["record_index"] == 1
-    assert defect[0]["mapping"] == {"id": "apparel-demo", "version": "1"}
+    assert defect[0]["mapping"] == {"id": "apparel-demo", "version": "2"}  # 코어 v0.2 결정 9: 봉제 매핑 v2
     with pytest.raises(KeyError):
         get_evidence(run_dir, "ev-does-not-exist")
 
@@ -108,7 +110,9 @@ def test_manifest_records_versions_and_hashes(demo_run, core):
     assert m["project"] == {"id": "apparel-demo", "mode": "demo"}
     assert {p["id"] for p in m["packages"]} == {"manufacturing-core", "apparel-demo"}
     assert m["query_contract"]["sha256"] == core.questions_sha256
-    assert {s["logical_table"] for s in m["sources"]} == {"products", "sites", "lots", "steps", "inspections", "defects"}
+    assert {s["logical_table"] for s in m["sources"]} == {"products", "sites", "lots", "steps", "inspections", "defects",
+                                                          "equipment", "step_equipment", "materials",
+                                                          "material_lots", "consumptions"}  # v0.2 선택 표 포함
     assert all(s["origin"] == "synthetic" for s in m["sources"])
     for name in ("ontology.ttl", "shapes.ttl", "facts.ttl"):
         assert len(m["artifacts"][name]["graph_sha256"]) == 64

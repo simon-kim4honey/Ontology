@@ -9,12 +9,14 @@ from foundry.domain.paths import REPO_ROOT
 from foundry.questions.runner import QuestionRunner
 
 
-def load_expectations(core: CorePackage, dataset: str) -> list[dict]:
+def load_expectations(core: CorePackage, dataset: str | list[str]) -> list[dict]:
+    """dataset: 하나 또는 여러 회귀 데이터셋 이름(샘플이 여러 데이터셋의 원천을 그대로 포함할 때)."""
+    datasets = {dataset} if isinstance(dataset, str) else set(dataset)
     out = []
     for qid in sorted(core.questions):
         for rel in core.questions[qid]["expected_results"]:
             exp = json.loads((REPO_ROOT / rel).read_text(encoding="utf-8"))
-            if exp["dataset"] == dataset:
+            if exp["dataset"] in datasets:
                 out.append(exp)
     return out
 
@@ -33,7 +35,8 @@ def compare(core: CorePackage, exp: dict, actual: dict) -> str | None:
     return None if ok else f"rows {got} != {want}"
 
 
-def run_regression(core: CorePackage, runner: QuestionRunner, dataset: str) -> tuple[list[Issue], list[dict]]:
+def run_regression(core: CorePackage, runner: QuestionRunner,
+                   dataset: str | list[str]) -> tuple[list[Issue], list[dict]]:
     issues, results = [], []
     expectations = load_expectations(core, dataset)
     if not expectations:

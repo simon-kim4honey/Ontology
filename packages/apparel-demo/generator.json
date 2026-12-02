@@ -37,5 +37,74 @@
     "SIZE"
   ],
   "inspection_kind": "FINAL",
-  "start": "2026-01-01T00:00:00Z"
+  "start": "2026-01-01T00:00:00Z",
+  "equipment": [
+    {
+      "site_id": "A",
+      "equipment_id": "A-CUT-01",
+      "label": "A CUT 1호",
+      "step_code": "CUT"
+    },
+    {
+      "site_id": "A",
+      "equipment_id": "A-SEW-01",
+      "label": "A SEW 1호",
+      "step_code": "SEW"
+    },
+    {
+      "site_id": "A",
+      "equipment_id": "A-PRESS-01",
+      "label": "A PRESS 1호",
+      "step_code": "PRESS"
+    },
+    {
+      "site_id": "A",
+      "equipment_id": "A-PACK-01",
+      "label": "A PACK 1호",
+      "step_code": "PACK"
+    },
+    {
+      "site_id": "B",
+      "equipment_id": "B-CUT-01",
+      "label": "B CUT 1호",
+      "step_code": "CUT"
+    },
+    {
+      "site_id": "B",
+      "equipment_id": "B-SEW-01",
+      "label": "B SEW 1호",
+      "step_code": "SEW"
+    },
+    {
+      "site_id": "B",
+      "equipment_id": "B-PRESS-01",
+      "label": "B PRESS 1호",
+      "step_code": "PRESS"
+    },
+    {
+      "site_id": "B",
+      "equipment_id": "B-PACK-01",
+      "label": "B PACK 1호",
+      "step_code": "PACK"
+    }
+  ],
+  "equipment_recorded_ratio": 0.9,
+  "materials": [
+    {
+      "material_id": "M-FAB",
+      "label": "겉원단",
+      "lot_prefix": "R"
+    },
+    {
+      "material_id": "M-THR",
+      "label": "봉제사",
+      "lot_prefix": "T"
+    },
+    {
+      "material_id": "M-BTN",
+      "label": "단추",
+      "lot_prefix": "B"
+    }
+  ],
+  "material_lots_per_material": 5
 }

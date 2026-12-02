@@ -19,6 +19,10 @@ EXPECTED_LAYER = {
     "site_cross": "query",          # 구조상 유효 → 질의 기대값으로 잡는다
     "inspection_kind_typo": "query",  # 구조상 유효 → 질의 기대값으로 잡는다
     "evidence_removed": "provenance",
+    # 코어 v0.2(C2) 변형 — 층은 공통 코어 확장안 v0.2 문서에서 정함
+    "unknown_material_lot": "input",
+    "foreign_site_equipment": "input",
+    "consumption_swapped": "query",  # 구조상 유효 → Q6·Q7 기대값으로 잡는다
 }
 EARLY = {"input", "approval"}
 

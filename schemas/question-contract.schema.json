@@ -180,6 +180,40 @@
           "material_lot_exists"
         ]
       }
+    },
+    "requires_tables": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "description": "릴리스 입력에 반드시 있어야 하는 선택 표. 없으면 질문 전체를 보류한다"
+    },
+    "null_warnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "column",
+          "code",
+          "message"
+        ],
+        "properties": {
+          "column": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "결과 행에서 이 열이 비어 있으면 경고를 단다"
     }
   }
 }
