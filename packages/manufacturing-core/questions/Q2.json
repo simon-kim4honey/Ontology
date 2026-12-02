@@ -1,0 +1,20 @@
+{
+  "schema_version": "1",
+  "id": "Q2",
+  "question_ko": "그 로트에서 어떤 공정이 언제 실행됐나?",
+  "inputs": [
+    {"name": "site_id", "type": "code", "required": true, "sparql_var": "in_site_id"},
+    {"name": "lot_id", "type": "code", "required": true, "sparql_var": "in_lot_id"}
+  ],
+  "query_file": "Q2.rq",
+  "returns": {
+    "columns": [{"name": "step_id", "type": "code"}, {"name": "step_code", "type": "code"}, {"name": "started_at", "type": "datetime_utc"}],
+    "row_key": ["step_id"]
+  },
+  "ordering": {"ordered": true, "by": ["started_at", "step_id"]},
+  "dedup": "distinct_rows",
+  "assumptions": ["실제 기록된 공정 실적만 반환한다. 공정 계획과 구분한다.", "시작 시각 오름차순, 동시각은 step_id 오름차순."],
+  "empty_result": "로트는 있으나 기록된 공정 실적이 없음(현재 입력 기준).",
+  "undetermined_when": ["입력 로트가 활성 릴리스에 없음"],
+  "expected_results": ["tests/fixtures/apparel_t0/expected/Q2_A_001.json"]
+}

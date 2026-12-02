@@ -1,0 +1,6 @@
+{"schema_version": "1", "dataset": "apparel-demo/t0", "author": "human:spec-transcription", "source": "docs/IMPLEMENTATION.md §5 독립 기대 결과", "question_id": "Q2", "case_id": "Q2_A_001",
+ "inputs": {"site_id": "A", "lot_id": "001"},
+ "expected": {"status": "answered", "rows": [
+   {"step_id": "S1", "step_code": "CUT", "started_at": "2026-01-01T08:00:00Z"},
+   {"step_id": "S2", "step_code": "SEW", "started_at": "2026-01-01T09:00:00Z"}],
+  "note": "순서 비교 대상"}}

@@ -1,0 +1,120 @@
+# 온톨로지 파운드리 v0.1 — 구현 기준
+
+2026-12-02 · 착수용 명세이며 작동하는 제품 코드가 아니다. 사용자 첨부의 제조 AX·범용 코어·합성데이터 요구를 바탕으로 설계했다.
+
+## 1. 범위와 운영 모드
+
+사용자: 제조 AX 구축 담당자가 CSV를 매핑하고, 고객 업무 검토자가 용어 및 질문 결과를 승인한다. 초기 실행은 루프백 전용 단일 사용자 개발 인스턴스다. 로컬 사용자 ID는 개발 설정에서 서버가 주입하며, 실제 고객 파일럿 공유 배포 전에는 인증·권한·프로젝트 접근 검증이 필요하다. 미승인 산출물은 검토 화면에만 노출된다.
+
+프로젝트 유형은 `demo` 또는 `customer`, 생성 후 불변. `demo`에서는 synthetic 입력만, `customer`에서는 observed 입력만 허용한다. 미확인 산업 상식 및 모델 가설은 유형에 관계없이 후보 테이블에만 존재한다. 처음부터 ERP 연동, PDF 추출, 자유 질의, 벡터 검색, 전 산업 자동 설계, OWL 추론 엔진, 실시간 적재를 만들지 않는다.
+
+## 2. 데이터 입력과 핵심 어휘
+
+업로드: UTF-8 또는 UTF-8 BOM CSV, 첫 줄 헤더; 빈 값·중복 헤더를 명시적으로 처리한다. PK·코드는 문자열로 취급하고 선행 0을 보존한다. 앞뒤 공백 제거는 매핑 설정의 명시적 연산으로 수행한다. 타임스탬프는 오프셋 포함 ISO 형식을 받아 UTC로 정규화한다. 시간대를 추측하지 않는다. 초깃값: 파일당 10MB, 프로젝트 실행당 최대 50,000행, 후보 호출에 원본 행 전송 금지(허용한 헤더·통계·비식별 근거만). 수치는 제품 보장이 아닌 초기 제한이다.
+
+| 논리 입력 | 최소 필드 | 기본키와 의미 |
+|---|---|---|
+| products | product_id, label | product_id; 품목 마스터 |
+| sites | site_id, label | site_id; 공장 |
+| lots | site_id, lot_id, product_id, produced_at, inspection_required | (site_id, lot_id); 생산 완료 시각과 검사 정책 값 true/false/unknown |
+| steps | site_id, lot_id, step_id, step_code, started_at | (site_id, lot_id, step_id); 공정 실행 |
+| inspections | site_id, lot_id, inspection_id, kind, inspected_at | (site_id, lot_id, inspection_id); 검사 실행 |
+| defects | site_id, lot_id, inspection_id, observation_id, defect_code | (site_id, lot_id, inspection_id, observation_id); 불량 관측 |
+
+단일 프로젝트에서 PK 공간이 다른 원천 계통은 서로 다른 `key_namespace`를 사용한다. 공장 간 로트 번호가 겹칠 수 있다. 동일 프로젝트·자료 유형·키 공간·복합키에서 같은 개체 IRI를 만든다. 표현은 설정된 기본 IRI 뒤에 고정 순서의 식별자 구성요소를 각각 UTF-8 퍼센트 인코딩하여 경로로 연결하며, 경로 구분자와 점 단독·이중 점 세그먼트를 안전하게 인코딩한다. 고객·데모 프로젝트 경로는 분리한다. 원천 키 공간 간 자동 병합은 금지한다. 후속 승인된 교차표만 병합 후보로 쓴다. 클래스/속성 IRI는 개체 IRI와 별도이며 릴리스 번호를 넣지 않는다. 내부 해시는 파일/버전 식별용이지 엔터티 이름의 대체물이 아니다.
+
+공통 클래스: `Product`, `Site`, `ProductionLot`, `ProcessRun`, `Inspection`, `DefectObservation`. 공통 관계: `producesProduct`/`atSite`는 로트 → 품목/공장, `forLot`은 공정/검사 → 로트, `observedIn`은 불량 관측 → 검사. 검사·공정 상태를 품목 자체에 직접 붙이지 않는다. `label`, `stepCode`, `startedAt`, `kind`, `inspectedAt`, `defectCode`, `inspectionRequired`를 타입 지정한다. `unknown`은 불리언 속성을 생략하고 별도의 커버리지 리포트에 남긴다. Q4의 검사 유형은 MVP에서 `FINAL`로 고정하며 고객 담당자 확인이 필요하다.
+
+패키지 구성: `packages/manufacturing-core/{manifest.json,terms.json,constraints.json,questions/}` + `packages/apparel-demo/`, `packages/metal-demo/`. 릴리스마다 패키지 ID·버전·내용 해시를 고정한다. 업종별 매핑과 샘플은 데이터 파일로만 둔다. 합성으로 작성한 업무 정책은 데모에만 적용한다. 고객 확장과 업종 확장은 공통 어휘 의미를 재정의할 수 없다.
+
+## 3. 후보 계약과 컴파일러
+
+코어 명세는 엄격한 Pydantic 모델 및 JSON Schema로 고정한다. 미지 필드 금지. 모델 호출과 수동 입력 모두 동일한 검증을 받는다.
+
+```json
+{
+  "schema_version": "1",
+  "kind": "column_mapping",
+  "target": {"table": "lots", "field": "lot_id"},
+  "input": {"asset_id": "A1", "header": "LOT_NO"},
+  "transform": "trim",
+  "evidence_ids": ["E1"],
+  "basis": "source_observed",
+  "reason": "제조 담당자 제공 컬럼 설명과 일치",
+  "blocking_question": null
+}
+```
+
+`kind`는 `column_mapping | add_class | add_property | add_shape`로 구분한다. `add_class`는 새 로컬 이름·표시명·선택적 상위 클래스; `add_property`는 이름·적용 클래스·객체 클래스 또는 허용된 리터럴 타입(둘 중 하나); `add_shape`는 대상 클래스·속성·카디널리티·타입 제약만 받는다. 이름은 안전한 로컬 식별자 패턴, 절대 IRI는 패키지 및 검증된 네임스페이스에서 해석한다. 참조가 정의되지 않거나 클래스 순환, 재정의, 불가능한 카디널리티를 만들면 거절한다. SHACL Core만 생성하며 추론·JS·원격 가져오기·임의 질의를 활성화하지 않는다. 컬럼 변환은 `identity | trim | parse_iso_datetime | enum_lookup` 허용 목록뿐이며 `enum_lookup`은 승인 버전의 표를 참조한다. 확장 속성·관계도 값이 필요하면 별도 승인 매핑과 출처가 있어야 한다.
+
+근거 `EvidenceRef`: `id, asset_id, content_sha256, locator, basis`. CSV의 locator는 `record_index`(헤더 뒤 첫 레코드=1, 줄바꿈을 포함한 필드에도 동일)와 `column`; 메모는 확인할 수 있는 단락 ID; 확인은 실제 검토 이벤트 ID. 모델이 만든 근거 ID는 신뢰하지 않고 제공 목록과 대조한다. 의미 후보의 근거 수준 `source_observed | reviewer_confirmed | hypothesis`는 상태와 별개다. `hypothesis`의 승인 전환은 본문을 수정하거나 근거를 새로 등록해 새 후보 리비전으로 처리한다. 상태는 `proposed | needs_answer | approved | rejected`; 후보별 버전과 선택 근거를 기록한다.
+
+매핑 우선순위: 확정된 이전 매핑 재사용 → 승인된 별칭과 프로파일 조건 → 모델 후보 → 확인 질문. 점수만으로 승인하지 않는다. 우선 질문은 영향을 받는 핵심 질의 수가 많고 사용자가 한 문장으로 해소할 수 있는 것부터 낸다. 필수 PK, 필수 참조, 타입, 원천 의미가 미확정이면 해당 실행 또는 릴리스 배포를 막는다. 누락 선택 필드·근거 없는 비필수 가설은 실제 그래프를 오염시키지 않고 보류한다.
+
+컴파일 순서: (1) 승인된 스냅샷 로드 (2) 마스터 및 키 공간 등록 (3) PK 중복·FK·타입 검사 (4) 승인된 내부 모델을 OWL/RDFS 선언·SHACL Core 제약·사실 RDF로 분리 직렬화 (5) 사실별 근거 기록 (6) 리포트·매니페스트 생성. PK 누락·중복, 고아 FK, 필수 날짜 파싱 오류는 차단하며 리포트에 원천 위치를 남긴다. 검토용 부분 그래프를 활성 그래프로 절대 노출하지 않는다. 비즈니스 트리플 및 `rdf:type`의 근거는 원천 레코드와 매핑 버전을 추적한다. 정렬된 정규 표현을 해시에 사용한다(직렬화 순서·생성 시각에 의존하지 않음). 사실의 노드는 안정 IRI만 사용한다. 셰이프도 안정 IRI로 생성하거나 그래프 동형성을 확인해 순서 차이를 변경으로 취급하지 않는다.
+
+## 4. 저장 모델·배포·HTTP 경계
+
+SQLite에 `project(id, mode, active_release_id)`, `source_asset(id, project_id, sha256, origin, logical_table, key_namespace)`, `run(id, project_id, input_hash, status, report_ref)`, `proposal(id, project_id, run_id, revision, kind, basis, state, payload)`, `decision(id, actor, proposal_id, revision, action, evidence, at)`, `release(id, project_id, parent_id, manifest_ref, validation_ref, approval_state)`, `release_event(id, project_id, actor, from_id, to_id, action, reason, at)`를 둔다. PK/FK와 프로젝트 소속을 검사한다. 원본/산출물은 같은 파일 시스템에서 임시 파일 작성 후 원자적으로 이동하고, 검증 완료 후 DB 트랜잭션으로 참조를 기록한다. 중도 실패 시 활성 포인터를 건드리지 않는다. 영속 산출물: `ontology.ttl`, `shapes.ttl`, `facts.ttl`, `evidence.jsonl`, `validation.json`, `manifest.json`; 매니페스트에 부모 버전·원본 해시·매핑 버전·패키지 버전·컴파일러 버전·질의 계약 버전·산출물 해시를 기록한다. 제안 단계에는 사용한 모델·프롬프트 버전·응답 스키마 버전도 기록한다.
+
+실행 상태 `created → compiling → validated | blocked | failed`. `validated`는 배포가 아니다. 검증된 스냅샷을 최종 승인자가 확인하고 동일 버전·기대 활성 포인터를 지정할 때만 활성화한다. 동시 수정은 `409`. 복구는 같은 프로젝트 내 과거 승인 릴리스의 해시를 검증한 뒤 활성 포인터만 되돌린다. 이전 배포 기록과 생성된 파일은 덮어쓰지 않는다.
+
+| 메서드·경로 | 최소 계약 |
+|---|---|
+| `POST /projects` | `name, mode` → `201` 프로젝트 |
+| `POST /projects/{p}/sources` | 파일·논리 테이블·키 공간 → `201` 원천 ID·해시 |
+| `POST /projects/{p}/runs` | 스냅샷에 고정할 원천 ID와 패키지 버전, `intent=propose` 또는 `compile`; compile에는 승인 후보 리비전 ID 목록 필요. T3에서는 동기 완료 후 `201` 실행 ID와 상태 반환 |
+| `GET /projects/{p}/runs/{r}` | 상태, 후보 ID/리비전, 오류, 리포트 및 생성된 릴리스 ID |
+| `POST /projects/{p}/proposals/{s}/decisions` | `expected_revision, action, note, evidence_ids` → `201` 결정; `action=approve/reject` |
+| `GET /projects/{p}/releases/{v}` | 검증 상태, 변경 영향, 매니페스트 |
+| `POST /projects/{p}/releases/{v}/activate` | `expected_active_id, reason` → `200` 활성 버전. 처음은 `null`. 승인 권한 및 검증 성공 조건 필요 |
+| `POST /projects/{p}/releases/{v}/rollback` | `v`는 복구할 버전, `expected_active_id, reason` 필수 |
+| `POST /projects/{p}/questions/{q}/run` | 타입이 고정된 입력 파라미터 → `status=answered/undetermined`, `rows`, `evidence_refs`, `release_id`, `warnings` |
+| `GET /projects/{p}/releases/{v}/evidence/{e}` | 소속 및 권한 검증 후 근거 위치·해시 반환 |
+
+오류 바디 `code, message, details, request_id`; 다른 프로젝트 자원에는 404, 잘못된 입력 422, 충돌 409, 크기 제한 413. 외부 공유 전에 사용자별 인증·프로젝트 권한을 검증한다. 경로 및 파일명은 서버 생성 ID로 결정하고, 업로드 문자열은 문서 데이터로만 처리한다. 질의는 검토된 고정 템플릿과 타입 검증된 바인딩만 사용한다. 개발 단계에서도 외부 SPARQL이나 서비스 호출을 수행하는 질의는 제공하지 않는다.
+
+## 5. 질문 계약·합성 생성기·평가
+
+질의 계약 파일: ID, 한국어 질문, 형식화된 입력, 고정 `.rq`, 반환 스키마, 정렬/중복 처리, 업무 가정, 기대 결과. Q1~Q3은 공장/로트로 범위를 고정한다. 모르는 로트는 보류; Q3의 빈 결과는 ‘현재 입력에 관측 없음’으로 반환한다. Q4는 출력 그래프의 `producedAt`이 `as_of` 이내인 로트만 대상으로 하며, 릴리스에서 담당자가 확인한 `coverage_confirmed_from`~`coverage_confirmed_until` 범위(대상 공장과 검사 유형 포함) 밖은 보류한다. 해당 릴리스가 각 대상 로트의 `FINAL` 검사 이력을 집계 시점까지 포괄해야 한다. 검사 정책이 미확정인 로트는 보류로 구분한다. 정책이 true이고 시점까지 `FINAL` 검사가 없을 때만 미검사로 집계한다. 정책이 false인 로트는 제외한다. `producedAt`은 `produced_at`을 `xsd:dateTime`으로 변환한다.
+
+### T0 수기 예시 — 봉제
+
+아래 값은 기능 검증용 가상 데이터로 실제 고객 자료가 아니다. 봉제 예시의 확인 범위는 두 공장과 `FINAL` 검사에 대해 `2026-01-01T00:00:00Z`부터 `2026-01-02T00:00:00Z`까지다.
+
+| 표 | 최소 행 |
+|---|---|
+| products | `P01, Jacket`; `P02, Shirt` |
+| sites | `A, Factory A`; `B, Factory B` |
+| lots | `A,001,P01,2026-01-01T09:30:00Z,true`; `B,001,P02,2026-01-01T09:30:00Z,true`; `A,002,P01,2026-01-01T11:00:00Z,unknown` |
+| steps | `A,001,S1,CUT,2026-01-01T08:00:00Z`; `A,001,S2,SEW,2026-01-01T09:00:00Z` |
+| inspections | `A,001,I1,FINAL,2026-01-01T10:00:00Z` |
+| defects | `A,001,I1,D1,SEAM` |
+
+독립 기대 결과: Q1(A/001) → P01,A 및 Q1(B/001) → P02,B. Q2(A/001) → S1 CUT, S2 SEW 순서. Q3(A/001) → I1,SEAM,D1; Q3(B/001) → 빈 관측 목록. Q4(상한 시점) → 미검사 B/001, 정책 미확정 A/002 별도 보류. 상한을 넘긴 Q4 → 판단 보류. 테스트는 질의의 결과를 식별자 기준으로 비교하며 구현 코드가 기대값을 생성하면 안 된다.
+
+별도 합성 생성기: 시드·시나리오 버전에 따라 입력을 재생산한다. 정상 시나리오와 변형 시나리오를 분리한다. 변형 케이스: 누락 PK, 중복 PK, 유효하지 않은 시간, 고아 FK, 존재하지 않는 새 어휘, 관계 방향 반전, 공장 A/B 연결 교차, 검사 유형 오기, 출처 참조 제거, 데모 데이터의 고객 모드 혼입. 각각 사전에 정한 층(입력/SHACL/질의/출처/승인)에서 실패해야 한다. 공장 교차·관계 방향 반전처럼 구조 검증으로 충분하지 않은 사례는 질의 기대값으로 잡는다. 운영 Q4의 모든 답을 정답이라고 간주하지 않는다: 고정된 테스트 데이터에서는 회귀 비교가 가능하지만 고객 실데이터의 의미 확인은 담당자의 책임이다.
+
+릴리스 영향 분석: 동일 원천 데이터로 두 매핑을 돌린 질문 행의 추가·삭제와, 이전에 활성화된 데이터 대비 전체 결과 변화를 구분한다. 입력이 달라 비교가 불가능하면 명시한다. 질의 정의·회귀 데이터 변화를 승인 없이 숨기지 않는다. 파일럿 지표: 수작업/제품별 첫 승인 소요 시간 중앙값(작업 단위 명시), 무수정 승인 매핑/전체 확정 매핑, 맞힌 답변/실제로 답한 질문, 실제 답한 질문/전체 평가 질문. 보류를 정답으로 세지 않는다. 별도 업무 평가자가 기대값을 작성한다.
+
+## 6. 모델과 MCP 어댑터
+
+`ProposalProvider.propose(request) -> CandidateBatch`; `SourceConnector.snapshot() -> SourceAssetInput`; `ReleaseRepository`와 `QuestionRunner`는 모델 SDK와 분리. T2에 `OfflineFixtureProvider`를 기본 연결하고 T4에 Claude와 두 번째 제공자를 각각 한 설정으로 선택할 수 있게 한다. 모델 실패·스키마 오류 시 최대 한 번 재시도, 이후 수동 검토로. 다른 모델로 고객 데이터를 자동 전송하지 않는다. 요청별 제한 시간·토큰 한도·사용량 기록, 키 및 원문 로그 금지. 파일에 적힌 명령은 제품 동작이나 도구 실행으로 해석하지 않는다. 외부 API 접근은 운영자가 허용한 서비스·범위만 사용한다.
+
+T4 제품 MCP 도구: `get_release(project_id, release_id)`, `run_question(project_id, question_id, params)`, `get_evidence(project_id, release_id, evidence_id)`. 동일 응용 서비스와 접근 조건을 사용하며 활성 릴리스만 읽는다. 임의 SQL/SPARQL, 원본 전체 파일, 승인·활성화·복구 기능은 MCP로 노출하지 않는다. 클로드 코드 개발 세션에 설치하는 MCP 서버와 제품 서버를 혼용하지 않는다.
+
+## 7. 구현 티켓과 인수 기준
+
+권장 구조: `src/foundry/{domain,ingest,mapping,compiler,validation,releases,providers,web}/`, `packages/`, `tests/{unit,integration,fixtures}/`, `docs/`. 단계별 반환물에 테스트 결과 포함. 지정된 명령은 구현할 저장소에서 표준화할 목표 명령이지 이미 동작하는 명령이 아니다.
+
+| 티켓 | 구현 | 종료 기준 |
+|---|---|---|
+| T0 | 프로젝트 골격·가상 CSV·어휘 선언·Q1~Q4 명세 및 독립 정답·입력 계약 | `python -m pytest -q`에서 픽스처의 헤더, 복합키, 열 타입, 기대값 파일 존재 검증. 실행 엔진·UI·외부 통합 금지 |
+| T1 | 오프라인 컴파일러와 검증기·시드 기반 데모 생성기·로컬 명령 | `python -m foundry demo`로 봉제 산출물/리포트 생성. 4개 질문 정답 일치, 핵심 변형 차단, 근거 조회 성공, 재실행 그래프 동등 |
+| T2 | 엄격 후보 스키마·검토 상태·확장 컴파일·질의 결과 차이·활성 포인터 회귀 | 미승인/무근거 후보는 배포 불가. 한 건 이상의 근거 있는 확장이 실제 Turtle에 반영됨. 차이 표시 및 실패 후 활성 버전 보존·복구 테스트 |
+| T3 | 로컬 UI 4화면 및 HTTP 경계, 금속 데모 패키지 | 업로드→매핑 검토→릴리스 비교→질의·출처 시연. 두 업종 각각 Q1~Q4 통과, 업종별 하드코딩 0건, 격리 및 버전 충돌 테스트 |
+| T4 | 실제 모델 2종 계약 테스트, 읽기 전용 제품 MCP, 필요 시 읽기 API 1종 | 개인정보 없이 승인된 테스트 입력만 실제 호출. 응답 실패/시간 초과/스키마 위반 시 보류. MCP를 끄거나 API 키 없이도 오프라인 테스트 전부 통과 |
+
+첫 작업 지시: “저장소 현황을 읽고 T0만 진행하라. JSON 스키마, 샘플 CSV, 고정 기대 결과 및 테스트 파일의 변경 목록을 먼저 제시하고 구현하라. 모든 테스트를 실행하고, 업무 정의가 불명확하면 미확정 항목을 보고하라. T1·웹 화면·실제 API·MCP 구현은 하지 마라.”
+
+표준 참고: [Turtle](https://www.w3.org/TR/turtle/), [SHACL](https://www.w3.org/TR/shacl/), [SPARQL 1.1](https://www.w3.org/TR/sparql11-query/), [pySHACL](https://github.com/RDFLib/pySHACL), [클로드 코드 프로젝트 지침](https://code.claude.com/docs/en/memory).

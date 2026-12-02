@@ -1,0 +1,18 @@
+# Q2. 그 로트에서 어떤 공정이 언제 실행됐나?
+# 바인딩: ?in_site_id, ?in_lot_id (xsd:string). 고정 템플릿.
+PREFIX mfg: <https://example.org/ontology-foundry/mfg#>
+
+SELECT DISTINCT ?step_id ?step_code ?started_at
+WHERE {
+  ?site a mfg:Site ;
+        mfg:siteId ?in_site_id .
+  ?lot a mfg:ProductionLot ;
+       mfg:lotId ?in_lot_id ;
+       mfg:atSite ?site .
+  ?run a mfg:ProcessRun ;
+       mfg:forLot ?lot ;
+       mfg:stepId ?step_id ;
+       mfg:stepCode ?step_code ;
+       mfg:startedAt ?started_at .
+}
+ORDER BY ?started_at ?step_id

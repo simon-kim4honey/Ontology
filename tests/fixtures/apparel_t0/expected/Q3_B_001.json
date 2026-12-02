@@ -1,0 +1,3 @@
+{"schema_version": "1", "dataset": "apparel-demo/t0", "author": "human:spec-transcription", "source": "docs/IMPLEMENTATION.md §5 독립 기대 결과", "question_id": "Q3", "case_id": "Q3_B_001",
+ "inputs": {"site_id": "B", "lot_id": "001"},
+ "expected": {"status": "answered", "rows": [], "note": "현재 입력에 관측 없음. A의 SEAM이 섞이면 실패"}}

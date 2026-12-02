@@ -1,0 +1,9 @@
+{
+  "schema_version": "1",
+  "origin": "synthetic",
+  "note": "데모 전용 합성 정책. 고객 프로젝트에 적용하지 않는다.",
+  "coverage_confirmed_from": "2026-01-01T00:00:00Z",
+  "coverage_confirmed_until": "2026-01-02T00:00:00Z",
+  "sites": ["A", "B"],
+  "inspection_kinds": ["FINAL"]
+}

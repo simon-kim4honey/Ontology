@@ -1,0 +1,20 @@
+{
+  "schema_version": "1",
+  "id": "Q1",
+  "question_ko": "로트는 어느 공장에서 어떤 제품으로 생산됐나?",
+  "inputs": [
+    {"name": "site_id", "type": "code", "required": true, "sparql_var": "in_site_id"},
+    {"name": "lot_id", "type": "code", "required": true, "sparql_var": "in_lot_id"}
+  ],
+  "query_file": "Q1.rq",
+  "returns": {
+    "columns": [{"name": "product_id", "type": "code"}, {"name": "site_id", "type": "code"}],
+    "row_key": ["product_id", "site_id"]
+  },
+  "ordering": {"ordered": false, "by": []},
+  "dedup": "distinct_rows",
+  "assumptions": ["범위는 (site_id, lot_id)로 고정한다. 다른 공장의 같은 로트 번호를 섞지 않는다.", "정상 입력에서 결과는 정확히 1행이다."],
+  "empty_result": "해당 없음: 활성 릴리스에 없는 로트는 보류(undetermined)로 반환한다.",
+  "undetermined_when": ["입력 로트가 활성 릴리스에 없음"],
+  "expected_results": ["tests/fixtures/apparel_t0/expected/Q1_A_001.json", "tests/fixtures/apparel_t0/expected/Q1_B_001.json"]
+}

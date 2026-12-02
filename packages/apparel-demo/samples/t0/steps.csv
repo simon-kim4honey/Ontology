@@ -1,0 +1,3 @@
+site_id,lot_id,step_id,step_code,started_at
+A,001,S1,CUT,2026-01-01T08:00:00Z
+A,001,S2,SEW,2026-01-01T09:00:00Z

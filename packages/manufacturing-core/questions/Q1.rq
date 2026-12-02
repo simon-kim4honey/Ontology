@@ -1,0 +1,16 @@
+# Q1. 로트는 어느 공장에서 어떤 제품으로 생산됐나?
+# 바인딩: ?in_site_id, ?in_lot_id (xsd:string, 타입 검증 후 주입). 고정 템플릿.
+PREFIX mfg: <https://example.org/ontology-foundry/mfg#>
+
+SELECT DISTINCT ?product_id ?site_id
+WHERE {
+  ?site a mfg:Site ;
+        mfg:siteId ?in_site_id .
+  ?lot a mfg:ProductionLot ;
+       mfg:lotId ?in_lot_id ;
+       mfg:atSite ?site ;
+       mfg:producesProduct ?product .
+  ?product a mfg:Product ;
+           mfg:productId ?product_id .
+  BIND(?in_site_id AS ?site_id)
+}

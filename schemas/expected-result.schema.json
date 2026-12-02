@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ontology-foundry.local/schemas/expected-result.schema.json",
+  "title": "독립 기대 결과 (사람이 작성, 구현 코드가 생성하지 않음)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "question_id", "case_id", "dataset", "author", "source", "inputs", "expected"],
+  "properties": {
+    "schema_version": {"const": "1"},
+    "question_id": {"type": "string", "pattern": "^Q[0-9]+$"},
+    "case_id": {"type": "string", "pattern": "^[A-Za-z0-9_-]+$"},
+    "dataset": {"type": "string"},
+    "author": {"type": "string"},
+    "source": {"type": "string"},
+    "inputs": {"type": "object"},
+    "expected": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "rows"],
+      "properties": {
+        "status": {"enum": ["answered", "undetermined"]},
+        "rows": {"type": "array", "items": {"type": "object"}},
+        "note": {"type": "string"}
+      },
+      "if": {"properties": {"status": {"const": "undetermined"}}},
+      "then": {"properties": {"rows": {"maxItems": 0}}}
+    }
+  }
+}

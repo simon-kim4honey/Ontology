@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ontology-foundry.local/schemas/input-contract.schema.json",
+  "title": "논리 입력 계약 (constraints.json)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "package_id", "limits", "csv", "tables"],
+  "properties": {
+    "schema_version": {"const": "1"},
+    "package_id": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$"},
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_file_bytes", "max_rows_per_run"],
+      "properties": {
+        "max_file_bytes": {"type": "integer", "minimum": 1},
+        "max_rows_per_run": {"type": "integer", "minimum": 1}
+      }
+    },
+    "csv": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["encodings", "header_row", "duplicate_headers", "empty_values", "timezone_policy"],
+      "properties": {
+        "encodings": {"type": "array", "items": {"enum": ["utf-8", "utf-8-sig"]}, "minItems": 1},
+        "header_row": {"const": 1},
+        "duplicate_headers": {"const": "reject"},
+        "empty_values": {"const": "explicit_null"},
+        "timezone_policy": {"const": "require_offset_normalize_utc"}
+      }
+    },
+    "tables": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/table"}
+    }
+  },
+  "$defs": {
+    "name": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+    "table": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "description", "fields", "primary_key", "foreign_keys"],
+      "properties": {
+        "name": {"$ref": "#/$defs/name"},
+        "description": {"type": "string"},
+        "fields": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/field"}},
+        "primary_key": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/name"}},
+        "foreign_keys": {"type": "array", "items": {"$ref": "#/$defs/foreign_key"}}
+      }
+    },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "type", "required"],
+      "properties": {
+        "name": {"$ref": "#/$defs/name"},
+        "type": {"enum": ["code", "text", "datetime_offset", "enum"]},
+        "required": {"type": "boolean"},
+        "enum_values": {"type": "array", "items": {"type": "string"}, "minItems": 1}
+      },
+      "if": {"properties": {"type": {"const": "enum"}}},
+      "then": {"required": ["enum_values"]},
+      "else": {"not": {"required": ["enum_values"]}}
+    },
+    "foreign_key": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fields", "ref_table", "ref_fields"],
+      "properties": {
+        "fields": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/name"}},
+        "ref_table": {"$ref": "#/$defs/name"},
+        "ref_fields": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/name"}}
+      }
+    }
+  }
+}

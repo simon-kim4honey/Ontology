@@ -1,0 +1,36 @@
+{
+  "schema_version": "1",
+  "package_id": "manufacturing-core",
+  "namespace": "https://example.org/ontology-foundry/mfg#",
+  "prefix": "mfg",
+  "classes": [
+    {"name": "Product", "label_ko": "품목"},
+    {"name": "Site", "label_ko": "공장"},
+    {"name": "ProductionLot", "label_ko": "생산 로트"},
+    {"name": "ProcessRun", "label_ko": "공정 실행"},
+    {"name": "Inspection", "label_ko": "검사 실행"},
+    {"name": "DefectObservation", "label_ko": "불량 관측"}
+  ],
+  "object_properties": [
+    {"name": "producesProduct", "domain": ["ProductionLot"], "range": "Product"},
+    {"name": "atSite", "domain": ["ProductionLot"], "range": "Site"},
+    {"name": "forLot", "domain": ["ProcessRun", "Inspection"], "range": "ProductionLot"},
+    {"name": "observedIn", "domain": ["DefectObservation"], "range": "Inspection"}
+  ],
+  "datatype_properties": [
+    {"name": "label", "domain": ["Product", "Site"], "datatype": "xsd:string", "review_status": "spec_declared"},
+    {"name": "producedAt", "domain": ["ProductionLot"], "datatype": "xsd:dateTime", "review_status": "spec_declared", "note": "lots.produced_at을 UTC로 정규화"},
+    {"name": "inspectionRequired", "domain": ["ProductionLot"], "datatype": "xsd:boolean", "review_status": "spec_declared", "note": "unknown이면 트리플을 생략하고 커버리지 리포트에 기록"},
+    {"name": "stepCode", "domain": ["ProcessRun"], "datatype": "xsd:string", "review_status": "spec_declared"},
+    {"name": "startedAt", "domain": ["ProcessRun"], "datatype": "xsd:dateTime", "review_status": "spec_declared"},
+    {"name": "kind", "domain": ["Inspection"], "datatype": "xsd:string", "review_status": "spec_declared"},
+    {"name": "inspectedAt", "domain": ["Inspection"], "datatype": "xsd:dateTime", "review_status": "spec_declared"},
+    {"name": "defectCode", "domain": ["DefectObservation"], "datatype": "xsd:string", "review_status": "spec_declared"},
+    {"name": "productId", "domain": ["Product"], "datatype": "xsd:string", "review_status": "pending_review", "note": "질의 입력·결과의 원천 식별자. 명세에 없어 T0에서 제안, 승인 필요"},
+    {"name": "siteId", "domain": ["Site"], "datatype": "xsd:string", "review_status": "pending_review", "note": "위와 동일"},
+    {"name": "lotId", "domain": ["ProductionLot"], "datatype": "xsd:string", "review_status": "pending_review", "note": "공장 내 로트 번호. 선행 0 보존. 위와 동일"},
+    {"name": "stepId", "domain": ["ProcessRun"], "datatype": "xsd:string", "review_status": "pending_review", "note": "위와 동일"},
+    {"name": "inspectionId", "domain": ["Inspection"], "datatype": "xsd:string", "review_status": "pending_review", "note": "위와 동일"},
+    {"name": "observationId", "domain": ["DefectObservation"], "datatype": "xsd:string", "review_status": "pending_review", "note": "위와 동일"}
+  ]
+}

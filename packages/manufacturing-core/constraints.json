@@ -1,0 +1,87 @@
+{
+  "schema_version": "1",
+  "package_id": "manufacturing-core",
+  "limits": {"max_file_bytes": 10485760, "max_rows_per_run": 50000},
+  "csv": {
+    "encodings": ["utf-8", "utf-8-sig"],
+    "header_row": 1,
+    "duplicate_headers": "reject",
+    "empty_values": "explicit_null",
+    "timezone_policy": "require_offset_normalize_utc"
+  },
+  "tables": [
+    {
+      "name": "products", "description": "품목 마스터",
+      "fields": [
+        {"name": "product_id", "type": "code", "required": true},
+        {"name": "label", "type": "text", "required": true}
+      ],
+      "primary_key": ["product_id"], "foreign_keys": []
+    },
+    {
+      "name": "sites", "description": "공장",
+      "fields": [
+        {"name": "site_id", "type": "code", "required": true},
+        {"name": "label", "type": "text", "required": true}
+      ],
+      "primary_key": ["site_id"], "foreign_keys": []
+    },
+    {
+      "name": "lots", "description": "생산 로트. 생산 완료 시각과 검사 정책",
+      "fields": [
+        {"name": "site_id", "type": "code", "required": true},
+        {"name": "lot_id", "type": "code", "required": true},
+        {"name": "product_id", "type": "code", "required": true},
+        {"name": "produced_at", "type": "datetime_offset", "required": true},
+        {"name": "inspection_required", "type": "enum", "required": true, "enum_values": ["true", "false", "unknown"]}
+      ],
+      "primary_key": ["site_id", "lot_id"],
+      "foreign_keys": [
+        {"fields": ["site_id"], "ref_table": "sites", "ref_fields": ["site_id"]},
+        {"fields": ["product_id"], "ref_table": "products", "ref_fields": ["product_id"]}
+      ]
+    },
+    {
+      "name": "steps", "description": "공정 실행",
+      "fields": [
+        {"name": "site_id", "type": "code", "required": true},
+        {"name": "lot_id", "type": "code", "required": true},
+        {"name": "step_id", "type": "code", "required": true},
+        {"name": "step_code", "type": "code", "required": true},
+        {"name": "started_at", "type": "datetime_offset", "required": true}
+      ],
+      "primary_key": ["site_id", "lot_id", "step_id"],
+      "foreign_keys": [
+        {"fields": ["site_id", "lot_id"], "ref_table": "lots", "ref_fields": ["site_id", "lot_id"]}
+      ]
+    },
+    {
+      "name": "inspections", "description": "검사 실행",
+      "fields": [
+        {"name": "site_id", "type": "code", "required": true},
+        {"name": "lot_id", "type": "code", "required": true},
+        {"name": "inspection_id", "type": "code", "required": true},
+        {"name": "kind", "type": "code", "required": true},
+        {"name": "inspected_at", "type": "datetime_offset", "required": true}
+      ],
+      "primary_key": ["site_id", "lot_id", "inspection_id"],
+      "foreign_keys": [
+        {"fields": ["site_id", "lot_id"], "ref_table": "lots", "ref_fields": ["site_id", "lot_id"]}
+      ]
+    },
+    {
+      "name": "defects", "description": "불량 관측",
+      "fields": [
+        {"name": "site_id", "type": "code", "required": true},
+        {"name": "lot_id", "type": "code", "required": true},
+        {"name": "inspection_id", "type": "code", "required": true},
+        {"name": "observation_id", "type": "code", "required": true},
+        {"name": "defect_code", "type": "code", "required": true}
+      ],
+      "primary_key": ["site_id", "lot_id", "inspection_id", "observation_id"],
+      "foreign_keys": [
+        {"fields": ["site_id", "lot_id", "inspection_id"], "ref_table": "inspections", "ref_fields": ["site_id", "lot_id", "inspection_id"]}
+      ]
+    }
+  ]
+}

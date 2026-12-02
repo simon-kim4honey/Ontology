@@ -1,0 +1,25 @@
+{
+  "schema_version": "1",
+  "package_id": "apparel-demo",
+  "version": "0.1.0-dev",
+  "kind": "industry_demo",
+  "project_mode": "demo",
+  "origin": "synthetic",
+  "depends_on": {"manufacturing-core": "0.1.0-dev"},
+  "disclaimer": "기능 검증용 가상 데이터. 실제 고객 자료가 아니다.",
+  "samples": {
+    "t0": {
+      "key_namespace": "apparel-demo-t0",
+      "tables": {
+        "products": "samples/t0/products.csv",
+        "sites": "samples/t0/sites.csv",
+        "lots": "samples/t0/lots.csv",
+        "steps": "samples/t0/steps.csv",
+        "inspections": "samples/t0/inspections.csv",
+        "defects": "samples/t0/defects.csv"
+      },
+      "coverage": "samples/t0/coverage.json"
+    }
+  },
+  "content_sha256": null
+}

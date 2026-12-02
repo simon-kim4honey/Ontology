@@ -1,0 +1,3 @@
+{"schema_version": "1", "dataset": "apparel-demo/t0", "author": "human:spec-transcription", "source": "docs/IMPLEMENTATION.md §5 독립 기대 결과", "question_id": "Q4", "case_id": "Q4_as_of_beyond_coverage",
+ "inputs": {"as_of": "2026-01-02T00:00:01Z"},
+ "expected": {"status": "undetermined", "rows": [], "note": "확인 범위 상한을 넘긴 집계 시점은 판단 보류"}}

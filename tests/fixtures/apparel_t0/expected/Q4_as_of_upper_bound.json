@@ -1,0 +1,5 @@
+{"schema_version": "1", "dataset": "apparel-demo/t0", "author": "human:spec-transcription", "source": "docs/IMPLEMENTATION.md §5 독립 기대 결과", "question_id": "Q4", "case_id": "Q4_as_of_upper_bound",
+ "inputs": {"as_of": "2026-01-02T00:00:00Z"},
+ "expected": {"status": "answered", "rows": [
+   {"site_id": "B", "lot_id": "001", "judgement": "uninspected"},
+   {"site_id": "A", "lot_id": "002", "judgement": "held_policy_unknown"}]}}

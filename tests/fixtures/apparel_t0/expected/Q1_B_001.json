@@ -1,0 +1,4 @@
+{"schema_version": "1", "dataset": "apparel-demo/t0", "author": "human:spec-transcription", "source": "docs/IMPLEMENTATION.md §5 독립 기대 결과", "question_id": "Q1", "case_id": "Q1_B_001",
+ "inputs": {"site_id": "B", "lot_id": "001"},
+ "expected": {"status": "answered", "rows": [{"product_id": "P02", "site_id": "B"}],
+  "note": "A/001과 로트 번호가 같아도 섞이면 실패"}}

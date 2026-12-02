@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ontology-foundry.local/schemas/question-contract.schema.json",
+  "title": "질의 계약",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "question_ko", "inputs", "query_file", "returns", "ordering", "dedup", "assumptions", "empty_result", "undetermined_when", "expected_results"],
+  "properties": {
+    "schema_version": {"const": "1"},
+    "id": {"type": "string", "pattern": "^Q[0-9]+$"},
+    "question_ko": {"type": "string", "minLength": 1},
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["name", "type", "required"],
+        "properties": {
+          "name": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+          "type": {"enum": ["code", "datetime_offset"]},
+          "required": {"type": "boolean"},
+          "sparql_var": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}
+        }
+      }
+    },
+    "query_file": {"type": "string", "pattern": "^[A-Za-z0-9_-]+\\.rq$"},
+    "returns": {
+      "type": "object", "additionalProperties": false,
+      "required": ["columns", "row_key"],
+      "properties": {
+        "columns": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["name", "type"],
+            "properties": {
+              "name": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+              "type": {"enum": ["code", "text", "datetime_utc", "enum"]},
+              "enum_values": {"type": "array", "items": {"type": "string"}}
+            }
+          }
+        },
+        "row_key": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+      }
+    },
+    "ordering": {"type": "object", "additionalProperties": false, "required": ["ordered", "by"],
+      "properties": {"ordered": {"type": "boolean"}, "by": {"type": "array", "items": {"type": "string"}}}},
+    "dedup": {"enum": ["distinct_rows"]},
+    "assumptions": {"type": "array", "items": {"type": "string"}},
+    "empty_result": {"type": "string"},
+    "undetermined_when": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "expected_results": {"type": "array", "items": {"type": "string"}}
+  }
+}

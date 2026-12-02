@@ -1,0 +1,20 @@
+# Q3. 어느 검사에서 어떤 불량 코드가 관측됐나?
+# 바인딩: ?in_site_id, ?in_lot_id (xsd:string). 고정 템플릿.
+PREFIX mfg: <https://example.org/ontology-foundry/mfg#>
+
+SELECT DISTINCT ?inspection_id ?defect_code ?observation_id
+WHERE {
+  ?site a mfg:Site ;
+        mfg:siteId ?in_site_id .
+  ?lot a mfg:ProductionLot ;
+       mfg:lotId ?in_lot_id ;
+       mfg:atSite ?site .
+  ?inspection a mfg:Inspection ;
+              mfg:forLot ?lot ;
+              mfg:inspectionId ?inspection_id .
+  ?obs a mfg:DefectObservation ;
+       mfg:observedIn ?inspection ;
+       mfg:observationId ?observation_id ;
+       mfg:defectCode ?defect_code .
+}
+ORDER BY ?inspection_id ?observation_id

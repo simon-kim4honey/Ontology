@@ -1,0 +1,28 @@
+# Q4. 필수 검사가 아직 기록되지 않은 로트는?
+# 바인딩: ?as_of (xsd:dateTime, UTC 정규화 후 주입). 고정 템플릿.
+# 커버리지 범위 판정은 이 질의 밖(릴리스 메타데이터)에서 선행한다.
+PREFIX mfg: <https://example.org/ontology-foundry/mfg#>
+
+SELECT DISTINCT ?site_id ?lot_id ?judgement
+WHERE {
+  ?lot a mfg:ProductionLot ;
+       mfg:lotId ?lot_id ;
+       mfg:atSite ?site ;
+       mfg:producedAt ?produced_at .
+  ?site mfg:siteId ?site_id .
+  FILTER(?produced_at <= ?as_of)
+  OPTIONAL { ?lot mfg:inspectionRequired ?required }
+  FILTER(
+    !BOUND(?required)
+    || (?required = true
+        && NOT EXISTS {
+             ?inspection a mfg:Inspection ;
+                         mfg:forLot ?lot ;
+                         mfg:kind "FINAL" ;
+                         mfg:inspectedAt ?inspected_at .
+             FILTER(?inspected_at <= ?as_of)
+           })
+  )
+  BIND(IF(BOUND(?required), "uninspected", "held_policy_unknown") AS ?judgement)
+}
+ORDER BY ?site_id ?lot_id
