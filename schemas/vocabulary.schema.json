@@ -47,6 +47,10 @@
           },
           "subclass_of": {
             "$ref": "#/$defs/class_name"
+          },
+          "source_iri": {
+            "type": "string",
+            "pattern": "^https?://"
           }
         }
       }
@@ -85,6 +89,10 @@
           "label_ko": {
             "type": "string",
             "minLength": 1
+          },
+          "source_iri": {
+            "type": "string",
+            "pattern": "^https?://"
           }
         }
       }
@@ -115,7 +123,10 @@
             "enum": [
               "xsd:string",
               "xsd:boolean",
-              "xsd:dateTime"
+              "xsd:dateTime",
+              "xsd:integer",
+              "xsd:decimal",
+              "xsd:date"
             ]
           },
           "review_status": {
@@ -135,6 +146,14 @@
             "items": {
               "type": "string"
             }
+          },
+          "source_iri": {
+            "type": "string",
+            "pattern": "^https?://"
+          },
+          "label_ko": {
+            "type": "string",
+            "minLength": 1
           }
         }
       }

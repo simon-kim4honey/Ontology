@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 
 from rdflib import RDF, XSD, Graph, Literal, URIRef
 
-from foundry.compiler.emit import build_ontology, build_shapes, ext_vocab, vocab
+from foundry.compiler.emit import bind_vocab, build_ontology, build_shapes, ext_vocab, vocab
 from foundry.compiler.iri import entity_iri
 from foundry.domain.model import ALLOWED_ORIGIN, Issue, Project, SourceInput
 from foundry.domain.packages import CorePackage
@@ -182,6 +182,8 @@ def _literal(value: str, datatype: str) -> Literal:
         if value not in ("true", "false"):
             raise ValueError(f"boolean 값 아님 {value!r}")
         return Literal(value == "true")
+    if datatype in ("xsd:integer", "xsd:decimal", "xsd:date"):  # 형식은 입력 층에서 이미 검사함
+        return Literal(value, datatype=XSD[datatype.split(":")[1]])
     return Literal(value)
 
 
@@ -195,7 +197,7 @@ def _build_facts(project: Project, assets: list[ParsedTable], mapped: dict[str, 
                  extension: dict | None = None) -> tuple[Graph, list[dict], dict]:
     ns = vocab(core)
     g = Graph()
-    g.bind(core.terms["prefix"], ns)
+    bind_vocab(g, core)
     ens = ext_vocab(extension) if extension else None
     if ens is not None:
         g.bind(extension["prefix"], ens)
@@ -217,8 +219,9 @@ def _build_facts(project: Project, assets: list[ParsedTable], mapped: dict[str, 
         def iri(table: str, key: list[str]) -> URIRef:
             return entity_iri(data_base, project.mode, project.project_id, a.key_namespace, table, key)
 
+        subject_table = b.get("describes", a.logical_table)  # 업종 속성 표는 대상 개체에 속성만 더한다
         for r in mapped[a.asset_id]:
-            subj = iri(a.logical_table, [r.values[k] for k in b["iri_key"]])
+            subj = iri(subject_table, [r.values[k] for k in b["iri_key"]])
 
             def add(p: URIRef, o, fields: list[str], columns: list[str] | None = None) -> None:
                 g.add((subj, p, o))
@@ -231,7 +234,8 @@ def _build_facts(project: Project, assets: list[ParsedTable], mapped: dict[str, 
                     "basis": "source_observed", "mapping": mapping_ref,
                 })
 
-            add(RDF.type, ns[b["class"]], b["iri_key"])
+            if "describes" not in b:
+                add(RDF.type, ns[b["class"]], b["iri_key"])
             for d in b["datatype_fields"]:
                 value = r.values.get(d["field"])
                 if value is None:
@@ -244,6 +248,8 @@ def _build_facts(project: Project, assets: list[ParsedTable], mapped: dict[str, 
                     continue
                 add(ns[d["property"]], _literal(value, pdef["datatype"]), [d["field"]])
             for o in b["object_fields"]:
+                if any(r.values.get(f) is None for f in o["fields"]):  # 선택 관계: 값이 없으면 사실 없음
+                    continue
                 obj = iri(o["ref_table"], [r.values[f] for f in o["fields"]])
                 add(ns[o["property"]], obj, o["fields"])
             for name, value in sorted(r.ext_values.items()):  # 승인된 확장 값 매핑과 원천 열에서만

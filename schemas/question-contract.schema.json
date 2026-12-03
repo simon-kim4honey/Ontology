@@ -93,7 +93,10 @@
                   "code",
                   "text",
                   "datetime_utc",
-                  "enum"
+                  "enum",
+                  "integer",
+                  "decimal",
+                  "date"
                 ]
               },
               "enum_values": {
