@@ -125,6 +125,7 @@ class App:
             ("GET", rf"/projects/{ID}/trace", self.trace),
             ("GET", rf"/projects/{ID}/export/obsidian", self.obsidian_export),
             ("GET", rf"/projects/{ID}/export/neo4j", self.neo4j_export),
+            ("GET", rf"/projects/{ID}/export/protege", self.protege_export),
         ]
 
     # --- 공통 검증 ---------------------------------------------------------------
@@ -290,6 +291,12 @@ class App:
         if q:
             raise Invalid("알 수 없는 쿼리 매개변수", {"params": sorted(q)})
         _, data = self.svc.neo4j_export(m[0], self.actor)
+        return HTTPStatus.OK, ("application/zip", data)
+
+    def protege_export(self, m, q, b):
+        if q:
+            raise Invalid("알 수 없는 쿼리 매개변수", {"params": sorted(q)})
+        _, data = self.svc.protege_export(m[0], self.actor)
         return HTTPStatus.OK, ("application/zip", data)
 
     # --- 분기 ---------------------------------------------------------------------

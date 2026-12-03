@@ -26,7 +26,7 @@ from foundry.providers.base import ProposalProvider, build_request, request_cand
 from foundry.questions.runner import QuestionRunner
 from foundry.releases import impact
 from foundry.releases.bundle import BundleIntegrityError, dumps, get_evidence, load_bundle
-from foundry.visual import neo4j_export, obsidian
+from foundry.visual import neo4j_export, obsidian, protege_export
 
 DEV_ACTOR = "local-dev"  # 루프백 단일 사용자 개발 설정에서 서버가 주입하는 로컬 사용자 ID
 
@@ -633,6 +633,14 @@ class FoundryService:
         root = f"{proj['id']}-{row['id']}-neo4j"
         return f"{root}.zip", neo4j_export.export_zip(self.core, view["graphs"]["facts.ttl"], view["evidence"],
                                                       row["id"], proj["mode"], root)
+
+    def protege_export(self, project_id: str, actor: str = DEV_ACTOR) -> tuple[str, bytes]:
+        """P1a: 활성 릴리스 → Protégé용 OWL 묶음 zip(어휘·셰이프·catalog). 고객 프로젝트는 사실을 넣지 않고 승인자만."""
+        if self._project(project_id)["mode"] == "customer":
+            self._require(actor, self.approvers, "고객 데이터 내보내기")
+        proj, row, view = self._active_view(project_id)
+        root = f"{proj['id']}-{row['id']}-protege"
+        return f"{root}.zip", protege_export.export_zip(self.core, view, row["id"], proj["mode"], proj["id"], root)
 
     def trace(self, project_id: str, focus: str | None) -> dict:
         """V1 관계 그림: focus가 없으면 출발점(생산 로트) 목록, 있으면 그 로트의 추적 경로."""

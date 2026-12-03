@@ -373,10 +373,12 @@ async function loadTrace() {
     $("trace-note").textContent = "아직 배포된 버전이 없어요. 3단계에서 배포하면 그림을 볼 수 있어요.";
     $("export-obsidian").disabled = true;
     $("export-neo4j").disabled = true;
+    $("export-protege").disabled = true;
     return;
   }
   $("export-obsidian").disabled = false;
   $("export-neo4j").disabled = false;
+  $("export-protege").disabled = false;
   const list = await api("GET", `/projects/${state.project.id}/trace`);
   const keep = $("trace-focus").value;
   fill($("trace-focus"), list.focus.map((f) => [f.iri, f.title]), keep);
@@ -464,6 +466,11 @@ async function exportNeo4j() {
     `${state.project.id}-${state.project.active_release_id}-neo4j.zip`, "Neo4j 파일을 받았어요. README를 보고 적재해 주세요");
 }
 
+async function exportProtege() {
+  await downloadZip(`/projects/${state.project.id}/export/protege`,
+    `${state.project.id}-${state.project.active_release_id}-protege.zip`, "Protégé 파일을 받았어요. 압축을 풀고 release.ttl을 여세요");
+}
+
 async function exportObsidian() {
   const res = await fetch(`/projects/${state.project.id}/export/obsidian`, { headers: { "X-Foundry-Client": "ui" } });
   if (!res.ok) {
@@ -517,6 +524,7 @@ async function init() {
   $("trace-focus").addEventListener("change", () => guard(() => drawTrace($("trace-focus").value)));
   $("export-obsidian").addEventListener("click", () => guard(exportObsidian));
   $("export-neo4j").addEventListener("click", () => guard(exportNeo4j));
+  $("export-protege").addEventListener("click", () => guard(exportProtege));
 }
 
 guard(init);
