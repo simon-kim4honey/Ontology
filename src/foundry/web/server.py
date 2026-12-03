@@ -30,7 +30,8 @@ LOOPBACK = {"127.0.0.1", "::1", "localhost"}
 CLIENT_HEADER = "X-Foundry-Client"
 MAX_JSON_BYTES = 1_000_000
 STATIC_TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
-                ".css": "text/css; charset=utf-8"}
+                ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8",
+                ".woff2": "font/woff2"}
 ID = r"([A-Za-z0-9][A-Za-z0-9._-]{0,127})"
 
 

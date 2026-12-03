@@ -338,5 +338,5 @@ def test_ui_demo_flow_in_browser(server):
         out = json.loads(proc.stdout.strip().splitlines()[-1])
         assert "failure" not in out and not out["errors"], out
         assert out["sources"] >= 11 and out["base"] == out["extension"] == "validated"
-        assert out["hypothesis_state"] == "needs_answer" and "answered" in out["answer"]
-        assert "원천 값" in out["evidence"] and "영향 분석" in out["impact"]
+        assert out["hypothesis_state"] == "needs_answer" and out["answer_status"] == "answered"
+        assert "원천 값" in out["evidence"] and "바뀐 점" in out["impact"]

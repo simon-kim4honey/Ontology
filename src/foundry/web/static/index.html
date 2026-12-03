@@ -8,84 +8,88 @@
 </head>
 <body>
 <header class="top">
-  <h1>온톨로지 파운드리 <span class="muted">로컬 개발 인스턴스</span></h1>
+  <div class="brand">온톨로지 파운드리 <span class="muted">로컬 개발 버전</span></div>
   <div class="bar">
-    <label>프로젝트
+    <label class="field">프로젝트
       <select id="project"></select>
     </label>
     <form id="new-project" class="inline">
-      <input id="new-name" placeholder="새 프로젝트 이름" required maxlength="200">
-      <select id="new-mode"><option value="demo">demo</option><option value="customer">customer</option></select>
-      <button type="submit">만들기</button>
+      <input id="new-name" placeholder="새 프로젝트 이름" required maxlength="200" aria-label="새 프로젝트 이름">
+      <select id="new-mode" aria-label="프로젝트 종류">
+        <option value="demo">데모(합성 데이터)</option>
+        <option value="customer">고객(실제 데이터)</option>
+      </select>
+      <button type="submit" class="ghost">만들기</button>
     </form>
-    <label>업종 패키지
+    <label class="field">업종
       <select id="industry"></select>
     </label>
     <span id="active" class="pill"></span>
   </div>
-  <nav class="tabs" role="tablist">
-    <button role="tab" data-tab="upload" aria-selected="true">1. 업로드</button>
-    <button role="tab" data-tab="review">2. 매핑 검토</button>
-    <button role="tab" data-tab="releases">3. 릴리스 비교</button>
-    <button role="tab" data-tab="query">4. 질의·출처</button>
+  <nav class="steps" role="tablist" aria-label="진행 단계">
+    <button role="tab" data-tab="upload" aria-selected="true"><span class="num">1</span>데이터 올리기</button>
+    <button role="tab" data-tab="review"><span class="num">2</span>매핑 확인·검증</button>
+    <button role="tab" data-tab="releases"><span class="num">3</span>바뀐 점 확인·배포</button>
+    <button role="tab" data-tab="query"><span class="num">4</span>질문하고 근거 보기</button>
   </nav>
 </header>
 <main>
   <section id="tab-upload" class="tab">
-    <h2>원천 업로드</h2>
-    <p class="muted" id="disclaimer"></p>
+    <h2>데이터를 올려 주세요</h2>
+    <p class="lead">CSV를 올리면 원본은 그대로 보관하고, 바뀌지 않았는지 확인값(해시)으로 지켜요.</p>
     <div class="card">
-      <h3>데모 샘플 불러오기</h3>
-      <label>샘플 <select id="sample"></select></label>
-      <button id="load-sample">샘플 CSV 모두 올리기</button>
+      <label class="field">샘플 데이터 <select id="sample"></select></label>
       <p class="muted" id="sample-note"></p>
+      <p class="muted" id="disclaimer"></p>
+      <button id="load-sample" class="primary block">샘플 데이터 올리기</button>
     </div>
-    <div class="card">
-      <h3>CSV 직접 올리기</h3>
+    <details class="card">
+      <summary>내 CSV 직접 올리기</summary>
       <form id="upload-form" class="inline">
-        <select id="up-table"></select>
-        <input id="up-ns" placeholder="키 공간(key_namespace)" required maxlength="128">
-        <input id="up-file" type="file" accept=".csv,text/csv" required>
-        <button type="submit">올리기</button>
+        <label class="field">표 <select id="up-table"></select></label>
+        <label class="field">원천 계통(키 공간) <input id="up-ns" required maxlength="128"></label>
+        <input id="up-file" type="file" accept=".csv,text/csv" required aria-label="CSV 파일">
+        <button type="submit" class="ghost">올리기</button>
       </form>
-    </div>
-    <h3>올린 원천</h3>
-    <table id="sources"><thead><tr><th>ID</th><th>논리 표</th><th>키 공간</th><th>출처</th><th>SHA-256</th></tr></thead><tbody></tbody></table>
+    </details>
+    <h3>올린 데이터</h3>
+    <table id="sources"><thead><tr><th>번호</th><th>표</th><th>원천 계통</th><th>출처</th><th>확인값</th></tr></thead><tbody></tbody></table>
   </section>
 
   <section id="tab-review" class="tab" hidden>
-    <h2>매핑 검토</h2>
+    <h2>데이터를 어떻게 읽을지 확인해 주세요</h2>
+    <p class="lead">승인된 매핑으로만 데이터를 만들어요. AI 후보는 승인하기 전까지 아무 효력이 없어요.</p>
+    <details class="card">
+      <summary>지금 쓰는 매핑 보기 <span id="mapping-version" class="muted"></span></summary>
+      <table id="mapping"><thead><tr><th>원천 열</th><th>뜻(논리 필드)</th><th>표</th><th>변환</th></tr></thead><tbody></tbody></table>
+    </details>
     <div class="card">
-      <h3>승인된 기반 매핑 <span id="mapping-version" class="muted"></span></h3>
-      <table id="mapping"><thead><tr><th>논리 표</th><th>필드</th><th>원천 헤더</th><th>변환</th></tr></thead><tbody></tbody></table>
+      <div class="row">
+        <h3>AI가 제안한 후보</h3>
+        <button id="propose" class="ghost">AI 후보 받기</button>
+      </div>
+      <p class="muted">원본 값은 보내지 않고 열 이름과 통계만 보내요.</p>
+      <table id="proposals"><thead><tr><th>번호</th><th>후보</th><th>근거</th><th>상태</th><th>이유·확인 질문</th><th>결정</th></tr></thead><tbody></tbody></table>
     </div>
-    <div class="card">
-      <h3>후보</h3>
-      <button id="propose">오프라인 후보 제안</button>
-      <span class="muted">원본 행 값은 보내지 않고 헤더·통계·근거 ID만 씁니다.</span>
-      <table id="proposals"><thead><tr><th>ID</th><th>종류</th><th>내용</th><th>근거 수준</th><th>상태</th><th>이유·확인 질문</th><th>결정</th></tr></thead><tbody></tbody></table>
-    </div>
-    <div class="card">
-      <h3>컴파일</h3>
-      <p class="muted">현재 원천 전체와 승인된 후보로 스냅샷을 고정해 검증합니다. 검증 통과는 배포가 아닙니다.</p>
-      <button id="compile">승인 후보로 컴파일</button>
-      <div id="run-result"></div>
-    </div>
+    <button id="compile" class="primary block">이대로 검증하기</button>
+    <p class="muted center">검증을 통과해도 바로 배포되지 않아요. 3단계에서 확인하고 배포해요.</p>
+    <div id="run-result"></div>
   </section>
 
   <section id="tab-releases" class="tab" hidden>
-    <h2>릴리스 비교</h2>
-    <table id="releases"><thead><tr><th>릴리스</th><th>부모</th><th>승인</th><th>활성</th><th></th></tr></thead><tbody></tbody></table>
+    <h2>바뀐 점을 확인하고 배포하세요</h2>
+    <p class="lead">검증을 통과한 버전만 배포할 수 있어요. 언제든 이전 버전으로 되돌릴 수 있어요.</p>
+    <table id="releases"><thead><tr><th>버전</th><th>이전 버전</th><th>상태</th><th></th></tr></thead><tbody></tbody></table>
     <div id="release-detail"></div>
   </section>
 
   <section id="tab-query" class="tab" hidden>
-    <h2>질의·출처</h2>
-    <p class="muted">활성 릴리스에만 질의합니다.</p>
+    <h2>궁금한 것을 물어보세요</h2>
+    <p class="lead">배포된 버전에서만 답해요. 모르면 추측하지 않고 '판단 보류'라고 답해요.</p>
     <form id="query-form" class="card">
-      <label>질문 <select id="question"></select></label>
+      <label class="field">질문 <select id="question"></select></label>
       <div id="question-inputs" class="inline"></div>
-      <button type="submit">실행</button>
+      <button type="submit" class="primary block">질문하기</button>
     </form>
     <div id="answer"></div>
     <div id="evidence"></div>
