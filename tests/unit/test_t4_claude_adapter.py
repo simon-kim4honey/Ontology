@@ -2,11 +2,11 @@
 
 SDK 클라이언트를 가짜로 바꿔 네트워크·키 없이 실패·시간 초과·거절·스키마 위반이 보류로 끝나는지 본다.
 """
+import json
 import types
 
 import pytest
 
-from foundry.mapping.candidates import parse_batch
 from foundry.providers.base import request_candidates
 from foundry.providers.models import ClaudeProvider, ProviderCallError, ProviderConfig
 from tests.unit.test_t4_providers import core, good_batch, request_and_evidence  # noqa: F401
@@ -22,7 +22,7 @@ class FakeMessages:
         self.behaviours = list(behaviours)
         self.calls = []
 
-    def parse(self, **kwargs):
+    def create(self, **kwargs):
         self.calls.append(kwargs)
         b = self.behaviours.pop(0)
         if isinstance(b, Exception):
@@ -30,9 +30,10 @@ class FakeMessages:
         return b
 
 
-def response(parsed=None, stop_reason="end_turn"):
+def response(text=None, stop_reason="end_turn"):
     usage = types.SimpleNamespace(input_tokens=1200, output_tokens=300, cache_read_input_tokens=0)
-    return types.SimpleNamespace(parsed_output=parsed, stop_reason=stop_reason, usage=usage, _request_id="req_test")
+    content = [] if text is None else [types.SimpleNamespace(type="text", text=text)]
+    return types.SimpleNamespace(content=content, stop_reason=stop_reason, usage=usage, _request_id="req_test")
 
 
 def claude(behaviours):
@@ -42,11 +43,13 @@ def claude(behaviours):
 
 def test_claude_success_records_usage_without_raw_text(request_and_evidence):
     request, _ = request_and_evidence
-    prov, msgs = claude([response(parse_batch(good_batch(request)))])
+    prov, msgs = claude([response("```json\n" + json.dumps(good_batch(request)) + "\n```")])
     out = request_candidates(prov, request)
     assert out.batch is not None and out.attempts == 1
     call = msgs.calls[0]
-    assert call["model"] == "claude-opus-5-5" and call["output_format"].__name__ == "CandidateBatch"
+    assert call["model"] == "claude-opus-5-5"
+    assert "output_format" not in call  # 구조화 출력 문법 크기 제한(400) 회피: 검증은 로컬에서
+    assert "응답 JSON 스키마" in call["system"][0]["text"]
     assert call["output_config"] == {"effort": "medium"} and "fallbacks" not in call  # 다른 모델 자동 전송 없음
     assert call["system"][0]["cache_control"] == {"type": "ephemeral"}
     [u] = out.usage
@@ -60,7 +63,9 @@ def test_claude_success_records_usage_without_raw_text(request_and_evidence):
     ([anthropic.APIConnectionError(request=REQ)] * 2, "connection"),
     ([response(None, "refusal")] * 2, "refusal"),
     ([response(None, "max_tokens")] * 2, "max_tokens"),
-    ([response(None)] * 2, "no_parsed_output"),
+    ([response(None)] * 2, "no_text"),
+    ([response("JSON 없음")] * 2, "json_not_found"),
+    ([response('{"schema_version": "1", "candidates": [{"kind": "bogus"}]}')] * 2, "schema_error"),
 ])
 def test_claude_failures_retry_once_then_hold(request_and_evidence, failures, code):
     request, _ = request_and_evidence
@@ -94,7 +99,7 @@ def test_claude_http_error_without_body_records_nones(request_and_evidence):
 
 def test_claude_recovers_on_retry(request_and_evidence):
     request, _ = request_and_evidence
-    prov, _ = claude([anthropic.APITimeoutError(request=REQ), response(parse_batch(good_batch(request)))])
+    prov, _ = claude([anthropic.APITimeoutError(request=REQ), response(json.dumps(good_batch(request)))])
     out = request_candidates(prov, request)
     assert out.batch is not None and out.attempts == 2 and "timeout" in out.errors[0]
 

@@ -19,7 +19,7 @@ import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from foundry.mapping.candidates import CandidateBatch, json_schema
+from foundry.mapping.candidates import json_schema
 
 PROMPT_VERSION = "propose-v1"
 
@@ -93,6 +93,11 @@ def api_error_summary(e: Exception) -> dict:
     }
 
 
+def schema_system_prompt() -> str:
+    """시스템 지시 + 후보 JSON 스키마(두 제공자 공통). 스키마는 안내용이며 검증은 로컬에서 한다."""
+    return SYSTEM_PROMPT + "\n\n응답 JSON 스키마:\n" + json.dumps(json_schema(), ensure_ascii=False)
+
+
 def user_content(request: dict) -> str:
     return "요청:\n" + json.dumps(request, ensure_ascii=False, sort_keys=True)
 
@@ -110,7 +115,12 @@ def first_json_object(text: str) -> object:
 
 
 class ClaudeProvider:
-    """Anthropic Messages API. 구조화 출력(messages.parse + CandidateBatch)으로 응답 형식을 고정한다."""
+    """Anthropic Messages API. 응답 텍스트에서 JSON을 꺼낸다.
+
+    API 구조화 출력(output_format)은 쓰지 않는다: 후보 스키마를 문법으로 컴파일하면 크기 제한을 넘어
+    요청 단계에서 400(invalid_request_error, "compiled grammar is too large")으로 거부된다(T4 실호출 3차).
+    엄격성은 로컬 parse_batch 검증과 재시도 1회·수동 검토 보류로 유지한다.
+    """
 
     name = "claude"
     external = True
@@ -136,13 +146,12 @@ class ClaudeProvider:
         started = time.monotonic()
         self.last_usage = {"provider": self.name, "model": self.model}
         try:
-            response = self.client.messages.parse(
+            response = self.client.messages.create(
                 model=self.model,
                 max_tokens=self.config.max_tokens,
-                system=[{"type": "text", "text": SYSTEM_PROMPT, "cache_control": {"type": "ephemeral"}}],
+                system=[{"type": "text", "text": schema_system_prompt(), "cache_control": {"type": "ephemeral"}}],
                 messages=[{"role": "user", "content": user_content(request)}],
                 output_config={"effort": self.config.effort},
-                output_format=CandidateBatch,
                 timeout=self.config.timeout_s,
             )
         except self._anthropic.APITimeoutError:
@@ -152,8 +161,8 @@ class ClaudeProvider:
             raise ProviderCallError(f"http_{e.status_code}") from None
         except self._anthropic.APIConnectionError:
             raise ProviderCallError("connection") from None
-        except Exception as e:  # noqa: BLE001 - SDK 쪽 형식 검증 실패 등
-            raise ProviderCallError(f"parse_{type(e).__name__}") from None
+        except Exception as e:  # noqa: BLE001 - SDK 내부 오류 등
+            raise ProviderCallError(f"sdk_{type(e).__name__}") from None
         finally:
             self.last_usage["latency_ms"] = int((time.monotonic() - started) * 1000)
         usage = getattr(response, "usage", None)
@@ -168,10 +177,10 @@ class ClaudeProvider:
             raise ProviderCallError("refusal")
         if response.stop_reason == "max_tokens":
             raise ProviderCallError("max_tokens")
-        parsed = getattr(response, "parsed_output", None)
-        if parsed is None:
-            raise ProviderCallError("no_parsed_output")
-        return parsed.model_dump(mode="json") if hasattr(parsed, "model_dump") else parsed
+        text = "".join(getattr(b, "text", "") for b in (response.content or []) if getattr(b, "type", None) == "text")
+        if not text:
+            raise ProviderCallError("no_text")
+        return first_json_object(text)  # 엄격 검증은 request_candidates(parse_batch)가 한다
 
 
 class CloudflareProvider:
@@ -227,9 +236,8 @@ class CloudflareProvider:
         started = time.monotonic()
         self.last_usage = {"provider": self.name, "model": self.model}
         try:
-            schema = json.dumps(json_schema(), ensure_ascii=False)
             body = {"messages": [
-                {"role": "system", "content": SYSTEM_PROMPT + "\n\n응답 JSON 스키마:\n" + schema},
+                {"role": "system", "content": schema_system_prompt()},
                 {"role": "user", "content": user_content(request)}], "max_tokens": self.config.max_tokens}
             out = self.transport(f"ai/run/{self.model}", body, self.config.timeout_s)
         finally:
