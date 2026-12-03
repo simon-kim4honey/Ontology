@@ -1,0 +1,86 @@
+{
+  "schema_version": "1",
+  "id": "F2",
+  "question_ko": "이 원단을 쓰는 스타일과 그 생산오더·담당 봉제공장은?",
+  "inputs": [
+    {
+      "name": "material_id",
+      "type": "code",
+      "required": true,
+      "sparql_var": "in_material_id"
+    }
+  ],
+  "query_file": "F2.rq",
+  "returns": {
+    "columns": [
+      {
+        "name": "product_id",
+        "type": "code"
+      },
+      {
+        "name": "usage",
+        "type": "enum",
+        "enum_values": [
+          "main_fabric",
+          "bom"
+        ]
+      },
+      {
+        "name": "order_id",
+        "type": "code",
+        "nullable": true
+      },
+      {
+        "name": "site_id",
+        "type": "code",
+        "nullable": true
+      },
+      {
+        "name": "order_status",
+        "type": "code",
+        "nullable": true
+      }
+    ],
+    "row_key": [
+      "product_id",
+      "usage",
+      "order_id"
+    ]
+  },
+  "ordering": {
+    "ordered": false,
+    "by": []
+  },
+  "dedup": "distinct_rows",
+  "assumptions": [
+    "주원단(main_fabric)이나 BOM 투입 소재(bom)로 쓰는 스타일을 모두 낸다.",
+    "생산오더가 없는 스타일도 행으로 내고 오더 열을 비운다(경고 no_production_order).",
+    "리콜·교체 범위 확정은 담당자 책임이다."
+  ],
+  "empty_result": "현재 입력에 이 원단을 쓰는 스타일 없음",
+  "undetermined_when": [
+    "입력 원단이 활성 릴리스에 없음",
+    "릴리스에 필요한 업종 표가 입력되지 않음"
+  ],
+  "expected_results": [],
+  "evidence_vars": [
+    "material",
+    "style",
+    "order"
+  ],
+  "preconditions": [
+    "material_exists"
+  ],
+  "requires_tables": [
+    "style_details",
+    "bom_items",
+    "production_orders"
+  ],
+  "null_warnings": [
+    {
+      "column": "order_id",
+      "code": "no_production_order",
+      "message": "생산오더가 없는 스타일이 있음(오더 열 비움)"
+    }
+  ]
+}

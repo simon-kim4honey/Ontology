@@ -1,0 +1,7 @@
+# 선행 확인: 입력한 SKU가 활성 릴리스에 있는가
+PREFIX mfg: <https://example.org/ontology-foundry/mfg#>
+PREFIX fash: <https://example.org/ontology-foundry/fashion#>
+
+ASK {
+  ?sku a fash:Sku ; fash:skuId ?in_sku_id .
+}

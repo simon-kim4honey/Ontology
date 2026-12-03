@@ -9,6 +9,7 @@
 import csv
 import io
 import json
+import re
 import shutil
 import subprocess
 import threading
@@ -292,7 +293,8 @@ def _industry_markers() -> set[str]:
                 for row in csv.reader(io.StringIO(path.read_text(encoding="utf-8-sig"))):
                     for v in row:
                         v = v.strip()
-                        if len(v) >= 4 and not v[:4].isdigit() and v not in core_text and not v.islower():
+                        if len(v) >= 4 and not v[:4].isdigit() and v not in core_text and not v.islower() \
+                                and not re.fullmatch(r"-?[0-9.]+", v):  # 숫자 값은 업종 표시가 아니다
                             markers.add(v)
     return markers
 
@@ -304,7 +306,8 @@ def test_no_industry_specific_values_in_source_code():
     for path in (ROOT / "src").rglob("*"):
         if path.suffix in {".py", ".js", ".html", ".css"}:
             text = path.read_text(encoding="utf-8")
-            hits += [(path.relative_to(ROOT).as_posix(), m) for m in markers if m in text]
+            hits += [(path.relative_to(ROOT).as_posix(), m) for m in markers if m in text
+                     and re.search(rf"(?<![A-Za-z0-9_]){re.escape(m)}(?![A-Za-z0-9_])", text)]  # 낱말 단위로 찾는다
     assert not hits, hits
 
 

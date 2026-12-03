@@ -1,0 +1,17 @@
+# F5. 이 날짜 기준으로 납기가 지났는데 끝나지 않은 생산오더는?
+# 고정 템플릿. 패션 업종 어휘(fash:)와 공통 어휘(mfg:)를 함께 쓴다.
+PREFIX mfg: <https://example.org/ontology-foundry/mfg#>
+PREFIX fash: <https://example.org/ontology-foundry/fashion#>
+
+SELECT DISTINCT ?order_id ?product_id ?site_id ?due_on ?order_status ?order
+WHERE {
+  ?order a fash:ProductionOrder ;
+         fash:orderId ?order_id ;
+         fash:dueOn ?due_on ;
+         fash:orderStatus ?order_status ;
+         fash:orderedProduct ?product ;
+         fash:assignedSite ?site .
+  FILTER(?due_on < ?as_of && ?order_status != "CLOSED")
+  ?product mfg:productId ?product_id .
+  ?site mfg:siteId ?site_id .
+}

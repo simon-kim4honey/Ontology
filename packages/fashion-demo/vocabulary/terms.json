@@ -1,0 +1,1261 @@
+{
+  "schema_version": "1",
+  "package_id": "fashion-demo",
+  "namespace": "https://example.org/ontology-foundry/fashion#",
+  "prefix": "fash",
+  "classes": [
+    {
+      "name": "Brand",
+      "label_ko": "브랜드",
+      "source_iri": "https://example.com/fashion-ax/ontology#Brand"
+    },
+    {
+      "name": "Collection",
+      "label_ko": "컬렉션",
+      "source_iri": "https://example.com/fashion-ax/ontology#Collection"
+    },
+    {
+      "name": "Category",
+      "label_ko": "상품 분류",
+      "source_iri": "https://example.com/fashion-ax/ontology#Category"
+    },
+    {
+      "name": "Colorway",
+      "label_ko": "컬러웨이",
+      "source_iri": "https://example.com/fashion-ax/ontology#Colorway"
+    },
+    {
+      "name": "Size",
+      "label_ko": "사이즈",
+      "source_iri": "https://example.com/fashion-ax/ontology#Size"
+    },
+    {
+      "name": "Sku",
+      "label_ko": "SKU",
+      "source_iri": "https://example.com/fashion-ax/ontology#SKU"
+    },
+    {
+      "name": "Supplier",
+      "label_ko": "협력사",
+      "source_iri": "https://example.com/fashion-ax/ontology#Supplier"
+    },
+    {
+      "name": "Certification",
+      "label_ko": "인증",
+      "source_iri": "https://example.com/fashion-ax/ontology#Certification"
+    },
+    {
+      "name": "ProductionOrder",
+      "label_ko": "생산오더",
+      "source_iri": "https://example.com/fashion-ax/ontology#ProductionOrder"
+    },
+    {
+      "name": "DefectType",
+      "label_ko": "결함 유형",
+      "source_iri": "https://example.com/fashion-ax/ontology#DefectType"
+    },
+    {
+      "name": "Warehouse",
+      "label_ko": "물류센터",
+      "source_iri": "https://example.com/fashion-ax/ontology#Warehouse"
+    },
+    {
+      "name": "InventoryItem",
+      "label_ko": "재고 항목",
+      "source_iri": "https://example.com/fashion-ax/ontology#InventoryItem"
+    },
+    {
+      "name": "Machine",
+      "label_ko": "봉제 설비",
+      "source_iri": "https://example.com/fashion-ax/ontology#Machine"
+    },
+    {
+      "name": "BomItem",
+      "label_ko": "BOM 항목",
+      "source_iri": "https://example.com/fashion-ax/ontology#BOMItem"
+    },
+    {
+      "name": "Footprint",
+      "label_ko": "환경발자국",
+      "source_iri": "https://example.com/fashion-ax/ontology#SustainabilityFootprint"
+    }
+  ],
+  "object_properties": [
+    {
+      "name": "plannedBy",
+      "label_ko": "기획 브랜드",
+      "domain": [
+        "Collection"
+      ],
+      "range": "Brand",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#plannedBy"
+    },
+    {
+      "name": "broaderCategory",
+      "label_ko": "상위 분류",
+      "domain": [
+        "Category"
+      ],
+      "range": "Category",
+      "cardinality": {
+        "min": 0,
+        "max": 1
+      },
+      "source_iri": "http://www.w3.org/2004/02/skos/core#broader"
+    },
+    {
+      "name": "inCategory",
+      "label_ko": "분류",
+      "domain": [
+        "Product"
+      ],
+      "range": "Category",
+      "cardinality": {
+        "min": 0,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#hasCategory"
+    },
+    {
+      "name": "inCollection",
+      "label_ko": "컬렉션",
+      "domain": [
+        "Product"
+      ],
+      "range": "Collection",
+      "cardinality": {
+        "min": 0,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#belongsToCollection"
+    },
+    {
+      "name": "designedBy",
+      "label_ko": "기획 브랜드",
+      "domain": [
+        "Product"
+      ],
+      "range": "Brand",
+      "cardinality": {
+        "min": 0,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#designedBy"
+    },
+    {
+      "name": "mainFabric",
+      "label_ko": "주원단",
+      "domain": [
+        "Product"
+      ],
+      "range": "Material",
+      "cardinality": {
+        "min": 0,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#hasFabric"
+    },
+    {
+      "name": "variantOf",
+      "label_ko": "상위 스타일",
+      "domain": [
+        "Sku"
+      ],
+      "range": "Product",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#variantOf"
+    },
+    {
+      "name": "hasColorway",
+      "label_ko": "컬러",
+      "domain": [
+        "Sku"
+      ],
+      "range": "Colorway",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#hasColorway"
+    },
+    {
+      "name": "hasSize",
+      "label_ko": "사이즈",
+      "domain": [
+        "Sku"
+      ],
+      "range": "Size",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#hasSize"
+    },
+    {
+      "name": "suppliedBy",
+      "label_ko": "공급 협력사",
+      "domain": [
+        "Material"
+      ],
+      "range": "Supplier",
+      "cardinality": {
+        "min": 0,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#suppliedBy"
+    },
+    {
+      "name": "orderedProduct",
+      "label_ko": "생산 스타일",
+      "domain": [
+        "ProductionOrder"
+      ],
+      "range": "Product",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#producesStyle"
+    },
+    {
+      "name": "assignedSite",
+      "label_ko": "담당 봉제공장",
+      "domain": [
+        "ProductionOrder"
+      ],
+      "range": "Site",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#assignedToFactory"
+    },
+    {
+      "name": "partOfOrder",
+      "label_ko": "상위 오더",
+      "domain": [
+        "ProductionLot"
+      ],
+      "range": "ProductionOrder",
+      "cardinality": {
+        "min": 0,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#partOfOrder"
+    },
+    {
+      "name": "defectType",
+      "label_ko": "결함 유형",
+      "domain": [
+        "DefectObservation"
+      ],
+      "range": "DefectType",
+      "cardinality": {
+        "min": 0,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#hasDefectType"
+    },
+    {
+      "name": "stockOf",
+      "label_ko": "재고 SKU",
+      "domain": [
+        "InventoryItem"
+      ],
+      "range": "Sku",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#stockOfSKU"
+    },
+    {
+      "name": "storedAt",
+      "label_ko": "보관 창고",
+      "domain": [
+        "InventoryItem"
+      ],
+      "range": "Warehouse",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#storedAt"
+    },
+    {
+      "name": "bomOf",
+      "label_ko": "소속 스타일",
+      "domain": [
+        "BomItem"
+      ],
+      "range": "Product",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#partOfStyle"
+    },
+    {
+      "name": "bomMaterial",
+      "label_ko": "투입 소재",
+      "domain": [
+        "BomItem"
+      ],
+      "range": "Material",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#usesMaterial"
+    },
+    {
+      "name": "footprintOf",
+      "label_ko": "대상 스타일",
+      "domain": [
+        "Footprint"
+      ],
+      "range": "Product",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#footprintOfStyle"
+    },
+    {
+      "name": "hasCertification",
+      "label_ko": "보유 인증",
+      "domain": [
+        "Supplier"
+      ],
+      "range": "Certification",
+      "cardinality": {
+        "min": 0,
+        "max": null
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#certifiedBy"
+    },
+    {
+      "name": "usesMachine",
+      "label_ko": "사용 설비",
+      "domain": [
+        "ProcessRun"
+      ],
+      "range": "Machine",
+      "cardinality": {
+        "min": 0,
+        "max": null
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#usesMachine"
+    }
+  ],
+  "datatype_properties": [
+    {
+      "name": "brandId",
+      "label_ko": "브랜드 ID",
+      "domain": [
+        "Brand"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "name": "displayName",
+      "label_ko": "이름",
+      "domain": [
+        "Brand",
+        "Collection",
+        "Category",
+        "Colorway",
+        "Size",
+        "Supplier",
+        "Certification",
+        "DefectType",
+        "Warehouse",
+        "Machine"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "name": "collectionId",
+      "label_ko": "컬렉션 ID",
+      "domain": [
+        "Collection"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "name": "seasonCode",
+      "label_ko": "시즌",
+      "domain": [
+        "Collection"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 0,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#hasSeason"
+    },
+    {
+      "name": "launchedOn",
+      "label_ko": "출시일",
+      "domain": [
+        "Collection"
+      ],
+      "datatype": "xsd:date",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 0,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#launchedIn"
+    },
+    {
+      "name": "categoryId",
+      "label_ko": "상품 분류 ID",
+      "domain": [
+        "Category"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "name": "categoryLevel",
+      "label_ko": "분류 단계",
+      "domain": [
+        "Category"
+      ],
+      "datatype": "xsd:integer",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "name": "fit",
+      "label_ko": "핏",
+      "domain": [
+        "Product"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 0,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#hasFit"
+    },
+    {
+      "name": "gender",
+      "label_ko": "성별",
+      "domain": [
+        "Product"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 0,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#hasGender"
+    },
+    {
+      "name": "priceKrw",
+      "label_ko": "정상가(원)",
+      "domain": [
+        "Product"
+      ],
+      "datatype": "xsd:decimal",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 0,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#hasPrice"
+    },
+    {
+      "name": "colorwayId",
+      "label_ko": "컬러웨이 ID",
+      "domain": [
+        "Colorway"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "name": "hexCode",
+      "label_ko": "색상 코드",
+      "domain": [
+        "Colorway"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#hasHexCode"
+    },
+    {
+      "name": "colorFamily",
+      "label_ko": "색상 계열",
+      "domain": [
+        "Colorway"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#colorFamily"
+    },
+    {
+      "name": "sizeId",
+      "label_ko": "사이즈 ID",
+      "domain": [
+        "Size"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "name": "sizeSystem",
+      "label_ko": "사이즈 체계",
+      "domain": [
+        "Size"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#sizeSystem"
+    },
+    {
+      "name": "sortOrder",
+      "label_ko": "정렬 순서",
+      "domain": [
+        "Size"
+      ],
+      "datatype": "xsd:integer",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#sortOrder"
+    },
+    {
+      "name": "skuId",
+      "label_ko": "SKU ID",
+      "domain": [
+        "Sku"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "name": "skuCode",
+      "label_ko": "SKU 코드",
+      "domain": [
+        "Sku"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#hasSKUCode"
+    },
+    {
+      "name": "supplierId",
+      "label_ko": "협력사 ID",
+      "domain": [
+        "Supplier"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "name": "supplierKind",
+      "label_ko": "협력사 종류",
+      "domain": [
+        "Supplier"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "name": "supplierTier",
+      "label_ko": "공급 단계",
+      "domain": [
+        "Supplier"
+      ],
+      "datatype": "xsd:integer",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#hasTier"
+    },
+    {
+      "name": "auditScore",
+      "label_ko": "감사 점수",
+      "domain": [
+        "Supplier"
+      ],
+      "datatype": "xsd:decimal",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#hasAuditScore"
+    },
+    {
+      "name": "regionCode",
+      "label_ko": "소재 지역",
+      "domain": [
+        "Supplier",
+        "Warehouse"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "name": "certId",
+      "label_ko": "인증 ID",
+      "domain": [
+        "Certification"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "name": "issuedBy",
+      "label_ko": "발급 기관",
+      "domain": [
+        "Certification"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#issuedBy"
+    },
+    {
+      "name": "validUntil",
+      "label_ko": "유효 기간",
+      "domain": [
+        "Certification"
+      ],
+      "datatype": "xsd:date",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#validUntil"
+    },
+    {
+      "name": "certScope",
+      "label_ko": "인증 범위",
+      "domain": [
+        "Certification"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#certScope"
+    },
+    {
+      "name": "weave",
+      "label_ko": "조직",
+      "domain": [
+        "Material"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 0,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#hasWeave"
+    },
+    {
+      "name": "gsm",
+      "label_ko": "평량(g/m2)",
+      "domain": [
+        "Material"
+      ],
+      "datatype": "xsd:integer",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 0,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#hasGSM"
+    },
+    {
+      "name": "finish",
+      "label_ko": "가공",
+      "domain": [
+        "Material"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 0,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#hasFinish"
+    },
+    {
+      "name": "leadTimeDays",
+      "label_ko": "리드타임(일)",
+      "domain": [
+        "Material"
+      ],
+      "datatype": "xsd:integer",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 0,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#hasLeadTimeDays"
+    },
+    {
+      "name": "orderId",
+      "label_ko": "생산오더 ID",
+      "domain": [
+        "ProductionOrder"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "name": "orderQuantity",
+      "label_ko": "오더 수량",
+      "domain": [
+        "ProductionOrder"
+      ],
+      "datatype": "xsd:integer",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#orderQuantity"
+    },
+    {
+      "name": "requestedOn",
+      "label_ko": "요청일",
+      "domain": [
+        "ProductionOrder"
+      ],
+      "datatype": "xsd:date",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#requestedDate"
+    },
+    {
+      "name": "dueOn",
+      "label_ko": "납기일",
+      "domain": [
+        "ProductionOrder"
+      ],
+      "datatype": "xsd:date",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#dueDate"
+    },
+    {
+      "name": "orderStatus",
+      "label_ko": "오더 상태",
+      "domain": [
+        "ProductionOrder"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#orderStatus"
+    },
+    {
+      "name": "lotQuantity",
+      "label_ko": "로트 수량",
+      "domain": [
+        "ProductionLot"
+      ],
+      "datatype": "xsd:integer",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 0,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#lotQuantity"
+    },
+    {
+      "name": "startedOn",
+      "label_ko": "착수일",
+      "domain": [
+        "ProductionLot"
+      ],
+      "datatype": "xsd:date",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 0,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#startedAt"
+    },
+    {
+      "name": "defectTypeId",
+      "label_ko": "결함 유형 ID",
+      "domain": [
+        "DefectType"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "name": "defectCategory",
+      "label_ko": "결함 분류",
+      "domain": [
+        "DefectType"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#defectCategory"
+    },
+    {
+      "name": "severityWeight",
+      "label_ko": "심각도 가중치",
+      "domain": [
+        "DefectType"
+      ],
+      "datatype": "xsd:decimal",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#severityWeight"
+    },
+    {
+      "name": "severity",
+      "label_ko": "심각도",
+      "domain": [
+        "DefectObservation"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 0,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#severity"
+    },
+    {
+      "name": "defectQuantity",
+      "label_ko": "결함 수량",
+      "domain": [
+        "DefectObservation"
+      ],
+      "datatype": "xsd:integer",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 0,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#defectQty"
+    },
+    {
+      "name": "rootCause",
+      "label_ko": "근본 원인",
+      "domain": [
+        "DefectObservation"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 0,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#rootCause"
+    },
+    {
+      "name": "detectedProcess",
+      "label_ko": "발견 공정",
+      "domain": [
+        "DefectObservation"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 0,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#detectedAtStep"
+    },
+    {
+      "name": "warehouseId",
+      "label_ko": "물류센터 ID",
+      "domain": [
+        "Warehouse"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "name": "warehouseType",
+      "label_ko": "창고 유형",
+      "domain": [
+        "Warehouse"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#warehouseType"
+    },
+    {
+      "name": "inventoryId",
+      "label_ko": "재고 항목 ID",
+      "domain": [
+        "InventoryItem"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "name": "onHandQuantity",
+      "label_ko": "보유 재고",
+      "domain": [
+        "InventoryItem"
+      ],
+      "datatype": "xsd:integer",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#onHandQuantity"
+    },
+    {
+      "name": "availableQuantity",
+      "label_ko": "가용 재고",
+      "domain": [
+        "InventoryItem"
+      ],
+      "datatype": "xsd:integer",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#availableQuantity"
+    },
+    {
+      "name": "safetyStock",
+      "label_ko": "안전 재고",
+      "domain": [
+        "InventoryItem"
+      ],
+      "datatype": "xsd:integer",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#safetyStock"
+    },
+    {
+      "name": "countedOn",
+      "label_ko": "실사일",
+      "domain": [
+        "InventoryItem"
+      ],
+      "datatype": "xsd:date",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#lastCountedOn"
+    },
+    {
+      "name": "machineId",
+      "label_ko": "봉제 설비 ID",
+      "domain": [
+        "Machine"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "name": "machineType",
+      "label_ko": "설비 유형",
+      "domain": [
+        "Machine"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#machineType"
+    },
+    {
+      "name": "capacityPerHour",
+      "label_ko": "시간당 능력",
+      "domain": [
+        "Machine"
+      ],
+      "datatype": "xsd:integer",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#machineCapacityPerHour"
+    },
+    {
+      "name": "bomId",
+      "label_ko": "BOM 항목 ID",
+      "domain": [
+        "BomItem"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "name": "bomQuantity",
+      "label_ko": "소요량",
+      "domain": [
+        "BomItem"
+      ],
+      "datatype": "xsd:decimal",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#quantity"
+    },
+    {
+      "name": "unitOfMeasure",
+      "label_ko": "단위",
+      "domain": [
+        "BomItem"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#uom"
+    },
+    {
+      "name": "isCritical",
+      "label_ko": "핵심 자재 여부",
+      "domain": [
+        "BomItem"
+      ],
+      "datatype": "xsd:boolean",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#isCritical"
+    },
+    {
+      "name": "footprintId",
+      "label_ko": "환경발자국 ID",
+      "domain": [
+        "Footprint"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "name": "co2KgPerUnit",
+      "label_ko": "탄소 배출(kg)",
+      "domain": [
+        "Footprint"
+      ],
+      "datatype": "xsd:decimal",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#co2KgPerUnit"
+    },
+    {
+      "name": "waterLitersPerUnit",
+      "label_ko": "용수(L)",
+      "domain": [
+        "Footprint"
+      ],
+      "datatype": "xsd:decimal",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#waterLitersPerUnit"
+    },
+    {
+      "name": "energyKwhPerUnit",
+      "label_ko": "에너지(kWh)",
+      "domain": [
+        "Footprint"
+      ],
+      "datatype": "xsd:decimal",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#energyKwhPerUnit"
+    },
+    {
+      "name": "recycledPercent",
+      "label_ko": "재생 원료(%)",
+      "domain": [
+        "Footprint"
+      ],
+      "datatype": "xsd:decimal",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#recycledContentPercent"
+    },
+    {
+      "name": "calculatedOn",
+      "label_ko": "산정일",
+      "domain": [
+        "Footprint"
+      ],
+      "datatype": "xsd:date",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#calculatedOn"
+    }
+  ]
+}

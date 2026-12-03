@@ -1,0 +1,81 @@
+{
+  "schema_version": "1",
+  "id": "F1",
+  "question_ko": "이 SKU는 어떤 스타일·컬러·사이즈·주원단·원단 협력사로 구성되나?",
+  "inputs": [
+    {
+      "name": "sku_id",
+      "type": "code",
+      "required": true,
+      "sparql_var": "in_sku_id"
+    }
+  ],
+  "query_file": "F1.rq",
+  "returns": {
+    "columns": [
+      {
+        "name": "product_id",
+        "type": "code"
+      },
+      {
+        "name": "style_label",
+        "type": "text"
+      },
+      {
+        "name": "colorway_id",
+        "type": "code"
+      },
+      {
+        "name": "size_id",
+        "type": "code"
+      },
+      {
+        "name": "fabric_id",
+        "type": "code",
+        "nullable": true
+      },
+      {
+        "name": "fabric_label",
+        "type": "text",
+        "nullable": true
+      },
+      {
+        "name": "supplier_id",
+        "type": "code",
+        "nullable": true
+      }
+    ],
+    "row_key": [
+      "product_id"
+    ]
+  },
+  "ordering": {
+    "ordered": false,
+    "by": []
+  },
+  "dedup": "distinct_rows",
+  "assumptions": [
+    "SKU의 상위 스타일과 그 스타일의 주원단(style_details)을 따른다.",
+    "주원단이나 공급 협력사 기록이 없으면 그 열을 비운다."
+  ],
+  "empty_result": "해당 SKU의 구성 기록 없음",
+  "undetermined_when": [
+    "입력 SKU가 활성 릴리스에 없음",
+    "릴리스에 필요한 업종 표가 입력되지 않음"
+  ],
+  "expected_results": [],
+  "evidence_vars": [
+    "sku",
+    "style",
+    "fabric",
+    "supplier"
+  ],
+  "preconditions": [
+    "sku_exists"
+  ],
+  "requires_tables": [
+    "skus",
+    "colorways",
+    "sizes"
+  ]
+}

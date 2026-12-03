@@ -145,6 +145,11 @@ def compose_vocabulary(core: CorePackage, root: Path, manifest: dict) -> CorePac
         pre[name] = (root / rel).read_text(encoding="utf-8")
     if clash:
         errors.append(f"{pid}: 업종 어휘가 공통 어휘를 재정의함 {sorted(set(clash))}")
+    core_classes = {c["name"] for c in core.terms["classes"]}
+    forced = sorted(p["name"] for p in terms["object_properties"] + terms["datatype_properties"]
+                    if set(p["domain"]) & core_classes and p["cardinality"]["min"] > 0)
+    if forced:  # 공통 개체에 업종 속성을 필수로 걸면 다른 업종 데이터가 검증에 실패한다
+        errors.append(f"{pid}: 공통 클래스에 더하는 업종 속성은 선택(min 0)이어야 함 {forced}")
     if errors:
         raise PackageError("; ".join(errors))
     merged_terms = dict(core.terms)

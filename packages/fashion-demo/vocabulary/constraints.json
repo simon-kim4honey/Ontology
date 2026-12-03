@@ -1,0 +1,1086 @@
+{
+  "schema_version": "1",
+  "package_id": "fashion-demo",
+  "limits": {
+    "max_file_bytes": 10485760,
+    "max_rows_per_run": 50000
+  },
+  "csv": {
+    "encodings": [
+      "utf-8",
+      "utf-8-sig"
+    ],
+    "header_row": 1,
+    "duplicate_headers": "reject",
+    "empty_values": "explicit_null",
+    "timezone_policy": "require_offset_normalize_utc"
+  },
+  "tables": [
+    {
+      "name": "brands",
+      "description": "브랜드",
+      "optional": true,
+      "fields": [
+        {
+          "name": "brand_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "brand_id"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "collections",
+      "description": "시즌 컬렉션",
+      "optional": true,
+      "fields": [
+        {
+          "name": "collection_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "season",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "launched_on",
+          "type": "date",
+          "required": false
+        },
+        {
+          "name": "brand_id",
+          "type": "code",
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "collection_id"
+      ],
+      "foreign_keys": [
+        {
+          "fields": [
+            "brand_id"
+          ],
+          "ref_table": "brands",
+          "ref_fields": [
+            "brand_id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "categories",
+      "description": "상품 분류(대·중·소)",
+      "optional": true,
+      "fields": [
+        {
+          "name": "category_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "level",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "parent_id",
+          "type": "code",
+          "required": false
+        }
+      ],
+      "primary_key": [
+        "category_id"
+      ],
+      "foreign_keys": [
+        {
+          "fields": [
+            "parent_id"
+          ],
+          "ref_table": "categories",
+          "ref_fields": [
+            "category_id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "style_details",
+      "description": "스타일 속성(공통 품목에 더함)",
+      "optional": true,
+      "fields": [
+        {
+          "name": "product_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "fit",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "gender",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "price_krw",
+          "type": "decimal",
+          "required": true
+        },
+        {
+          "name": "category_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "collection_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "brand_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "main_fabric_id",
+          "type": "code",
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "product_id"
+      ],
+      "foreign_keys": [
+        {
+          "fields": [
+            "product_id"
+          ],
+          "ref_table": "products",
+          "ref_fields": [
+            "product_id"
+          ]
+        },
+        {
+          "fields": [
+            "category_id"
+          ],
+          "ref_table": "categories",
+          "ref_fields": [
+            "category_id"
+          ]
+        },
+        {
+          "fields": [
+            "collection_id"
+          ],
+          "ref_table": "collections",
+          "ref_fields": [
+            "collection_id"
+          ]
+        },
+        {
+          "fields": [
+            "brand_id"
+          ],
+          "ref_table": "brands",
+          "ref_fields": [
+            "brand_id"
+          ]
+        },
+        {
+          "fields": [
+            "main_fabric_id"
+          ],
+          "ref_table": "materials",
+          "ref_fields": [
+            "material_id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "colorways",
+      "description": "컬러",
+      "optional": true,
+      "fields": [
+        {
+          "name": "colorway_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "hex_code",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "color_family",
+          "type": "code",
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "colorway_id"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "sizes",
+      "description": "사이즈",
+      "optional": true,
+      "fields": [
+        {
+          "name": "size_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "size_system",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "sort_order",
+          "type": "integer",
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "size_id"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "skus",
+      "description": "SKU(스타일×컬러×사이즈)",
+      "optional": true,
+      "fields": [
+        {
+          "name": "sku_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "product_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "colorway_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "size_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "sku_code",
+          "type": "code",
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "sku_id"
+      ],
+      "foreign_keys": [
+        {
+          "fields": [
+            "product_id"
+          ],
+          "ref_table": "products",
+          "ref_fields": [
+            "product_id"
+          ]
+        },
+        {
+          "fields": [
+            "colorway_id"
+          ],
+          "ref_table": "colorways",
+          "ref_fields": [
+            "colorway_id"
+          ]
+        },
+        {
+          "fields": [
+            "size_id"
+          ],
+          "ref_table": "sizes",
+          "ref_fields": [
+            "size_id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "suppliers",
+      "description": "협력사(봉제공장·원단공장·부자재)",
+      "optional": true,
+      "fields": [
+        {
+          "name": "supplier_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "supplier_kind",
+          "type": "enum",
+          "required": true,
+          "enum_values": [
+            "FACTORY",
+            "MILL",
+            "TRIM"
+          ]
+        },
+        {
+          "name": "tier",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "audit_score",
+          "type": "decimal",
+          "required": true
+        },
+        {
+          "name": "region_id",
+          "type": "code",
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "supplier_id"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "certifications",
+      "description": "인증",
+      "optional": true,
+      "fields": [
+        {
+          "name": "cert_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "issued_by",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "valid_until",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "scope",
+          "type": "code",
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "cert_id"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "fabric_details",
+      "description": "원단 속성(공통 자재에 더함)",
+      "optional": true,
+      "fields": [
+        {
+          "name": "material_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "weave",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "gsm",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "finish",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "lead_time_days",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "supplier_id",
+          "type": "code",
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "material_id"
+      ],
+      "foreign_keys": [
+        {
+          "fields": [
+            "material_id"
+          ],
+          "ref_table": "materials",
+          "ref_fields": [
+            "material_id"
+          ]
+        },
+        {
+          "fields": [
+            "supplier_id"
+          ],
+          "ref_table": "suppliers",
+          "ref_fields": [
+            "supplier_id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "production_orders",
+      "description": "생산오더",
+      "optional": true,
+      "fields": [
+        {
+          "name": "order_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "product_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "site_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "quantity",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "requested_on",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "due_on",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "enum",
+          "required": true,
+          "enum_values": [
+            "PLANNED",
+            "IN_PROGRESS",
+            "CLOSED"
+          ]
+        }
+      ],
+      "primary_key": [
+        "order_id"
+      ],
+      "foreign_keys": [
+        {
+          "fields": [
+            "product_id"
+          ],
+          "ref_table": "products",
+          "ref_fields": [
+            "product_id"
+          ]
+        },
+        {
+          "fields": [
+            "site_id"
+          ],
+          "ref_table": "sites",
+          "ref_fields": [
+            "site_id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "lot_details",
+      "description": "로트 속성(공통 생산 로트에 더함)",
+      "optional": true,
+      "fields": [
+        {
+          "name": "site_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "lot_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "order_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "quantity",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "started_on",
+          "type": "date",
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "site_id",
+        "lot_id"
+      ],
+      "foreign_keys": [
+        {
+          "fields": [
+            "site_id",
+            "lot_id"
+          ],
+          "ref_table": "lots",
+          "ref_fields": [
+            "site_id",
+            "lot_id"
+          ]
+        },
+        {
+          "fields": [
+            "order_id"
+          ],
+          "ref_table": "production_orders",
+          "ref_fields": [
+            "order_id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "defect_types",
+      "description": "결함 유형",
+      "optional": true,
+      "fields": [
+        {
+          "name": "defect_type_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "category",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "severity_weight",
+          "type": "decimal",
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "defect_type_id"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "defect_details",
+      "description": "결함 속성(공통 불량 관측에 더함)",
+      "optional": true,
+      "fields": [
+        {
+          "name": "site_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "lot_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "inspection_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "observation_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "severity",
+          "type": "enum",
+          "required": true,
+          "enum_values": [
+            "CRITICAL",
+            "MAJOR",
+            "MINOR"
+          ]
+        },
+        {
+          "name": "quantity",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "root_cause",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "defect_type_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "detected_process",
+          "type": "code",
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "site_id",
+        "lot_id",
+        "inspection_id",
+        "observation_id"
+      ],
+      "foreign_keys": [
+        {
+          "fields": [
+            "site_id",
+            "lot_id",
+            "inspection_id",
+            "observation_id"
+          ],
+          "ref_table": "defects",
+          "ref_fields": [
+            "site_id",
+            "lot_id",
+            "inspection_id",
+            "observation_id"
+          ]
+        },
+        {
+          "fields": [
+            "defect_type_id"
+          ],
+          "ref_table": "defect_types",
+          "ref_fields": [
+            "defect_type_id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "warehouses",
+      "description": "물류센터",
+      "optional": true,
+      "fields": [
+        {
+          "name": "warehouse_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "warehouse_type",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "region_id",
+          "type": "code",
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "warehouse_id"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "inventory",
+      "description": "재고 스냅샷(SKU×물류센터)",
+      "optional": true,
+      "fields": [
+        {
+          "name": "inventory_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "sku_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "warehouse_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "on_hand",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "available",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "safety_stock",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "counted_on",
+          "type": "date",
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "inventory_id"
+      ],
+      "foreign_keys": [
+        {
+          "fields": [
+            "sku_id"
+          ],
+          "ref_table": "skus",
+          "ref_fields": [
+            "sku_id"
+          ]
+        },
+        {
+          "fields": [
+            "warehouse_id"
+          ],
+          "ref_table": "warehouses",
+          "ref_fields": [
+            "warehouse_id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "machines",
+      "description": "봉제 설비 유형",
+      "optional": true,
+      "fields": [
+        {
+          "name": "machine_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "machine_type",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "capacity_per_hour",
+          "type": "integer",
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "machine_id"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "bom_items",
+      "description": "BOM 항목(스타일 1개당 소재)",
+      "optional": true,
+      "fields": [
+        {
+          "name": "bom_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "product_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "material_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "quantity",
+          "type": "decimal",
+          "required": true
+        },
+        {
+          "name": "uom",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "is_critical",
+          "type": "enum",
+          "required": true,
+          "enum_values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "primary_key": [
+        "bom_id"
+      ],
+      "foreign_keys": [
+        {
+          "fields": [
+            "product_id"
+          ],
+          "ref_table": "products",
+          "ref_fields": [
+            "product_id"
+          ]
+        },
+        {
+          "fields": [
+            "material_id"
+          ],
+          "ref_table": "materials",
+          "ref_fields": [
+            "material_id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "footprints",
+      "description": "환경발자국(스타일 1개당)",
+      "optional": true,
+      "fields": [
+        {
+          "name": "footprint_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "product_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "co2_kg",
+          "type": "decimal",
+          "required": true
+        },
+        {
+          "name": "water_l",
+          "type": "decimal",
+          "required": true
+        },
+        {
+          "name": "energy_kwh",
+          "type": "decimal",
+          "required": true
+        },
+        {
+          "name": "recycled_pct",
+          "type": "decimal",
+          "required": true
+        },
+        {
+          "name": "calculated_on",
+          "type": "date",
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "footprint_id"
+      ],
+      "foreign_keys": [
+        {
+          "fields": [
+            "product_id"
+          ],
+          "ref_table": "products",
+          "ref_fields": [
+            "product_id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "supplier_certifications",
+      "description": "협력사 보유 인증 연결 표",
+      "optional": true,
+      "fields": [
+        {
+          "name": "supplier_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "cert_id",
+          "type": "code",
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "supplier_id",
+        "cert_id"
+      ],
+      "foreign_keys": [
+        {
+          "fields": [
+            "supplier_id"
+          ],
+          "ref_table": "suppliers",
+          "ref_fields": [
+            "supplier_id"
+          ]
+        },
+        {
+          "fields": [
+            "cert_id"
+          ],
+          "ref_table": "certifications",
+          "ref_fields": [
+            "cert_id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "step_machines",
+      "description": "공정 실행-봉제 설비 연결 표",
+      "optional": true,
+      "fields": [
+        {
+          "name": "site_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "lot_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "step_id",
+          "type": "code",
+          "required": true
+        },
+        {
+          "name": "machine_id",
+          "type": "code",
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "site_id",
+        "lot_id",
+        "step_id",
+        "machine_id"
+      ],
+      "foreign_keys": [
+        {
+          "fields": [
+            "site_id",
+            "lot_id",
+            "step_id"
+          ],
+          "ref_table": "steps",
+          "ref_fields": [
+            "site_id",
+            "lot_id",
+            "step_id"
+          ]
+        },
+        {
+          "fields": [
+            "machine_id"
+          ],
+          "ref_table": "machines",
+          "ref_fields": [
+            "machine_id"
+          ]
+        }
+      ]
+    }
+  ]
+}

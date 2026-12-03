@@ -1,0 +1,941 @@
+@prefix fax: <https://example.com/fashion-ax/ontology#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+fax:Ontology a owl:Ontology ;
+    rdfs:label "Fashion Manufacturing AX Ontology"@en ,
+              "패션 제조 AX 온톨로지"@ko ;
+    rdfs:comment "패션 제조기업 AX 전환용 합성데이터 스키마 (클래스 39, 프로퍼티 132)"@ko .
+
+# ---------------- Classes ----------------
+fax:Brand a owl:Class ;
+    rdfs:label "브랜드"@ko , "Brand"@en ;
+    rdfs:comment "자사 또는 전개 브랜드. 컬렉션·스타일의 기획 주체"@ko .
+
+fax:Collection a owl:Class ;
+    rdfs:label "컬렉션"@ko , "Collection"@en ;
+    rdfs:comment "시즌 단위로 묶인 상품 기획 단위"@ko .
+
+fax:Category a owl:Class ;
+    rdfs:label "카테고리"@ko , "Category"@en ;
+    rdfs:comment "상품 분류 체계의 상위 개념"@ko .
+
+fax:CategoryL1 a owl:Class ;
+    rdfs:label "대분류"@ko , "CategoryL1"@en ;
+    rdfs:subClassOf fax:Category ;
+    rdfs:comment "카테고리 1depth (APPAREL, OUTERWEAR 등)"@ko .
+
+fax:CategoryL2 a owl:Class ;
+    rdfs:label "중분류"@ko , "CategoryL2"@en ;
+    rdfs:subClassOf fax:Category ;
+    rdfs:comment "카테고리 2depth (SHIRTS, KNITWEAR 등)"@ko .
+
+fax:CategoryL3 a owl:Class ;
+    rdfs:label "소분류"@ko , "CategoryL3"@en ;
+    rdfs:subClassOf fax:Category ;
+    rdfs:comment "카테고리 3depth (BASIC SHIRT 등 실제 스타일군)"@ko .
+
+fax:Style a owl:Class ;
+    rdfs:label "스타일"@ko , "Style"@en ;
+    rdfs:comment "디자인 단위. SKU의 상위 개념이며 테크팩·BOM을 가짐"@ko .
+
+fax:SKU a owl:Class ;
+    rdfs:label "SKU"@ko , "SKU"@en ;
+    rdfs:comment "컬러·사이즈 조합의 재고관리 단위"@ko .
+
+fax:Colorway a owl:Class ;
+    rdfs:label "컬러웨이"@ko , "Colorway"@en ;
+    rdfs:comment "스타일에 적용되는 색상"@ko .
+
+fax:Size a owl:Class ;
+    rdfs:label "사이즈"@ko , "Size"@en ;
+    rdfs:comment "사이즈 체계(WOMEN/MEN/UNISEX)"@ko .
+
+fax:Fabric a owl:Class ;
+    rdfs:label "원단"@ko , "Fabric"@en ;
+    rdfs:comment "봉제 투입 원단. 섬유 조성·조직·평량 정보 보유"@ko .
+
+fax:Fiber a owl:Class ;
+    rdfs:label "섬유"@ko , "Fiber"@en ;
+    rdfs:comment "원단을 구성하는 소재 섬유"@ko .
+
+fax:Trim a owl:Class ;
+    rdfs:label "부자재"@ko , "Trim"@en ;
+    rdfs:comment "단추·지퍼·라벨 등 봉제 부자재"@ko .
+
+fax:BOMItem a owl:Class ;
+    rdfs:label "BOM 항목"@ko , "BOMItem"@en ;
+    rdfs:comment "스타일 1건에 투입되는 소재 단위"@ko .
+
+fax:Supplier a owl:Class ;
+    rdfs:label "협력사"@ko , "Supplier"@en ;
+    rdfs:comment "생산·소재 공급 파트너의 상위 개념"@ko .
+
+fax:Factory a owl:Class ;
+    rdfs:label "봉제공장"@ko , "Factory"@en ;
+    rdfs:subClassOf fax:Supplier ;
+    rdfs:comment "완제품 봉제·조립을 수행하는 1차 협력사"@ko .
+
+fax:MaterialMill a owl:Class ;
+    rdfs:label "원단공장"@ko , "MaterialMill"@en ;
+    rdfs:subClassOf fax:Supplier ;
+    rdfs:comment "원단 생산·염가공을 수행하는 2차 협력사"@ko .
+
+fax:TrimSupplier a owl:Class ;
+    rdfs:label "부자재 협력사"@ko , "TrimSupplier"@en ;
+    rdfs:subClassOf fax:Supplier ;
+    rdfs:comment "부자재를 공급하는 협력사"@ko .
+
+fax:ProductionOrder a owl:Class ;
+    rdfs:label "생산오더"@ko , "ProductionOrder"@en ;
+    rdfs:comment "스타일 단위 생산 지시"@ko .
+
+fax:ProductionLot a owl:Class ;
+    rdfs:label "생산로트"@ko , "ProductionLot"@en ;
+    rdfs:comment "생산오더를 분할한 실제 투입 로트"@ko .
+
+fax:Process a owl:Class ;
+    rdfs:label "공정"@ko , "Process"@en ;
+    rdfs:comment "재단·봉제·염색·검사 등 제조 공정 유형"@ko .
+
+fax:ProcessStep a owl:Class ;
+    rdfs:label "공정단계"@ko , "ProcessStep"@en ;
+    rdfs:comment "로트에 실제로 수행된 공정 실행 기록"@ko .
+
+fax:Machine a owl:Class ;
+    rdfs:label "설비"@ko , "Machine"@en ;
+    rdfs:comment "봉제기·재단기 등 생산 설비"@ko .
+
+fax:ProductionLine a owl:Class ;
+    rdfs:label "생산라인"@ko , "ProductionLine"@en ;
+    rdfs:comment "공장 내 생산라인"@ko .
+
+fax:QualityInspection a owl:Class ;
+    rdfs:label "품질검사"@ko , "QualityInspection"@en ;
+    rdfs:comment "로트 단위 품질검사 결과"@ko .
+
+fax:Defect a owl:Class ;
+    rdfs:label "결함"@ko , "Defect"@en ;
+    rdfs:comment "검사에서 발견된 결함 발생 건"@ko .
+
+fax:DefectType a owl:Class ;
+    rdfs:label "결함유형"@ko , "DefectType"@en ;
+    rdfs:comment "봉제·원단·색상 등 결함 분류 코드"@ko .
+
+fax:InventoryItem a owl:Class ;
+    rdfs:label "재고항목"@ko , "InventoryItem"@en ;
+    rdfs:comment "SKU × 물류센터 재고 스냅샷"@ko .
+
+fax:Warehouse a owl:Class ;
+    rdfs:label "물류센터"@ko , "Warehouse"@en ;
+    rdfs:comment "재고 보관 거점"@ko .
+
+fax:SalesOrder a owl:Class ;
+    rdfs:label "판매오더"@ko , "SalesOrder"@en ;
+    rdfs:comment "채널을 통해 발생한 판매 주문"@ko .
+
+fax:Shipment a owl:Class ;
+    rdfs:label "출하"@ko , "Shipment"@en ;
+    rdfs:comment "판매오더에 대한 물리적 출하"@ko .
+
+fax:Channel a owl:Class ;
+    rdfs:label "판매채널"@ko , "Channel"@en ;
+    rdfs:comment "온라인몰·백화점·아울렛 등 판매 경로"@ko .
+
+fax:Region a owl:Class ;
+    rdfs:label "지역"@ko , "Region"@en ;
+    rdfs:comment "판매·생산·물류 지역"@ko .
+
+fax:SustainabilityFootprint a owl:Class ;
+    rdfs:label "환경발자국"@ko , "SustainabilityFootprint"@en ;
+    rdfs:comment "스타일 1개당 용수·탄소·에너지 사용량"@ko .
+
+fax:Certification a owl:Class ;
+    rdfs:label "인증"@ko , "Certification"@en ;
+    rdfs:comment "GOTS·GRS·OEKO-TEX 등 지속가능성 인증"@ko .
+
+fax:TechPack a owl:Class ;
+    rdfs:label "테크팩"@ko , "TechPack"@en ;
+    rdfs:comment "봉제 사양서. 스타일당 버전 관리"@ko .
+
+fax:Sample a owl:Class ;
+    rdfs:label "샘플"@ko , "Sample"@en ;
+    rdfs:comment "개발 단계 샘플 요청·평가 기록"@ko .
+
+fax:CareInstruction a owl:Class ;
+    rdfs:label "관리지침"@ko , "CareInstruction"@en ;
+    rdfs:comment "세탁·건조·다림질 관리 코드"@ko .
+
+fax:CustomerSegment a owl:Class ;
+    rdfs:label "고객세그먼트"@ko , "CustomerSegment"@en ;
+    rdfs:comment "연령·성별·가격대 기준 목표 고객"@ko .
+
+# ---------------- Properties ----------------
+# rdf:type : 표준 어휘 사용 (유형)
+# rdfs:subClassOf : 표준 어휘 사용 (상위클래스)
+# rdfs:label : 표준 어휘 사용 (레이블)
+# dcterms:identifier : 표준 어휘 사용 (식별자)
+# skos:broader : 표준 어휘 사용 (상위카테고리)
+fax:hasCategory a owl:ObjectProperty ;
+    rdfs:label "카테고리"@ko ;
+    rdfs:domain fax:Style ;
+    rdfs:range fax:CategoryL3 ;
+    rdfs:comment "스타일이 속한 소분류"@ko .
+
+fax:belongsToCollection a owl:ObjectProperty ;
+    rdfs:label "컬렉션"@ko ;
+    rdfs:domain fax:Style ;
+    rdfs:range fax:Collection ;
+    rdfs:comment "소속 시즌 컬렉션"@ko .
+
+fax:designedBy a owl:ObjectProperty ;
+    rdfs:label "기획브랜드"@ko ;
+    rdfs:domain fax:Style ;
+    rdfs:range fax:Brand ;
+    rdfs:comment "스타일을 기획한 브랜드"@ko .
+
+fax:hasFabric a owl:ObjectProperty ;
+    rdfs:label "주원단"@ko ;
+    rdfs:domain fax:Style ;
+    rdfs:range fax:Fabric ;
+    rdfs:comment "스타일의 대표 원단"@ko .
+
+fax:hasFit a owl:DatatypeProperty ;
+    rdfs:label "핏"@ko ;
+    rdfs:domain fax:Style ;
+    rdfs:range xsd:string ;
+    rdfs:comment "SLIM/REGULAR/OVERSIZED 등"@ko .
+
+fax:hasGender a owl:DatatypeProperty ;
+    rdfs:label "성별"@ko ;
+    rdfs:domain fax:Style ;
+    rdfs:range xsd:string ;
+    rdfs:comment "WOMEN/MEN/UNISEX"@ko .
+
+fax:hasSeason a owl:DatatypeProperty ;
+    rdfs:label "시즌"@ko ;
+    rdfs:domain fax:Style ;
+    rdfs:range xsd:string ;
+    rdfs:comment "SS/FW 등 시즌 코드"@ko .
+
+fax:hasPrice a owl:DatatypeProperty ;
+    rdfs:label "정상가"@ko ;
+    rdfs:domain fax:Style ;
+    rdfs:range xsd:decimal ;
+    rdfs:comment "KRW 기준 정상 판매가"@ko .
+
+fax:targetsSegment a owl:ObjectProperty ;
+    rdfs:label "타깃세그먼트"@ko ;
+    rdfs:range fax:CustomerSegment ;
+    rdfs:comment "목표 고객군"@ko .
+
+fax:requiresProcess a owl:ObjectProperty ;
+    rdfs:label "필수공정"@ko ;
+    rdfs:domain fax:Style ;
+    rdfs:range fax:Process ;
+    rdfs:comment "해당 스타일 생산에 필요한 공정"@ko .
+
+fax:hasCareInstruction a owl:ObjectProperty ;
+    rdfs:label "관리지침"@ko ;
+    rdfs:domain fax:Style ;
+    rdfs:range fax:CareInstruction ;
+    rdfs:comment "권장 세탁·관리 방법"@ko .
+
+fax:hasTechPack a owl:ObjectProperty ;
+    rdfs:label "테크팩"@ko ;
+    rdfs:domain fax:Style ;
+    rdfs:range fax:TechPack ;
+    rdfs:comment "스타일의 봉제 사양서"@ko .
+
+fax:hasSample a owl:ObjectProperty ;
+    rdfs:label "샘플"@ko ;
+    rdfs:domain fax:Style ;
+    rdfs:range fax:Sample ;
+    rdfs:comment "개발 샘플"@ko .
+
+fax:launchedIn a owl:DatatypeProperty ;
+    rdfs:label "출시일"@ko ;
+    rdfs:domain fax:Collection ;
+    rdfs:range xsd:date ;
+    rdfs:comment "컬렉션 최초 출시일"@ko .
+
+fax:plannedBy a owl:ObjectProperty ;
+    rdfs:label "기획브랜드"@ko ;
+    rdfs:domain fax:Collection ;
+    rdfs:range fax:Brand ;
+    rdfs:comment "컬렉션 기획 브랜드"@ko .
+
+fax:variantOf a owl:ObjectProperty ;
+    rdfs:label "상위스타일"@ko ;
+    rdfs:domain fax:SKU ;
+    rdfs:range fax:Style ;
+    rdfs:comment "SKU가 파생된 스타일"@ko .
+
+fax:hasColorway a owl:ObjectProperty ;
+    rdfs:label "컬러"@ko ;
+    rdfs:domain fax:SKU ;
+    rdfs:range fax:Colorway ;
+    rdfs:comment "SKU 색상"@ko .
+
+fax:hasSize a owl:ObjectProperty ;
+    rdfs:label "사이즈"@ko ;
+    rdfs:domain fax:SKU ;
+    rdfs:range fax:Size ;
+    rdfs:comment "SKU 사이즈"@ko .
+
+fax:hasSKUCode a owl:DatatypeProperty ;
+    rdfs:label "SKU코드"@ko ;
+    rdfs:domain fax:SKU ;
+    rdfs:range xsd:string ;
+    rdfs:comment "바코드 연계 SKU 코드"@ko .
+
+fax:hasHexCode a owl:DatatypeProperty ;
+    rdfs:label "색상코드"@ko ;
+    rdfs:domain fax:Colorway ;
+    rdfs:range xsd:string ;
+    rdfs:comment "HEX 색상값"@ko .
+
+fax:colorFamily a owl:DatatypeProperty ;
+    rdfs:label "색상계열"@ko ;
+    rdfs:domain fax:Colorway ;
+    rdfs:range xsd:string ;
+    rdfs:comment "NEUTRAL/WARM/COOL 등"@ko .
+
+fax:sizeSystem a owl:DatatypeProperty ;
+    rdfs:label "사이즈체계"@ko ;
+    rdfs:domain fax:Size ;
+    rdfs:range xsd:string ;
+    rdfs:comment "KR/US/EU"@ko .
+
+fax:sortOrder a owl:DatatypeProperty ;
+    rdfs:label "정렬순서"@ko ;
+    rdfs:domain fax:Size ;
+    rdfs:range xsd:integer ;
+    rdfs:comment "사이즈 표시 순서"@ko .
+
+fax:composedOfFiber a owl:ObjectProperty ;
+    rdfs:label "구성섬유"@ko ;
+    rdfs:domain fax:Fabric ;
+    rdfs:range fax:Fiber ;
+    rdfs:comment "원단을 구성하는 섬유"@ko .
+
+fax:fiberRatioPercent a owl:DatatypeProperty ;
+    rdfs:label "섬유비율"@ko ;
+    rdfs:domain fax:Fabric ;
+    rdfs:range xsd:decimal ;
+    rdfs:comment "대표 섬유 함량(%)"@ko .
+
+fax:hasGSM a owl:DatatypeProperty ;
+    rdfs:label "평량"@ko ;
+    rdfs:domain fax:Fabric ;
+    rdfs:range xsd:integer ;
+    rdfs:comment "단위면적당 중량(g/m2)"@ko .
+
+fax:hasWeave a owl:DatatypeProperty ;
+    rdfs:label "조직"@ko ;
+    rdfs:domain fax:Fabric ;
+    rdfs:range xsd:string ;
+    rdfs:comment "POPLIN/TWILL/JERSEY 등"@ko .
+
+fax:hasWidthCm a owl:DatatypeProperty ;
+    rdfs:label "폭"@ko ;
+    rdfs:domain fax:Fabric ;
+    rdfs:range xsd:decimal ;
+    rdfs:comment "원단 폭(cm)"@ko .
+
+fax:hasFinish a owl:DatatypeProperty ;
+    rdfs:label "가공"@ko ;
+    rdfs:domain fax:Fabric ;
+    rdfs:range xsd:string ;
+    rdfs:comment "염색·후가공 방식"@ko .
+
+fax:hasMOQ a owl:DatatypeProperty ;
+    rdfs:label "최소발주량"@ko ;
+    rdfs:domain fax:Fabric ;
+    rdfs:range xsd:integer ;
+    rdfs:comment "원단 최소 발주 수량(m)"@ko .
+
+fax:hasLeadTimeDays a owl:DatatypeProperty ;
+    rdfs:label "리드타임"@ko ;
+    rdfs:domain fax:Fabric ;
+    rdfs:range xsd:integer ;
+    rdfs:comment "발주~입고 소요일"@ko .
+
+fax:isRecycled a owl:DatatypeProperty ;
+    rdfs:label "재생원료여부"@ko ;
+    rdfs:domain fax:Fiber ;
+    rdfs:range xsd:boolean ;
+    rdfs:comment "재생 섬유 여부"@ko .
+
+fax:fiberOrigin a owl:DatatypeProperty ;
+    rdfs:label "원산"@ko ;
+    rdfs:domain fax:Fiber ;
+    rdfs:range xsd:string ;
+    rdfs:comment "PLANT/ANIMAL/SYNTHETIC"@ko .
+
+fax:partOfStyle a owl:ObjectProperty ;
+    rdfs:label "소속스타일"@ko ;
+    rdfs:domain fax:BOMItem ;
+    rdfs:range fax:Style ;
+    rdfs:comment "BOM이 속한 스타일"@ko .
+
+fax:usesMaterial a owl:ObjectProperty ;
+    rdfs:label "투입소재"@ko ;
+    rdfs:domain fax:BOMItem ;
+    rdfs:range fax:Fabric ;
+    rdfs:comment "BOM 투입 원단"@ko .
+
+fax:usesTrim a owl:ObjectProperty ;
+    rdfs:label "투입부자재"@ko ;
+    rdfs:domain fax:BOMItem ;
+    rdfs:range fax:Trim ;
+    rdfs:comment "BOM 투입 부자재"@ko .
+
+fax:quantity a owl:DatatypeProperty ;
+    rdfs:label "소요량"@ko ;
+    rdfs:domain fax:BOMItem ;
+    rdfs:range xsd:decimal ;
+    rdfs:comment "스타일 1개당 소요량"@ko .
+
+fax:uom a owl:DatatypeProperty ;
+    rdfs:label "단위"@ko ;
+    rdfs:domain fax:BOMItem ;
+    rdfs:range xsd:string ;
+    rdfs:comment "M/EA/KG 등"@ko .
+
+fax:isCritical a owl:DatatypeProperty ;
+    rdfs:label "핵심자재여부"@ko ;
+    rdfs:domain fax:BOMItem ;
+    rdfs:range xsd:boolean ;
+    rdfs:comment "리드타임 영향 핵심 자재 여부"@ko .
+
+fax:hasTier a owl:DatatypeProperty ;
+    rdfs:label "공급단계"@ko ;
+    rdfs:domain fax:Supplier ;
+    rdfs:range xsd:integer ;
+    rdfs:comment "1차/2차 협력사 구분"@ko .
+
+fax:locatedIn a owl:ObjectProperty ;
+    rdfs:label "소재지"@ko ;
+    rdfs:range fax:Region ;
+    rdfs:comment "협력사 소재 국가·지역"@ko .
+
+fax:supportsProcess a owl:ObjectProperty ;
+    rdfs:label "보유공정"@ko ;
+    rdfs:domain fax:Supplier ;
+    rdfs:range fax:Process ;
+    rdfs:comment "수행 가능한 공정"@ko .
+
+fax:certifiedBy a owl:ObjectProperty ;
+    rdfs:label "보유인증"@ko ;
+    rdfs:domain fax:Supplier ;
+    rdfs:range fax:Certification ;
+    rdfs:comment "협력사 보유 인증"@ko .
+
+fax:hasMonthlyCapacity a owl:DatatypeProperty ;
+    rdfs:label "월생산능력"@ko ;
+    rdfs:domain fax:Supplier ;
+    rdfs:range xsd:integer ;
+    rdfs:comment "월 생산 가능 수량(벌)"@ko .
+
+fax:hasAuditScore a owl:DatatypeProperty ;
+    rdfs:label "감사점수"@ko ;
+    rdfs:domain fax:Supplier ;
+    rdfs:range xsd:decimal ;
+    rdfs:comment "내부 감사 점수(100점)"@ko .
+
+fax:hasLeadTimeDaysSupplier a owl:DatatypeProperty ;
+    rdfs:label "생산리드타임"@ko ;
+    rdfs:domain fax:Supplier ;
+    rdfs:range xsd:integer ;
+    rdfs:comment "발주~납품 소요일"@ko .
+
+fax:suppliesFabric a owl:ObjectProperty ;
+    rdfs:label "공급원단"@ko ;
+    rdfs:domain fax:MaterialMill ;
+    rdfs:range fax:Fabric ;
+    rdfs:comment "원단공장이 공급하는 원단"@ko .
+
+fax:suppliedBy a owl:ObjectProperty ;
+    rdfs:label "공급협력사"@ko ;
+    rdfs:domain fax:Fabric ;
+    rdfs:range fax:Supplier ;
+    rdfs:comment "원단을 공급하는 협력사"@ko .
+
+fax:producesStyle a owl:ObjectProperty ;
+    rdfs:label "생산스타일"@ko ;
+    rdfs:domain fax:ProductionOrder ;
+    rdfs:range fax:Style ;
+    rdfs:comment "오더가 생산하는 스타일"@ko .
+
+fax:assignedToFactory a owl:ObjectProperty ;
+    rdfs:label "담당공장"@ko ;
+    rdfs:domain fax:ProductionOrder ;
+    rdfs:range fax:Factory ;
+    rdfs:comment "오더를 수행하는 봉제공장"@ko .
+
+fax:orderQuantity a owl:DatatypeProperty ;
+    rdfs:label "오더수량"@ko ;
+    rdfs:domain fax:ProductionOrder ;
+    rdfs:range xsd:integer ;
+    rdfs:comment "생산 지시 수량"@ko .
+
+fax:requestedDate a owl:DatatypeProperty ;
+    rdfs:label "요청일"@ko ;
+    rdfs:domain fax:ProductionOrder ;
+    rdfs:range xsd:date ;
+    rdfs:comment "생산 착수 요청일"@ko .
+
+fax:dueDate a owl:DatatypeProperty ;
+    rdfs:label "납기일"@ko ;
+    rdfs:domain fax:ProductionOrder ;
+    rdfs:range xsd:date ;
+    rdfs:comment "완제품 납기일"@ko .
+
+fax:orderStatus a owl:DatatypeProperty ;
+    rdfs:label "오더상태"@ko ;
+    rdfs:domain fax:ProductionOrder ;
+    rdfs:range xsd:string ;
+    rdfs:comment "PLANNED/IN_PROGRESS/CLOSED"@ko .
+
+fax:hasLot a owl:ObjectProperty ;
+    rdfs:label "생산로트"@ko ;
+    rdfs:domain fax:ProductionOrder ;
+    rdfs:range fax:ProductionLot ;
+    rdfs:comment "오더의 분할 로트"@ko .
+
+fax:partOfOrder a owl:ObjectProperty ;
+    rdfs:label "상위오더"@ko ;
+    rdfs:domain fax:ProductionLot ;
+    rdfs:range fax:ProductionOrder ;
+    rdfs:comment "로트가 속한 오더"@ko .
+
+fax:lotQuantity a owl:DatatypeProperty ;
+    rdfs:label "로트수량"@ko ;
+    rdfs:domain fax:ProductionLot ;
+    rdfs:range xsd:integer ;
+    rdfs:comment "로트 투입 수량"@ko .
+
+fax:producedOnLine a owl:ObjectProperty ;
+    rdfs:label "생산라인"@ko ;
+    rdfs:domain fax:ProductionLot ;
+    rdfs:range fax:ProductionLine ;
+    rdfs:comment "로트를 생산한 라인"@ko .
+
+fax:lotStatus a owl:DatatypeProperty ;
+    rdfs:label "로트상태"@ko ;
+    rdfs:domain fax:ProductionLot ;
+    rdfs:range xsd:string ;
+    rdfs:comment "WIP/DONE/HOLD"@ko .
+
+fax:startedAt a owl:DatatypeProperty ;
+    rdfs:label "착수일"@ko ;
+    rdfs:domain fax:ProductionLot ;
+    rdfs:range xsd:date ;
+    rdfs:comment "로트 생산 착수일"@ko .
+
+fax:partOfLot a owl:ObjectProperty ;
+    rdfs:label "소속로트"@ko ;
+    rdfs:domain fax:ProcessStep ;
+    rdfs:range fax:ProductionLot ;
+    rdfs:comment "공정이 속한 로트"@ko .
+
+fax:stepType a owl:ObjectProperty ;
+    rdfs:label "공정유형"@ko ;
+    rdfs:domain fax:ProcessStep ;
+    rdfs:range fax:Process ;
+    rdfs:comment "수행된 공정 유형"@ko .
+
+fax:sequenceNumber a owl:DatatypeProperty ;
+    rdfs:label "공정순서"@ko ;
+    rdfs:domain fax:ProcessStep ;
+    rdfs:range xsd:integer ;
+    rdfs:comment "로트 내 공정 순번"@ko .
+
+fax:usesMachine a owl:ObjectProperty ;
+    rdfs:label "사용설비"@ko ;
+    rdfs:domain fax:ProcessStep ;
+    rdfs:range fax:Machine ;
+    rdfs:comment "공정에 투입된 설비"@ko .
+
+fax:cycleTimeSec a owl:DatatypeProperty ;
+    rdfs:label "사이클타임"@ko ;
+    rdfs:domain fax:ProcessStep ;
+    rdfs:range xsd:decimal ;
+    rdfs:comment "1개 처리 소요 초"@ko .
+
+fax:defectRate a owl:DatatypeProperty ;
+    rdfs:label "공정불량률"@ko ;
+    rdfs:domain fax:ProcessStep ;
+    rdfs:range xsd:decimal ;
+    rdfs:comment "해당 공정 불량률(%)"@ko .
+
+fax:standardMinuteValue a owl:DatatypeProperty ;
+    rdfs:label "표준작업시간"@ko ;
+    rdfs:domain fax:Process ;
+    rdfs:range xsd:decimal ;
+    rdfs:comment "표준 작업 시간(SMV)"@ko .
+
+fax:hasCapacityPerDay a owl:DatatypeProperty ;
+    rdfs:label "일생산능력"@ko ;
+    rdfs:domain fax:ProductionLine ;
+    rdfs:range xsd:integer ;
+    rdfs:comment "라인 일 생산 가능 수량"@ko .
+
+fax:machineType a owl:DatatypeProperty ;
+    rdfs:label "설비유형"@ko ;
+    rdfs:domain fax:Machine ;
+    rdfs:range xsd:string ;
+    rdfs:comment "OVERLOCK/FLATLOCK 등"@ko .
+
+fax:machineCapacityPerHour a owl:DatatypeProperty ;
+    rdfs:label "시간당능력"@ko ;
+    rdfs:domain fax:Machine ;
+    rdfs:range xsd:integer ;
+    rdfs:comment "설비 시간당 처리 수량"@ko .
+
+fax:inspectsLot a owl:ObjectProperty ;
+    rdfs:label "검사로트"@ko ;
+    rdfs:domain fax:QualityInspection ;
+    rdfs:range fax:ProductionLot ;
+    rdfs:comment "검사 대상 로트"@ko .
+
+fax:inspectedQuantity a owl:DatatypeProperty ;
+    rdfs:label "검사수량"@ko ;
+    rdfs:domain fax:QualityInspection ;
+    rdfs:range xsd:integer ;
+    rdfs:comment "샘플링 검사 수량"@ko .
+
+fax:passedQuantity a owl:DatatypeProperty ;
+    rdfs:label "합격수량"@ko ;
+    rdfs:domain fax:QualityInspection ;
+    rdfs:range xsd:integer ;
+    rdfs:comment "검사 합격 수량"@ko .
+
+fax:defectQuantity a owl:DatatypeProperty ;
+    rdfs:label "불량수량"@ko ;
+    rdfs:domain fax:QualityInspection ;
+    rdfs:range xsd:integer ;
+    rdfs:comment "검사 불량 수량"@ko .
+
+fax:inspectionDate a owl:DatatypeProperty ;
+    rdfs:label "검사일"@ko ;
+    rdfs:domain fax:QualityInspection ;
+    rdfs:range xsd:date ;
+    rdfs:comment "품질검사 실시일"@ko .
+
+fax:inspectionGrade a owl:DatatypeProperty ;
+    rdfs:label "검사등급"@ko ;
+    rdfs:domain fax:QualityInspection ;
+    rdfs:range xsd:string ;
+    rdfs:comment "A/B/C 등급"@ko .
+
+fax:foundDefect a owl:ObjectProperty ;
+    rdfs:label "발견결함"@ko ;
+    rdfs:domain fax:QualityInspection ;
+    rdfs:range fax:Defect ;
+    rdfs:comment "검사에서 발견된 결함"@ko .
+
+fax:hasDefectType a owl:ObjectProperty ;
+    rdfs:label "결함유형"@ko ;
+    rdfs:domain fax:Defect ;
+    rdfs:range fax:DefectType ;
+    rdfs:comment "결함 분류"@ko .
+
+fax:severity a owl:DatatypeProperty ;
+    rdfs:label "심각도"@ko ;
+    rdfs:domain fax:Defect ;
+    rdfs:range xsd:string ;
+    rdfs:comment "CRITICAL/MAJOR/MINOR"@ko .
+
+fax:defectQty a owl:DatatypeProperty ;
+    rdfs:label "결함수량"@ko ;
+    rdfs:domain fax:Defect ;
+    rdfs:range xsd:integer ;
+    rdfs:comment "결함 발생 수량"@ko .
+
+fax:rootCause a owl:DatatypeProperty ;
+    rdfs:label "근본원인"@ko ;
+    rdfs:domain fax:Defect ;
+    rdfs:range xsd:string ;
+    rdfs:comment "추정 근본 원인 코드"@ko .
+
+fax:detectedAtStep a owl:ObjectProperty ;
+    rdfs:label "발견공정"@ko ;
+    rdfs:domain fax:Defect ;
+    rdfs:range fax:Process ;
+    rdfs:comment "결함이 발견된 공정"@ko .
+
+fax:defectOnStyle a owl:ObjectProperty ;
+    rdfs:label "발생스타일"@ko ;
+    rdfs:domain fax:Defect ;
+    rdfs:range fax:Style ;
+    rdfs:comment "결함이 발생한 스타일"@ko .
+
+fax:hasDefectCode a owl:DatatypeProperty ;
+    rdfs:label "결함코드"@ko ;
+    rdfs:domain fax:DefectType ;
+    rdfs:range xsd:string ;
+    rdfs:comment "결함 유형 코드"@ko .
+
+fax:defectCategory a owl:DatatypeProperty ;
+    rdfs:label "결함분류"@ko ;
+    rdfs:domain fax:DefectType ;
+    rdfs:range xsd:string ;
+    rdfs:comment "SEWING/FABRIC/COLOR 등"@ko .
+
+fax:severityWeight a owl:DatatypeProperty ;
+    rdfs:label "심각도가중치"@ko ;
+    rdfs:domain fax:DefectType ;
+    rdfs:range xsd:decimal ;
+    rdfs:comment "품질지수 산정 가중치"@ko .
+
+fax:stockOfSKU a owl:ObjectProperty ;
+    rdfs:label "재고SKU"@ko ;
+    rdfs:domain fax:InventoryItem ;
+    rdfs:range fax:SKU ;
+    rdfs:comment "재고 대상 SKU"@ko .
+
+fax:storedAt a owl:ObjectProperty ;
+    rdfs:label "보관창고"@ko ;
+    rdfs:domain fax:InventoryItem ;
+    rdfs:range fax:Warehouse ;
+    rdfs:comment "재고 보관 물류센터"@ko .
+
+fax:onHandQuantity a owl:DatatypeProperty ;
+    rdfs:label "보유재고"@ko ;
+    rdfs:domain fax:InventoryItem ;
+    rdfs:range xsd:integer ;
+    rdfs:comment "현재 보유 수량"@ko .
+
+fax:availableQuantity a owl:DatatypeProperty ;
+    rdfs:label "가용재고"@ko ;
+    rdfs:domain fax:InventoryItem ;
+    rdfs:range xsd:integer ;
+    rdfs:comment "판매 가능 수량"@ko .
+
+fax:safetyStock a owl:DatatypeProperty ;
+    rdfs:label "안전재고"@ko ;
+    rdfs:domain fax:InventoryItem ;
+    rdfs:range xsd:integer ;
+    rdfs:comment "안전재고 기준"@ko .
+
+fax:lastCountedOn a owl:DatatypeProperty ;
+    rdfs:label "실사일"@ko ;
+    rdfs:domain fax:InventoryItem ;
+    rdfs:range xsd:date ;
+    rdfs:comment "최근 재고 실사일"@ko .
+
+fax:warehouseType a owl:DatatypeProperty ;
+    rdfs:label "창고유형"@ko ;
+    rdfs:domain fax:Warehouse ;
+    rdfs:range xsd:string ;
+    rdfs:comment "HUB/REGIONAL/3PL"@ko .
+
+fax:warehouseCapacity a owl:DatatypeProperty ;
+    rdfs:label "보관능력"@ko ;
+    rdfs:domain fax:Warehouse ;
+    rdfs:range xsd:integer ;
+    rdfs:comment "보관 가능 수량"@ko .
+
+fax:orderOfSKU a owl:ObjectProperty ;
+    rdfs:label "판매SKU"@ko ;
+    rdfs:domain fax:SalesOrder ;
+    rdfs:range fax:SKU ;
+    rdfs:comment "판매오더 대상 SKU"@ko .
+
+fax:soldVia a owl:ObjectProperty ;
+    rdfs:label "판매채널"@ko ;
+    rdfs:domain fax:SalesOrder ;
+    rdfs:range fax:Channel ;
+    rdfs:comment "주문이 발생한 채널"@ko .
+
+fax:salesQuantity a owl:DatatypeProperty ;
+    rdfs:label "판매수량"@ko ;
+    rdfs:domain fax:SalesOrder ;
+    rdfs:range xsd:integer ;
+    rdfs:comment "주문 수량"@ko .
+
+fax:orderedOn a owl:DatatypeProperty ;
+    rdfs:label "주문일"@ko ;
+    rdfs:domain fax:SalesOrder ;
+    rdfs:range xsd:date ;
+    rdfs:comment "주문 발생일"@ko .
+
+fax:salesStatus a owl:DatatypeProperty ;
+    rdfs:label "주문상태"@ko ;
+    rdfs:domain fax:SalesOrder ;
+    rdfs:range xsd:string ;
+    rdfs:comment "CONFIRMED/SHIPPED/CANCELLED"@ko .
+
+fax:shipsTo a owl:ObjectProperty ;
+    rdfs:label "도착지"@ko ;
+    rdfs:domain fax:Shipment ;
+    rdfs:range fax:Region ;
+    rdfs:comment "출하 도착 지역"@ko .
+
+fax:fulfillsOrder a owl:ObjectProperty ;
+    rdfs:label "출하오더"@ko ;
+    rdfs:domain fax:Shipment ;
+    rdfs:range fax:SalesOrder ;
+    rdfs:comment "출하가 처리하는 판매오더"@ko .
+
+fax:shipsFrom a owl:ObjectProperty ;
+    rdfs:label "출하창고"@ko ;
+    rdfs:domain fax:Shipment ;
+    rdfs:range fax:Warehouse ;
+    rdfs:comment "출하 물류센터"@ko .
+
+fax:shippedOn a owl:DatatypeProperty ;
+    rdfs:label "출하일"@ko ;
+    rdfs:domain fax:Shipment ;
+    rdfs:range xsd:date ;
+    rdfs:comment "실제 출하일"@ko .
+
+fax:carrier a owl:DatatypeProperty ;
+    rdfs:label "운송사"@ko ;
+    rdfs:domain fax:Shipment ;
+    rdfs:range xsd:string ;
+    rdfs:comment "택배·포워더"@ko .
+
+fax:channelType a owl:DatatypeProperty ;
+    rdfs:label "채널유형"@ko ;
+    rdfs:domain fax:Channel ;
+    rdfs:range xsd:string ;
+    rdfs:comment "ONLINE/OFFLINE/MARKETPLACE"@ko .
+
+fax:regionCode a owl:DatatypeProperty ;
+    rdfs:label "지역코드"@ko ;
+    rdfs:domain fax:Region ;
+    rdfs:range xsd:string ;
+    rdfs:comment "ISO 국가/지역 코드"@ko .
+
+fax:footprintOfStyle a owl:ObjectProperty ;
+    rdfs:label "대상스타일"@ko ;
+    rdfs:domain fax:SustainabilityFootprint ;
+    rdfs:range fax:Style ;
+    rdfs:comment "환경발자국 산정 대상"@ko .
+
+fax:waterLitersPerUnit a owl:DatatypeProperty ;
+    rdfs:label "용수사용량"@ko ;
+    rdfs:domain fax:SustainabilityFootprint ;
+    rdfs:range xsd:decimal ;
+    rdfs:comment "제품 1개당 용수(L)"@ko .
+
+fax:co2KgPerUnit a owl:DatatypeProperty ;
+    rdfs:label "탄소배출량"@ko ;
+    rdfs:domain fax:SustainabilityFootprint ;
+    rdfs:range xsd:decimal ;
+    rdfs:comment "제품 1개당 CO2(kg)"@ko .
+
+fax:energyKwhPerUnit a owl:DatatypeProperty ;
+    rdfs:label "에너지사용량"@ko ;
+    rdfs:domain fax:SustainabilityFootprint ;
+    rdfs:range xsd:decimal ;
+    rdfs:comment "제품 1개당 전력(kWh)"@ko .
+
+fax:recycledContentPercent a owl:DatatypeProperty ;
+    rdfs:label "재생원료비율"@ko ;
+    rdfs:domain fax:SustainabilityFootprint ;
+    rdfs:range xsd:decimal ;
+    rdfs:comment "재생 소재 함량(%)"@ko .
+
+fax:calculatedOn a owl:DatatypeProperty ;
+    rdfs:label "산정일"@ko ;
+    rdfs:domain fax:SustainabilityFootprint ;
+    rdfs:range xsd:date ;
+    rdfs:comment "발자국 산정 기준일"@ko .
+
+fax:issuedBy a owl:DatatypeProperty ;
+    rdfs:label "발급기관"@ko ;
+    rdfs:domain fax:Certification ;
+    rdfs:range xsd:string ;
+    rdfs:comment "인증 발급 기관"@ko .
+
+fax:validUntil a owl:DatatypeProperty ;
+    rdfs:label "유효기간"@ko ;
+    rdfs:domain fax:Certification ;
+    rdfs:range xsd:date ;
+    rdfs:comment "인증 만료일"@ko .
+
+fax:certScope a owl:DatatypeProperty ;
+    rdfs:label "인증범위"@ko ;
+    rdfs:domain fax:Certification ;
+    rdfs:range xsd:string ;
+    rdfs:comment "PRODUCT/PROCESS/ORGANIZATION"@ko .
+
+fax:techPackOfStyle a owl:ObjectProperty ;
+    rdfs:label "대상스타일"@ko ;
+    rdfs:domain fax:TechPack ;
+    rdfs:range fax:Style ;
+    rdfs:comment "테크팩 대상 스타일"@ko .
+
+fax:techPackVersion a owl:DatatypeProperty ;
+    rdfs:label "테크팩버전"@ko ;
+    rdfs:domain fax:TechPack ;
+    rdfs:range xsd:string ;
+    rdfs:comment "사양서 버전"@ko .
+
+fax:techPackStatus a owl:DatatypeProperty ;
+    rdfs:label "테크팩상태"@ko ;
+    rdfs:domain fax:TechPack ;
+    rdfs:range xsd:string ;
+    rdfs:comment "DRAFT/APPROVED/REVISED"@ko .
+
+fax:sampleOfStyle a owl:ObjectProperty ;
+    rdfs:label "대상스타일"@ko ;
+    rdfs:domain fax:Sample ;
+    rdfs:range fax:Style ;
+    rdfs:comment "샘플 대상 스타일"@ko .
+
+fax:sampleRound a owl:DatatypeProperty ;
+    rdfs:label "샘플차수"@ko ;
+    rdfs:domain fax:Sample ;
+    rdfs:range xsd:integer ;
+    rdfs:comment "1차/2차 샘플 라운드"@ko .
+
+fax:sampleStatus a owl:DatatypeProperty ;
+    rdfs:label "샘플상태"@ko ;
+    rdfs:domain fax:Sample ;
+    rdfs:range xsd:string ;
+    rdfs:comment "PENDING/APPROVED/REJECTED"@ko .
+
+fax:careCode a owl:DatatypeProperty ;
+    rdfs:label "관리코드"@ko ;
+    rdfs:domain fax:CareInstruction ;
+    rdfs:range xsd:string ;
+    rdfs:comment "세탁 관리 코드"@ko .
+
+fax:careText a owl:DatatypeProperty ;
+    rdfs:label "관리문구"@ko ;
+    rdfs:domain fax:CareInstruction ;
+    rdfs:range xsd:string ;
+    rdfs:comment "권장 관리 문구"@ko .
+
+fax:ageBand a owl:DatatypeProperty ;
+    rdfs:label "연령대"@ko ;
+    rdfs:domain fax:CustomerSegment ;
+    rdfs:range xsd:string ;
+    rdfs:comment "10s/20s/30s 등"@ko .
+
+fax:priceTier a owl:DatatypeProperty ;
+    rdfs:label "가격대"@ko ;
+    rdfs:domain fax:CustomerSegment ;
+    rdfs:range xsd:string ;
+    rdfs:comment "VALUE/MID/PREMIUM"@ko .
+
+fax:brandFoundedYear a owl:DatatypeProperty ;
+    rdfs:label "설립연도"@ko ;
+    rdfs:domain fax:Brand ;
+    rdfs:range xsd:integer ;
+    rdfs:comment "브랜드 설립 연도"@ko .
+
+fax:brandPositioning a owl:DatatypeProperty ;
+    rdfs:label "포지셔닝"@ko ;
+    rdfs:domain fax:Brand ;
+    rdfs:range xsd:string ;
+    rdfs:comment "브랜드 포지셔닝 설명"@ko .

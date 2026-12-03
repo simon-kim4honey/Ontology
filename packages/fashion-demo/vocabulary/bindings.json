@@ -1,0 +1,679 @@
+{
+  "schema_version": "1",
+  "package_id": "fashion-demo",
+  "note": "패션 업종 표 → 패션 어휘(fash:). 공통 개체에 속성을 더하는 표는 describes로 같은 IRI를 쓴다.",
+  "tables": [
+    {
+      "table": "brands",
+      "class": "Brand",
+      "iri_key": [
+        "brand_id"
+      ],
+      "datatype_fields": [
+        {
+          "field": "brand_id",
+          "property": "brandId"
+        },
+        {
+          "field": "label",
+          "property": "displayName"
+        }
+      ],
+      "object_fields": []
+    },
+    {
+      "table": "collections",
+      "class": "Collection",
+      "iri_key": [
+        "collection_id"
+      ],
+      "datatype_fields": [
+        {
+          "field": "collection_id",
+          "property": "collectionId"
+        },
+        {
+          "field": "label",
+          "property": "displayName"
+        },
+        {
+          "field": "season",
+          "property": "seasonCode"
+        },
+        {
+          "field": "launched_on",
+          "property": "launchedOn"
+        }
+      ],
+      "object_fields": [
+        {
+          "property": "plannedBy",
+          "fields": [
+            "brand_id"
+          ],
+          "ref_table": "brands"
+        }
+      ]
+    },
+    {
+      "table": "categories",
+      "class": "Category",
+      "iri_key": [
+        "category_id"
+      ],
+      "datatype_fields": [
+        {
+          "field": "category_id",
+          "property": "categoryId"
+        },
+        {
+          "field": "label",
+          "property": "displayName"
+        },
+        {
+          "field": "level",
+          "property": "categoryLevel"
+        }
+      ],
+      "object_fields": [
+        {
+          "property": "broaderCategory",
+          "fields": [
+            "parent_id"
+          ],
+          "ref_table": "categories"
+        }
+      ]
+    },
+    {
+      "table": "style_details",
+      "class": "Product",
+      "iri_key": [
+        "product_id"
+      ],
+      "datatype_fields": [
+        {
+          "field": "fit",
+          "property": "fit"
+        },
+        {
+          "field": "gender",
+          "property": "gender"
+        },
+        {
+          "field": "price_krw",
+          "property": "priceKrw"
+        }
+      ],
+      "object_fields": [
+        {
+          "property": "inCategory",
+          "fields": [
+            "category_id"
+          ],
+          "ref_table": "categories"
+        },
+        {
+          "property": "inCollection",
+          "fields": [
+            "collection_id"
+          ],
+          "ref_table": "collections"
+        },
+        {
+          "property": "designedBy",
+          "fields": [
+            "brand_id"
+          ],
+          "ref_table": "brands"
+        },
+        {
+          "property": "mainFabric",
+          "fields": [
+            "main_fabric_id"
+          ],
+          "ref_table": "materials"
+        }
+      ],
+      "describes": "products"
+    },
+    {
+      "table": "colorways",
+      "class": "Colorway",
+      "iri_key": [
+        "colorway_id"
+      ],
+      "datatype_fields": [
+        {
+          "field": "colorway_id",
+          "property": "colorwayId"
+        },
+        {
+          "field": "label",
+          "property": "displayName"
+        },
+        {
+          "field": "hex_code",
+          "property": "hexCode"
+        },
+        {
+          "field": "color_family",
+          "property": "colorFamily"
+        }
+      ],
+      "object_fields": []
+    },
+    {
+      "table": "sizes",
+      "class": "Size",
+      "iri_key": [
+        "size_id"
+      ],
+      "datatype_fields": [
+        {
+          "field": "size_id",
+          "property": "sizeId"
+        },
+        {
+          "field": "label",
+          "property": "displayName"
+        },
+        {
+          "field": "size_system",
+          "property": "sizeSystem"
+        },
+        {
+          "field": "sort_order",
+          "property": "sortOrder"
+        }
+      ],
+      "object_fields": []
+    },
+    {
+      "table": "skus",
+      "class": "Sku",
+      "iri_key": [
+        "sku_id"
+      ],
+      "datatype_fields": [
+        {
+          "field": "sku_id",
+          "property": "skuId"
+        },
+        {
+          "field": "sku_code",
+          "property": "skuCode"
+        }
+      ],
+      "object_fields": [
+        {
+          "property": "variantOf",
+          "fields": [
+            "product_id"
+          ],
+          "ref_table": "products"
+        },
+        {
+          "property": "hasColorway",
+          "fields": [
+            "colorway_id"
+          ],
+          "ref_table": "colorways"
+        },
+        {
+          "property": "hasSize",
+          "fields": [
+            "size_id"
+          ],
+          "ref_table": "sizes"
+        }
+      ]
+    },
+    {
+      "table": "suppliers",
+      "class": "Supplier",
+      "iri_key": [
+        "supplier_id"
+      ],
+      "datatype_fields": [
+        {
+          "field": "supplier_id",
+          "property": "supplierId"
+        },
+        {
+          "field": "label",
+          "property": "displayName"
+        },
+        {
+          "field": "supplier_kind",
+          "property": "supplierKind"
+        },
+        {
+          "field": "tier",
+          "property": "supplierTier"
+        },
+        {
+          "field": "audit_score",
+          "property": "auditScore"
+        },
+        {
+          "field": "region_id",
+          "property": "regionCode"
+        }
+      ],
+      "object_fields": []
+    },
+    {
+      "table": "certifications",
+      "class": "Certification",
+      "iri_key": [
+        "cert_id"
+      ],
+      "datatype_fields": [
+        {
+          "field": "cert_id",
+          "property": "certId"
+        },
+        {
+          "field": "label",
+          "property": "displayName"
+        },
+        {
+          "field": "issued_by",
+          "property": "issuedBy"
+        },
+        {
+          "field": "valid_until",
+          "property": "validUntil"
+        },
+        {
+          "field": "scope",
+          "property": "certScope"
+        }
+      ],
+      "object_fields": []
+    },
+    {
+      "table": "fabric_details",
+      "class": "Material",
+      "iri_key": [
+        "material_id"
+      ],
+      "datatype_fields": [
+        {
+          "field": "weave",
+          "property": "weave"
+        },
+        {
+          "field": "gsm",
+          "property": "gsm"
+        },
+        {
+          "field": "finish",
+          "property": "finish"
+        },
+        {
+          "field": "lead_time_days",
+          "property": "leadTimeDays"
+        }
+      ],
+      "object_fields": [
+        {
+          "property": "suppliedBy",
+          "fields": [
+            "supplier_id"
+          ],
+          "ref_table": "suppliers"
+        }
+      ],
+      "describes": "materials"
+    },
+    {
+      "table": "production_orders",
+      "class": "ProductionOrder",
+      "iri_key": [
+        "order_id"
+      ],
+      "datatype_fields": [
+        {
+          "field": "order_id",
+          "property": "orderId"
+        },
+        {
+          "field": "quantity",
+          "property": "orderQuantity"
+        },
+        {
+          "field": "requested_on",
+          "property": "requestedOn"
+        },
+        {
+          "field": "due_on",
+          "property": "dueOn"
+        },
+        {
+          "field": "status",
+          "property": "orderStatus"
+        }
+      ],
+      "object_fields": [
+        {
+          "property": "orderedProduct",
+          "fields": [
+            "product_id"
+          ],
+          "ref_table": "products"
+        },
+        {
+          "property": "assignedSite",
+          "fields": [
+            "site_id"
+          ],
+          "ref_table": "sites"
+        }
+      ]
+    },
+    {
+      "table": "lot_details",
+      "class": "ProductionLot",
+      "iri_key": [
+        "site_id",
+        "lot_id"
+      ],
+      "datatype_fields": [
+        {
+          "field": "quantity",
+          "property": "lotQuantity"
+        },
+        {
+          "field": "started_on",
+          "property": "startedOn"
+        }
+      ],
+      "object_fields": [
+        {
+          "property": "partOfOrder",
+          "fields": [
+            "order_id"
+          ],
+          "ref_table": "production_orders"
+        }
+      ],
+      "describes": "lots"
+    },
+    {
+      "table": "defect_types",
+      "class": "DefectType",
+      "iri_key": [
+        "defect_type_id"
+      ],
+      "datatype_fields": [
+        {
+          "field": "defect_type_id",
+          "property": "defectTypeId"
+        },
+        {
+          "field": "label",
+          "property": "displayName"
+        },
+        {
+          "field": "category",
+          "property": "defectCategory"
+        },
+        {
+          "field": "severity_weight",
+          "property": "severityWeight"
+        }
+      ],
+      "object_fields": []
+    },
+    {
+      "table": "defect_details",
+      "class": "DefectObservation",
+      "iri_key": [
+        "site_id",
+        "lot_id",
+        "inspection_id",
+        "observation_id"
+      ],
+      "datatype_fields": [
+        {
+          "field": "severity",
+          "property": "severity"
+        },
+        {
+          "field": "quantity",
+          "property": "defectQuantity"
+        },
+        {
+          "field": "root_cause",
+          "property": "rootCause"
+        },
+        {
+          "field": "detected_process",
+          "property": "detectedProcess"
+        }
+      ],
+      "object_fields": [
+        {
+          "property": "defectType",
+          "fields": [
+            "defect_type_id"
+          ],
+          "ref_table": "defect_types"
+        }
+      ],
+      "describes": "defects"
+    },
+    {
+      "table": "warehouses",
+      "class": "Warehouse",
+      "iri_key": [
+        "warehouse_id"
+      ],
+      "datatype_fields": [
+        {
+          "field": "warehouse_id",
+          "property": "warehouseId"
+        },
+        {
+          "field": "label",
+          "property": "displayName"
+        },
+        {
+          "field": "warehouse_type",
+          "property": "warehouseType"
+        },
+        {
+          "field": "region_id",
+          "property": "regionCode"
+        }
+      ],
+      "object_fields": []
+    },
+    {
+      "table": "inventory",
+      "class": "InventoryItem",
+      "iri_key": [
+        "inventory_id"
+      ],
+      "datatype_fields": [
+        {
+          "field": "inventory_id",
+          "property": "inventoryId"
+        },
+        {
+          "field": "on_hand",
+          "property": "onHandQuantity"
+        },
+        {
+          "field": "available",
+          "property": "availableQuantity"
+        },
+        {
+          "field": "safety_stock",
+          "property": "safetyStock"
+        },
+        {
+          "field": "counted_on",
+          "property": "countedOn"
+        }
+      ],
+      "object_fields": [
+        {
+          "property": "stockOf",
+          "fields": [
+            "sku_id"
+          ],
+          "ref_table": "skus"
+        },
+        {
+          "property": "storedAt",
+          "fields": [
+            "warehouse_id"
+          ],
+          "ref_table": "warehouses"
+        }
+      ]
+    },
+    {
+      "table": "machines",
+      "class": "Machine",
+      "iri_key": [
+        "machine_id"
+      ],
+      "datatype_fields": [
+        {
+          "field": "machine_id",
+          "property": "machineId"
+        },
+        {
+          "field": "label",
+          "property": "displayName"
+        },
+        {
+          "field": "machine_type",
+          "property": "machineType"
+        },
+        {
+          "field": "capacity_per_hour",
+          "property": "capacityPerHour"
+        }
+      ],
+      "object_fields": []
+    },
+    {
+      "table": "bom_items",
+      "class": "BomItem",
+      "iri_key": [
+        "bom_id"
+      ],
+      "datatype_fields": [
+        {
+          "field": "bom_id",
+          "property": "bomId"
+        },
+        {
+          "field": "quantity",
+          "property": "bomQuantity"
+        },
+        {
+          "field": "uom",
+          "property": "unitOfMeasure"
+        },
+        {
+          "field": "is_critical",
+          "property": "isCritical"
+        }
+      ],
+      "object_fields": [
+        {
+          "property": "bomOf",
+          "fields": [
+            "product_id"
+          ],
+          "ref_table": "products"
+        },
+        {
+          "property": "bomMaterial",
+          "fields": [
+            "material_id"
+          ],
+          "ref_table": "materials"
+        }
+      ]
+    },
+    {
+      "table": "footprints",
+      "class": "Footprint",
+      "iri_key": [
+        "footprint_id"
+      ],
+      "datatype_fields": [
+        {
+          "field": "footprint_id",
+          "property": "footprintId"
+        },
+        {
+          "field": "co2_kg",
+          "property": "co2KgPerUnit"
+        },
+        {
+          "field": "water_l",
+          "property": "waterLitersPerUnit"
+        },
+        {
+          "field": "energy_kwh",
+          "property": "energyKwhPerUnit"
+        },
+        {
+          "field": "recycled_pct",
+          "property": "recycledPercent"
+        },
+        {
+          "field": "calculated_on",
+          "property": "calculatedOn"
+        }
+      ],
+      "object_fields": [
+        {
+          "property": "footprintOf",
+          "fields": [
+            "product_id"
+          ],
+          "ref_table": "products"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "table": "supplier_certifications",
+      "property": "hasCertification",
+      "subject_table": "suppliers",
+      "subject_fields": [
+        "supplier_id"
+      ],
+      "object_table": "certifications",
+      "object_fields": [
+        "cert_id"
+      ],
+      "note": "협력사 보유 인증 연결 표"
+    },
+    {
+      "table": "step_machines",
+      "property": "usesMachine",
+      "subject_table": "steps",
+      "subject_fields": [
+        "site_id",
+        "lot_id",
+        "step_id"
+      ],
+      "object_table": "machines",
+      "object_fields": [
+        "machine_id"
+      ],
+      "note": "공정 실행-봉제 설비 연결 표"
+    }
+  ]
+}

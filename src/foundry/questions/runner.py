@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 from rdflib import RDF, XSD, Graph, Literal, Variable
 from rdflib.plugins.sparql import prepareQuery
@@ -49,7 +49,15 @@ class QuestionRunner:
                 if inp["required"]:
                     raise QuestionInputError(f"{inp['name']} 필수")
                 continue
-            if inp["type"] == "datetime_offset":
+            if inp["type"] == "date":
+                try:
+                    date.fromisoformat(value)
+                except ValueError:
+                    raise QuestionInputError(f"{inp['name']}: YYYY-MM-DD 날짜 필요") from None
+                if len(value) != 10:
+                    raise QuestionInputError(f"{inp['name']}: YYYY-MM-DD 날짜 필요")
+                bindings[inp["sparql_var"]] = Literal(value, datatype=XSD.date)
+            elif inp["type"] == "datetime_offset":
                 norm = normalize_datetime(value)
                 if norm is None:
                     raise QuestionInputError(f"{inp['name']}: 오프셋 포함 ISO 시각 필요")
@@ -118,6 +126,10 @@ class QuestionRunner:
             return None
         if name == "coverage_confirmed":
             return self._coverage_problem(bindings["as_of"].toPython())
+        if name.endswith("_exists") and name in self._pre:  # 업종 어휘 계층의 존재 확인(ASK)
+            if not bool(self.facts.query(self._pre[name], initBindings=init).askAnswer):
+                return {"code": f"unknown_{name[:-len('_exists')]}", "message": "활성 릴리스에 없는 입력 대상"}
+            return None
         raise QuestionInputError(f"알 수 없는 선행 조건 {name}")
 
     def _coverage_problem(self, as_of: datetime) -> dict | None:
