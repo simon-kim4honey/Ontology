@@ -9,11 +9,15 @@
 """
 from __future__ import annotations
 
+import base64
+import binascii
+import hmac
 import json
 import re
 import threading
 import uuid
 from http import HTTPStatus
+from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
@@ -29,6 +33,30 @@ STATIC = Path(__file__).parent / "static"
 LOOPBACK = {"127.0.0.1", "::1", "localhost"}
 CLIENT_HEADER = "X-Foundry-Client"
 MAX_JSON_BYTES = 1_000_000
+MIN_PASSWORD_LENGTH = 12
+
+
+@dataclass(frozen=True)
+class PublicConfig:
+    """외부 공개 데모 설정. 비밀번호(HTTP Basic, HTTPS 뒤에서만)와 허용 Host를 반드시 지정한다.
+    공개 인스턴스는 합성 데모 프로젝트만 만들 수 있다(고객 데이터 금지)."""
+    password: str
+    allowed_hosts: frozenset[str]
+
+    def __post_init__(self):
+        if len(self.password) < MIN_PASSWORD_LENGTH:
+            raise ValueError(f"공개 데모 비밀번호는 {MIN_PASSWORD_LENGTH}자 이상이어야 함")
+        if not self.allowed_hosts or any(not h or "*" in h for h in self.allowed_hosts):
+            raise ValueError("공개 데모에는 허용할 Host 이름을 정확히 지정해야 함")
+
+    def accepts(self, header: str | None) -> bool:
+        if not header or not header.startswith("Basic "):
+            return False
+        try:
+            _, _, given = base64.b64decode(header[6:], validate=True).decode("utf-8").partition(":")
+        except (binascii.Error, UnicodeDecodeError, ValueError):
+            return False
+        return hmac.compare_digest(given.encode("utf-8"), self.password.encode("utf-8"))
 STATIC_TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
                 ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8",
                 ".woff2": "font/woff2"}
@@ -38,8 +66,9 @@ ID = r"([A-Za-z0-9][A-Za-z0-9._-]{0,127})"
 class App:
     """HTTP와 무관한 라우팅·검증. 테스트는 이 객체를 서버 없이도 쓸 수 있다."""
 
-    def __init__(self, service: FoundryService, actor: str = DEV_ACTOR, provider: ProviderConfig | None = None):
-        self.svc, self.core, self.actor = service, service.core, actor
+    def __init__(self, service: FoundryService, actor: str = DEV_ACTOR, provider: ProviderConfig | None = None,
+                 demo_only: bool = False):
+        self.svc, self.core, self.actor, self.demo_only = service, service.core, actor, demo_only
         self.provider = provider or ProviderConfig()  # 기본: 오프라인 픽스처(외부 호출 없음)
         self.lock = threading.Lock()  # 서비스(SQLite 연결)는 단일 스레드로 다룬다
         index = load_index()
@@ -120,6 +149,8 @@ class App:
     # --- 프로젝트·원천 ----------------------------------------------------------------
     def create_project(self, m, q, b):
         body = self.fields(b, {"name": str, "mode": str})
+        if self.demo_only and body["mode"] != "demo":
+            raise _Forbidden("공개 데모에서는 합성 데이터(데모) 프로젝트만 만들 수 있음")
         return HTTPStatus.CREATED, self.svc.create_project(body["name"], body["mode"])
 
     def upload_source(self, project_id: str, query: dict, data: bytes):
@@ -264,7 +295,9 @@ def error_body(e: Exception, request_id: str) -> tuple[int, dict]:
     return 500, {"code": "internal", "message": "서버 내부 오류", "details": {}, "request_id": request_id}
 
 
-def make_handler(app: App):
+def make_handler(app: App, public: PublicConfig | None = None):
+    allowed_hosts = LOOPBACK | (public.allowed_hosts if public else frozenset())
+
     class Handler(BaseHTTPRequestHandler):
         server_version = "foundry-local"
         sys_version = ""
@@ -272,8 +305,13 @@ def make_handler(app: App):
         def log_message(self, fmt, *args):  # 원문·키를 로그에 남기지 않는다
             return
 
-        def _send(self, status: int, payload: bytes, ctype: str, request_id: str) -> None:
+        def _send(self, status: int, payload: bytes, ctype: str, request_id: str,
+                  extra: dict[str, str] | None = None) -> None:
             self.send_response(status)
+            for k, v in (extra or {}).items():
+                self.send_header(k, v)
+            if public:
+                self.send_header("Strict-Transport-Security", "max-age=31536000")
             self.send_header("Content-Type", ctype)
             self.send_header("Content-Length", str(len(payload)))
             self.send_header("X-Request-Id", request_id)
@@ -293,9 +331,16 @@ def make_handler(app: App):
             request_id = uuid.uuid4().hex
             try:
                 host = (self.headers.get("Host") or "").rsplit(":", 1)[0].strip("[]")
-                if host not in LOOPBACK:
-                    raise _Forbidden("루프백 Host만 허용")
+                if host not in allowed_hosts:
+                    raise _Forbidden("허용되지 않은 Host")
                 url = urlsplit(self.path)
+                if url.path == "/healthz" and method == "GET":  # 데이터 없는 상태 확인(배포 플랫폼용)
+                    self._send(200, b"ok", "text/plain; charset=utf-8", request_id)
+                    return
+                if public and not public.accepts(self.headers.get("Authorization")):
+                    self._send(401, "비밀번호가 필요해요".encode("utf-8"), "text/plain; charset=utf-8", request_id,
+                               {"WWW-Authenticate": 'Basic realm="ontology-foundry demo", charset="UTF-8"'})
+                    return
                 query = parse_qs(url.query, keep_blank_values=True)
                 if method == "GET" and (url.path == "/" or url.path.startswith("/static/")):
                     name = "index.html" if url.path == "/" else url.path[len("/static/"):]
@@ -352,10 +397,10 @@ def make_handler(app: App):
 
 
 def make_server(root: Path, core: CorePackage, host: str = "127.0.0.1", port: int = 8765,
-                provider: ProviderConfig | None = None) -> ThreadingHTTPServer:
-    if host not in LOOPBACK:
-        raise ValueError("개발 인스턴스는 루프백에서만 연다(외부 공유 전 인증·권한 필요)")
-    app = App(FoundryService(root, core), provider=provider)
-    server = ThreadingHTTPServer((host, port), make_handler(app))
+                provider: ProviderConfig | None = None, public: PublicConfig | None = None) -> ThreadingHTTPServer:
+    if host not in LOOPBACK and public is None:
+        raise ValueError("개발 인스턴스는 루프백에서만 연다(외부 공개는 비밀번호·허용 Host가 있는 공개 데모 설정 필요)")
+    app = App(FoundryService(root, core), provider=provider, demo_only=public is not None)
+    server = ThreadingHTTPServer((host, port), make_handler(app, public))
     server.app = app  # type: ignore[attr-defined]
     return server

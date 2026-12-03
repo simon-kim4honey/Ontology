@@ -1,0 +1,77 @@
+"""공개 데모 배포: 비밀번호(HTTP Basic)·허용 Host·합성 데이터 전용.
+
+루프백 개발 인스턴스의 기본 동작은 그대로다(비밀번호 없음, 루프백 Host만).
+"""
+import base64
+import http.client
+import json
+import threading
+
+import pytest
+
+from foundry.domain.packages import load_core
+from foundry.web.server import PublicConfig, make_server
+
+PASSWORD = "correct-horse-battery"
+HOST = "demo.example.test"
+
+
+@pytest.fixture(scope="module")
+def public_server(tmp_path_factory):
+    srv = make_server(tmp_path_factory.mktemp("pub"), load_core(), "127.0.0.1", 0,
+                      public=PublicConfig(PASSWORD, frozenset({HOST})))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    yield srv.server_address[1]
+    srv.shutdown()
+    srv.server_close()
+
+
+def call(port, method, path, host=HOST, password=None, body=None):
+    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+    headers = {"Host": host, "X-Foundry-Client": "ui"}
+    if password is not None:
+        headers["Authorization"] = "Basic " + base64.b64encode(f"demo:{password}".encode()).decode()
+    data = None
+    if body is not None:
+        data = json.dumps(body).encode()
+        headers["Content-Type"] = "application/json"
+    conn.request(method, path, body=data, headers=headers)
+    r = conn.getresponse()
+    out = (r.status, dict(r.getheaders()), r.read())
+    conn.close()
+    return out
+
+
+def test_public_config_requires_strong_password_and_exact_hosts():
+    with pytest.raises(ValueError):
+        PublicConfig("short", frozenset({HOST}))
+    with pytest.raises(ValueError):
+        PublicConfig(PASSWORD, frozenset())
+    with pytest.raises(ValueError):
+        PublicConfig(PASSWORD, frozenset({"*.onrender.com"}))
+    with pytest.raises(ValueError):  # 공개 설정 없이 루프백 밖에서 열 수 없다
+        make_server("unused", load_core(), "0.0.0.0", 0)
+
+
+def test_every_page_and_api_needs_password(public_server):
+    for path in ("/", "/static/app.js", "/packages", "/projects"):
+        status, headers, _ = call(public_server, "GET", path)
+        assert status == 401 and headers["WWW-Authenticate"].startswith("Basic"), path
+        assert call(public_server, "GET", path, password="wrong-password-123")[0] == 401
+    status, headers, body = call(public_server, "GET", "/", password=PASSWORD)
+    assert status == 200 and b"<html" in body and "Strict-Transport-Security" in headers
+    status, _, body = call(public_server, "GET", "/healthz")  # 배포 플랫폼 상태 확인은 비밀번호 없이, 데이터 없이
+    assert (status, body) == (200, b"ok")
+
+
+def test_unknown_host_is_refused_even_with_password(public_server):
+    assert call(public_server, "GET", "/", host="evil.example", password=PASSWORD)[0] == 403
+
+
+def test_public_demo_accepts_only_synthetic_projects(public_server):
+    status, _, body = call(public_server, "POST", "/projects", password=PASSWORD,
+                           body={"name": "고객", "mode": "customer"})
+    assert status == 403 and json.loads(body)["code"] == "forbidden"
+    status, _, body = call(public_server, "POST", "/projects", password=PASSWORD,
+                           body={"name": "방산 데모", "mode": "demo"})
+    assert status == 201 and json.loads(body)["mode"] == "demo"

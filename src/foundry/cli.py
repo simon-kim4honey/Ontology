@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import json
 import sys
 from pathlib import Path
@@ -157,10 +158,23 @@ def cmd_serve(args) -> int:
 
     from foundry.providers.models import ProviderConfig
 
+    from foundry.web.server import PublicConfig
+
     provider = ProviderConfig.load(Path(args.provider_config) if args.provider_config else None)
-    server = make_server(Path(args.store), load_core(), args.host, args.port, provider)
+    public = None
+    host, port = args.host, args.port
+    if args.public:  # 비밀번호·Host는 명령줄이 아니라 환경 변수로만 받는다(프로세스 목록 노출 방지)
+        hosts = frozenset(h.strip() for h in os.environ.get("FOUNDRY_ALLOWED_HOSTS", "").split(",") if h.strip())
+        render_host = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
+        if render_host:
+            hosts |= {render_host}
+        public = PublicConfig(os.environ.get("FOUNDRY_PASSWORD", ""), hosts)
+        host = "0.0.0.0" if args.host == "127.0.0.1" else args.host
+        port = int(os.environ.get("PORT", args.port))
+    server = make_server(Path(args.store), load_core(), host, port, provider, public)
     host, port = server.server_address[:2]
-    print(f"http://{host}:{port}/  (루프백 전용 개발 인스턴스, Ctrl+C로 종료)", flush=True)
+    note = "공개 데모: 비밀번호 필요, 합성 데이터만" if public else "루프백 전용 개발 인스턴스"
+    print(f"http://{host}:{port}/  ({note}, Ctrl+C로 종료)", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
@@ -210,7 +224,9 @@ def main(argv: list[str] | None = None) -> int:
     p.set_defaults(fn=cmd_review_demo)
     p = sub.add_parser("serve")
     p.add_argument("--store", default="out/store")
-    p.add_argument("--host", default="127.0.0.1", help="루프백만 허용")
+    p.add_argument("--host", default="127.0.0.1", help="루프백만 허용(--public이면 0.0.0.0)")
+    p.add_argument("--public", action="store_true",
+                   help="공개 데모. 환경 변수 FOUNDRY_PASSWORD(12자 이상)·FOUNDRY_ALLOWED_HOSTS 필요, 합성 데이터만")
     p.add_argument("--port", type=int, default=8765)
     p.add_argument("--provider-config", default=None,
                    help="후보 제공자 설정 JSON(provider: offline|claude|cloudflare). 기본은 오프라인 픽스처")
