@@ -145,3 +145,17 @@ def test_customer_export_requires_approver(tmp_path, core, pkg):
         svc.obsidian_export(p, "someone")
     name, data = svc.obsidian_export(p, "boss")
     assert name.endswith(".zip") and data[:2] == b"PK"
+
+
+@pytest.mark.parametrize("edit,code", [
+    # 업무 규칙 ①(사용자 승인 2026-12-03): 장비 품목 = 그 장비를 만든 로트의 품목
+    ({"units": _replace("P-100,SN-0003,K1,L0002", "P-100,SN-0003,K2,L0002")}, "REF_VALUE_MISMATCH"),  # K2/L0002는 P-200 로트
+    # 업무 규칙 ②: 자기 자신에 장착
+    ({"units": _append("P-200,SN-9003,K2,L0002"), "assemblies": _append("P-200,SN-9003,P-200,SN-9003")}, "LINK_CYCLE"),
+    # 업무 규칙 ②: A→B→A 순환(SN-9001을 자기 하위 부품 SN-0001에 장착)
+    ({"assemblies": _append("P-100,SN-0001,P-200,SN-9001")}, "LINK_CYCLE"),
+])
+def test_business_rules_block_mismatch_and_cycles(core, pkg, edit, code):
+    r = run(core, pkg, edit)
+    assert r.status == "blocked" and r.compiled.facts is None
+    assert code in {i.code for i in r.layer_issues("input")}, [i.to_dict() for i in r.issues]
