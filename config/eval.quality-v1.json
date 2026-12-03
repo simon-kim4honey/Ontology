@@ -1,0 +1,8 @@
+{
+  "schema_version": "1",
+  "suite": "quality-v1",
+  "note": "T5 품질 평가 설정. 기준 수치는 2026-12-03 사용자 승인(티켓 T5 §7). 가격은 운영자가 채우면 보고서에 추정 비용이 들어간다(null이면 생략).",
+  "cases_per_split": {"holdout": 3, "variant": 1, "extension": 1, "negative": 1},
+  "thresholds": {"detection_recall_min": 0.8, "mapping_precision_min": 0.9, "negative_fp_rate_max": 0.1},
+  "price_per_mtok_usd": {}
+}

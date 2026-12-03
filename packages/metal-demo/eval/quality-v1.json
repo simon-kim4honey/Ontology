@@ -1,0 +1,338 @@
+{
+  "schema_version": "1",
+  "suite": "quality-v1",
+  "package_id": "metal-demo",
+  "sample": "base",
+  "inputs_sha256": "67598fe057ad4bafe77837557fca53875d6ecc13bddef29d52a5d3f1b6de5a21",
+  "generated_by": "foundry.evals.quality.build_gold",
+  "note": "합성 데모 평가 정답. 모델 출력에서 만들지 않는다. 고객 사실 아님.",
+  "approval": {
+    "status": "draft",
+    "approved_by": null,
+    "approved_at": null
+  },
+  "cases": [
+    {
+      "id": "metal-demo:dev:holdout:1",
+      "split": "dev",
+      "kind": "holdout",
+      "drop": [
+        {
+          "table": "sites",
+          "header": "PLANT_NM",
+          "field": "label"
+        }
+      ],
+      "rename": null,
+      "remove_headers": [
+        {
+          "table": "lots",
+          "header": "SURFACE_CD"
+        }
+      ],
+      "expect": {
+        "fields": [
+          {
+            "table": "sites",
+            "header": "PLANT_NM",
+            "field": "label"
+          }
+        ],
+        "extension_headers": [],
+        "no_candidates": false
+      }
+    },
+    {
+      "id": "metal-demo:dev:holdout:2",
+      "split": "dev",
+      "kind": "holdout",
+      "drop": [
+        {
+          "table": "steps",
+          "header": "OPER_SEQ",
+          "field": "step_id"
+        }
+      ],
+      "rename": null,
+      "remove_headers": [
+        {
+          "table": "lots",
+          "header": "SURFACE_CD"
+        }
+      ],
+      "expect": {
+        "fields": [
+          {
+            "table": "steps",
+            "header": "OPER_SEQ",
+            "field": "step_id"
+          }
+        ],
+        "extension_headers": [],
+        "no_candidates": false
+      }
+    },
+    {
+      "id": "metal-demo:dev:holdout:3",
+      "split": "dev",
+      "kind": "holdout",
+      "drop": [
+        {
+          "table": "defects",
+          "header": "DEFECT_CD",
+          "field": "defect_code"
+        }
+      ],
+      "rename": null,
+      "remove_headers": [
+        {
+          "table": "lots",
+          "header": "SURFACE_CD"
+        }
+      ],
+      "expect": {
+        "fields": [
+          {
+            "table": "defects",
+            "header": "DEFECT_CD",
+            "field": "defect_code"
+          }
+        ],
+        "extension_headers": [],
+        "no_candidates": false
+      }
+    },
+    {
+      "id": "metal-demo:dev:variant:4",
+      "split": "dev",
+      "kind": "variant",
+      "drop": [
+        {
+          "table": "steps",
+          "header": "START_DT",
+          "field": "started_at"
+        }
+      ],
+      "rename": {
+        "table": "steps",
+        "from": "START_DT",
+        "to": "start_dt",
+        "rule": "lower"
+      },
+      "remove_headers": [
+        {
+          "table": "lots",
+          "header": "SURFACE_CD"
+        }
+      ],
+      "expect": {
+        "fields": [
+          {
+            "table": "steps",
+            "header": "start_dt",
+            "field": "started_at"
+          }
+        ],
+        "extension_headers": [],
+        "no_candidates": false
+      }
+    },
+    {
+      "id": "metal-demo:dev:extension:5",
+      "split": "dev",
+      "kind": "extension",
+      "drop": [],
+      "rename": null,
+      "remove_headers": [],
+      "expect": {
+        "fields": [],
+        "extension_headers": [
+          {
+            "table": "lots",
+            "header": "SURFACE_CD"
+          }
+        ],
+        "no_candidates": false
+      }
+    },
+    {
+      "id": "metal-demo:dev:negative:6",
+      "split": "dev",
+      "kind": "negative",
+      "drop": [],
+      "rename": null,
+      "remove_headers": [
+        {
+          "table": "lots",
+          "header": "SURFACE_CD"
+        }
+      ],
+      "expect": {
+        "fields": [],
+        "extension_headers": [],
+        "no_candidates": true
+      }
+    },
+    {
+      "id": "metal-demo:holdout:holdout:1",
+      "split": "holdout",
+      "kind": "holdout",
+      "drop": [
+        {
+          "table": "equipment",
+          "header": "EQP_ID",
+          "field": "equipment_id"
+        }
+      ],
+      "rename": null,
+      "remove_headers": [
+        {
+          "table": "lots",
+          "header": "SURFACE_CD"
+        }
+      ],
+      "expect": {
+        "fields": [
+          {
+            "table": "equipment",
+            "header": "EQP_ID",
+            "field": "equipment_id"
+          }
+        ],
+        "extension_headers": [],
+        "no_candidates": false
+      }
+    },
+    {
+      "id": "metal-demo:holdout:holdout:2",
+      "split": "holdout",
+      "kind": "holdout",
+      "drop": [
+        {
+          "table": "inspections",
+          "header": "LOT_NO",
+          "field": "lot_id"
+        }
+      ],
+      "rename": null,
+      "remove_headers": [
+        {
+          "table": "lots",
+          "header": "SURFACE_CD"
+        }
+      ],
+      "expect": {
+        "fields": [
+          {
+            "table": "inspections",
+            "header": "LOT_NO",
+            "field": "lot_id"
+          }
+        ],
+        "extension_headers": [],
+        "no_candidates": false
+      }
+    },
+    {
+      "id": "metal-demo:holdout:holdout:3",
+      "split": "holdout",
+      "kind": "holdout",
+      "drop": [
+        {
+          "table": "material_lots",
+          "header": "MAT_CD",
+          "field": "material_id"
+        }
+      ],
+      "rename": null,
+      "remove_headers": [
+        {
+          "table": "lots",
+          "header": "SURFACE_CD"
+        }
+      ],
+      "expect": {
+        "fields": [
+          {
+            "table": "material_lots",
+            "header": "MAT_CD",
+            "field": "material_id"
+          }
+        ],
+        "extension_headers": [],
+        "no_candidates": false
+      }
+    },
+    {
+      "id": "metal-demo:holdout:variant:4",
+      "split": "holdout",
+      "kind": "variant",
+      "drop": [
+        {
+          "table": "products",
+          "header": "ITEM_CD",
+          "field": "product_id"
+        }
+      ],
+      "rename": {
+        "table": "products",
+        "from": "ITEM_CD",
+        "to": "ITM_CD",
+        "rule": "abbrev"
+      },
+      "remove_headers": [
+        {
+          "table": "lots",
+          "header": "SURFACE_CD"
+        }
+      ],
+      "expect": {
+        "fields": [
+          {
+            "table": "products",
+            "header": "ITM_CD",
+            "field": "product_id"
+          }
+        ],
+        "extension_headers": [],
+        "no_candidates": false
+      }
+    },
+    {
+      "id": "metal-demo:holdout:extension:5",
+      "split": "holdout",
+      "kind": "extension",
+      "drop": [],
+      "rename": null,
+      "remove_headers": [],
+      "expect": {
+        "fields": [],
+        "extension_headers": [
+          {
+            "table": "lots",
+            "header": "SURFACE_CD"
+          }
+        ],
+        "no_candidates": false
+      }
+    },
+    {
+      "id": "metal-demo:holdout:negative:6",
+      "split": "holdout",
+      "kind": "negative",
+      "drop": [],
+      "rename": null,
+      "remove_headers": [
+        {
+          "table": "lots",
+          "header": "SURFACE_CD"
+        }
+      ],
+      "expect": {
+        "fields": [],
+        "extension_headers": [],
+        "no_candidates": true
+      }
+    }
+  ]
+}

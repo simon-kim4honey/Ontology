@@ -1,0 +1,9 @@
+{
+  "provider": "cloudflare",
+  "model": "@cf/openai/gpt-oss-120b",
+  "timeout_s": 120,
+  "max_tokens": 4096,
+  "api_key_env": "CLOUDFLARE_API_TOKEN",
+  "account_id_env": "CLOUDFLARE_ACCOUNT_ID",
+  "allow_customer_data": false
+}

@@ -7,6 +7,8 @@
   python -m foundry review-demo [--store out/store]   (T2: 후보 검토→확장 컴파일→영향→활성화·복구)
   python -m foundry serve [--store out/store] [--port 8765] [--provider-config cfg.json]   (T3·T4)
   python -m foundry mcp [--store out/store]   (T4: 읽기 전용 제품 MCP, stdio)
+  python -m foundry eval-gold [--industry <패키지>] [--check]   (T5: 품질 평가 정답 생성·확인)
+  python -m foundry eval-providers [--split holdout] [--provider-config cfg.json] [--out report.json]   (T5)
 """
 from __future__ import annotations
 
@@ -155,6 +157,75 @@ def cmd_mcp(args) -> int:
     return 0
 
 
+def cmd_eval_gold(args) -> int:
+    """정답 파일을 패키지 매핑·샘플에서 다시 만든다. 내용이 같으면 승인 상태를 유지하고, 바뀌면 draft로 돌린다."""
+    from foundry.evals.quality import build_gold, gold_path
+
+    stale = 0
+    for pid in ([args.industry] if args.industry else load_index()["industries"]):
+        pkg = load_industry(pid)
+        gold, path = build_gold(pkg), gold_path(pkg)
+        old = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
+        same = old is not None and {k: v for k, v in old.items() if k != "approval"} == \
+            {k: v for k, v in gold.items() if k != "approval"}
+        if same:
+            print(f"{pid}: 최신(승인 상태 {old['approval']['status']})")
+            continue
+        stale += 1
+        if args.check:
+            print(f"{pid}: 정답 파일이 없거나 낡음")
+            continue
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(gold, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"{pid}: {path} 생성(draft, 사람 검토·승인 필요)")
+    return 1 if (args.check and stale) else 0
+
+
+def cmd_eval_providers(args) -> int:
+    import os
+
+    from foundry.evals.quality import EvalError, load_config, load_gold, max_calls, run_suite
+    from foundry.providers.base import MAX_ATTEMPTS
+    from foundry.providers.models import ProviderConfig, make_provider
+
+    config = load_config()
+    cfg = ProviderConfig.load(Path(args.provider_config) if args.provider_config else None)
+    pkgs = [load_industry(p) for p in ([args.industry] if args.industry else load_index()["industries"])]
+    try:
+        n = sum(1 for p in pkgs for c in load_gold(p, config)["cases"] if c["split"] == args.split)
+    except EvalError as e:
+        print(f"오류: {e}", file=sys.stderr)
+        return 2
+    if cfg.provider != "offline":
+        live = {s.strip() for s in os.environ.get("FOUNDRY_LIVE_PROVIDERS", "").split(",") if s.strip()}
+        print(f"외부 제공자 {cfg.provider}({cfg.model or '기본 모델'}): 사례 {n}개, 최대 호출 {max_calls(n, MAX_ATTEMPTS)}회(유료)")
+        if cfg.provider not in live:
+            print(f"FOUNDRY_LIVE_PROVIDERS에 {cfg.provider}가 없어 호출하지 않습니다.", file=sys.stderr)
+            return 3
+        shared = make_provider(cfg)
+
+        def provider_for(pkg):
+            return shared
+    else:
+        def provider_for(pkg):
+            return make_provider(cfg, pkg.root / "proposals" / "offline-fixture.json")
+    try:
+        report = run_suite(provider_for, pkgs, load_core(), args.split, config)
+    except EvalError as e:
+        print(f"오류: {e}", file=sys.stderr)
+        return 2
+    text = json.dumps(report, ensure_ascii=False, indent=2)
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(text + "\n", encoding="utf-8")
+    o = report["overall"]
+    print(f"{report['provider']} {report['model']} [{args.split}] 재현율 {o['detection_recall']} 정밀도 "
+          f"{o['mapping_precision']} 확장 {o['extension_detection']} 오탐 {o['negative_fp_rate']} 보류 {o['hold_rate']} "
+          f"빈응답 {o['empty_rate']} 호출 {o['calls']} 기준충족 {o['meets_thresholds']}"
+          + ("" if report["gold_approved"] else " (정답 미승인: 참고용)"))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="foundry", description="온톨로지 파운드리 오프라인 명령")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -191,6 +262,16 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("mcp", help="읽기 전용 제품 MCP 서버(stdio). mcp 패키지 필요")
     p.add_argument("--store", default="out/store")
     p.set_defaults(fn=cmd_mcp)
+    p = sub.add_parser("eval-gold", help="T5 품질 평가 정답 생성(모델 호출 없음)")
+    p.add_argument("--industry", default="", help="업종 패키지 ID(기본: 전체)")
+    p.add_argument("--check", action="store_true", help="쓰지 않고 낡았는지만 확인")
+    p.set_defaults(fn=cmd_eval_gold)
+    p = sub.add_parser("eval-providers", help="T5 제공자 후보 품질 채점(기본 오프라인)")
+    p.add_argument("--industry", default="", help="업종 패키지 ID(기본: 전체)")
+    p.add_argument("--split", default="holdout", choices=["dev", "holdout"])
+    p.add_argument("--provider-config", default=None)
+    p.add_argument("--out", default=None)
+    p.set_defaults(fn=cmd_eval_providers)
     args = ap.parse_args(argv)
     if getattr(args, "industry", "unset") is None:
         args.industry = load_index()["default_demo"]

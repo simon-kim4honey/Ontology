@@ -96,7 +96,18 @@ def request_candidates(provider: ProposalProvider, request: dict) -> ProviderOut
             continue
         record()
         try:
-            return ProviderOutcome(parse_batch(raw), attempt, errors, usage)
+            batch = parse_batch(raw)
         except CandidateError as e:
             errors.append(f"attempt {attempt}: schema_error {e.errors[:5]}")
+            continue
+        if not batch.candidates and usage and unmapped_headers(request):
+            usage[-1]["empty_batch"] = True  # 미매핑 열이 있는데 후보 0개(개수만, 원문 없음)
+        return ProviderOutcome(batch, attempt, errors, usage)
     return ProviderOutcome(None, MAX_ATTEMPTS, errors, usage)
+
+
+def unmapped_headers(request: dict) -> list[tuple[str, str]]:
+    """요청 자산의 헤더 중 승인된 매핑에 없는 (표, 헤더)."""
+    mapped = {(m["table"], m["header"]) for m in request.get("approved_mapping", [])}
+    return [(a["logical_table"], c["header"]) for a in request.get("assets", []) for c in a["columns"]
+            if (a["logical_table"], c["header"]) not in mapped]

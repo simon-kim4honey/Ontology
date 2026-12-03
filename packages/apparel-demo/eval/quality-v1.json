@@ -1,0 +1,338 @@
+{
+  "schema_version": "1",
+  "suite": "quality-v1",
+  "package_id": "apparel-demo",
+  "sample": "t2",
+  "inputs_sha256": "8bb6dd42e0009bd4aed804f92ecff08c60480cffde07bd1c86852c635511267a",
+  "generated_by": "foundry.evals.quality.build_gold",
+  "note": "합성 데모 평가 정답. 모델 출력에서 만들지 않는다. 고객 사실 아님.",
+  "approval": {
+    "status": "draft",
+    "approved_by": null,
+    "approved_at": null
+  },
+  "cases": [
+    {
+      "id": "apparel-demo:dev:holdout:1",
+      "split": "dev",
+      "kind": "holdout",
+      "drop": [
+        {
+          "table": "sites",
+          "header": "site_id",
+          "field": "site_id"
+        }
+      ],
+      "rename": null,
+      "remove_headers": [
+        {
+          "table": "lots",
+          "header": "sewing_line"
+        }
+      ],
+      "expect": {
+        "fields": [
+          {
+            "table": "sites",
+            "header": "site_id",
+            "field": "site_id"
+          }
+        ],
+        "extension_headers": [],
+        "no_candidates": false
+      }
+    },
+    {
+      "id": "apparel-demo:dev:holdout:2",
+      "split": "dev",
+      "kind": "holdout",
+      "drop": [
+        {
+          "table": "inspections",
+          "header": "kind",
+          "field": "kind"
+        }
+      ],
+      "rename": null,
+      "remove_headers": [
+        {
+          "table": "lots",
+          "header": "sewing_line"
+        }
+      ],
+      "expect": {
+        "fields": [
+          {
+            "table": "inspections",
+            "header": "kind",
+            "field": "kind"
+          }
+        ],
+        "extension_headers": [],
+        "no_candidates": false
+      }
+    },
+    {
+      "id": "apparel-demo:dev:holdout:3",
+      "split": "dev",
+      "kind": "holdout",
+      "drop": [
+        {
+          "table": "inspections",
+          "header": "site_id",
+          "field": "site_id"
+        }
+      ],
+      "rename": null,
+      "remove_headers": [
+        {
+          "table": "lots",
+          "header": "sewing_line"
+        }
+      ],
+      "expect": {
+        "fields": [
+          {
+            "table": "inspections",
+            "header": "site_id",
+            "field": "site_id"
+          }
+        ],
+        "extension_headers": [],
+        "no_candidates": false
+      }
+    },
+    {
+      "id": "apparel-demo:dev:variant:4",
+      "split": "dev",
+      "kind": "variant",
+      "drop": [
+        {
+          "table": "inspections",
+          "header": "inspection_id",
+          "field": "inspection_id"
+        }
+      ],
+      "rename": {
+        "table": "inspections",
+        "from": "inspection_id",
+        "to": "inspection_id_val",
+        "rule": "suffix"
+      },
+      "remove_headers": [
+        {
+          "table": "lots",
+          "header": "sewing_line"
+        }
+      ],
+      "expect": {
+        "fields": [
+          {
+            "table": "inspections",
+            "header": "inspection_id_val",
+            "field": "inspection_id"
+          }
+        ],
+        "extension_headers": [],
+        "no_candidates": false
+      }
+    },
+    {
+      "id": "apparel-demo:dev:extension:5",
+      "split": "dev",
+      "kind": "extension",
+      "drop": [],
+      "rename": null,
+      "remove_headers": [],
+      "expect": {
+        "fields": [],
+        "extension_headers": [
+          {
+            "table": "lots",
+            "header": "sewing_line"
+          }
+        ],
+        "no_candidates": false
+      }
+    },
+    {
+      "id": "apparel-demo:dev:negative:6",
+      "split": "dev",
+      "kind": "negative",
+      "drop": [],
+      "rename": null,
+      "remove_headers": [
+        {
+          "table": "lots",
+          "header": "sewing_line"
+        }
+      ],
+      "expect": {
+        "fields": [],
+        "extension_headers": [],
+        "no_candidates": true
+      }
+    },
+    {
+      "id": "apparel-demo:holdout:holdout:1",
+      "split": "holdout",
+      "kind": "holdout",
+      "drop": [
+        {
+          "table": "steps",
+          "header": "site_id",
+          "field": "site_id"
+        }
+      ],
+      "rename": null,
+      "remove_headers": [
+        {
+          "table": "lots",
+          "header": "sewing_line"
+        }
+      ],
+      "expect": {
+        "fields": [
+          {
+            "table": "steps",
+            "header": "site_id",
+            "field": "site_id"
+          }
+        ],
+        "extension_headers": [],
+        "no_candidates": false
+      }
+    },
+    {
+      "id": "apparel-demo:holdout:holdout:2",
+      "split": "holdout",
+      "kind": "holdout",
+      "drop": [
+        {
+          "table": "defects",
+          "header": "observation_id",
+          "field": "observation_id"
+        }
+      ],
+      "rename": null,
+      "remove_headers": [
+        {
+          "table": "lots",
+          "header": "sewing_line"
+        }
+      ],
+      "expect": {
+        "fields": [
+          {
+            "table": "defects",
+            "header": "observation_id",
+            "field": "observation_id"
+          }
+        ],
+        "extension_headers": [],
+        "no_candidates": false
+      }
+    },
+    {
+      "id": "apparel-demo:holdout:holdout:3",
+      "split": "holdout",
+      "kind": "holdout",
+      "drop": [
+        {
+          "table": "defects",
+          "header": "defect_code",
+          "field": "defect_code"
+        }
+      ],
+      "rename": null,
+      "remove_headers": [
+        {
+          "table": "lots",
+          "header": "sewing_line"
+        }
+      ],
+      "expect": {
+        "fields": [
+          {
+            "table": "defects",
+            "header": "defect_code",
+            "field": "defect_code"
+          }
+        ],
+        "extension_headers": [],
+        "no_candidates": false
+      }
+    },
+    {
+      "id": "apparel-demo:holdout:variant:4",
+      "split": "holdout",
+      "kind": "variant",
+      "drop": [
+        {
+          "table": "lots",
+          "header": "product_id",
+          "field": "product_id"
+        }
+      ],
+      "rename": {
+        "table": "lots",
+        "from": "product_id",
+        "to": "prdct_id",
+        "rule": "abbrev"
+      },
+      "remove_headers": [
+        {
+          "table": "lots",
+          "header": "sewing_line"
+        }
+      ],
+      "expect": {
+        "fields": [
+          {
+            "table": "lots",
+            "header": "prdct_id",
+            "field": "product_id"
+          }
+        ],
+        "extension_headers": [],
+        "no_candidates": false
+      }
+    },
+    {
+      "id": "apparel-demo:holdout:extension:5",
+      "split": "holdout",
+      "kind": "extension",
+      "drop": [],
+      "rename": null,
+      "remove_headers": [],
+      "expect": {
+        "fields": [],
+        "extension_headers": [
+          {
+            "table": "lots",
+            "header": "sewing_line"
+          }
+        ],
+        "no_candidates": false
+      }
+    },
+    {
+      "id": "apparel-demo:holdout:negative:6",
+      "split": "holdout",
+      "kind": "negative",
+      "drop": [],
+      "rename": null,
+      "remove_headers": [
+        {
+          "table": "lots",
+          "header": "sewing_line"
+        }
+      ],
+      "expect": {
+        "fields": [],
+        "extension_headers": [],
+        "no_candidates": true
+      }
+    }
+  ]
+}

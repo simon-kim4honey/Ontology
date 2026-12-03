@@ -67,5 +67,9 @@
   "review_demo": {
     "base_sample": "t0",
     "extension_sample": "t2"
+  },
+  "quality_eval": {
+    "sample": "t2",
+    "note": "T5 품질 평가 정답(eval/quality-v1.json)을 만들 합성 샘플. 공통 매핑에 없는 열이 확장 사례가 된다."
   }
 }

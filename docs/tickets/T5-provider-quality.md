@@ -1,6 +1,6 @@
 # T5 — 제공자 후보 품질 평가와 Cloudflare 기본 모델 선정 (초안)
 
-상태: **정의 초안, 승인 전 착수 금지**. 선행: T4(PR #5).
+상태: **승인됨(2026-12-03, 7절은 추천안으로 확정)**. 선행: T4(PR #5).
 
 ## 1. 배경
 
@@ -35,13 +35,13 @@ Cloudflare(`@cf/meta/llama-3.3-70b-instruct-fp8-fast`)는 출력 13토큰·후�
   - **음성 대조 오탐률**: 음성 대조 사례에서 후보를 낸 비율
   - **근거 정직성**: `evidence_ids`가 비었는데 `basis`가 `hypothesis`가 아닌 후보 수(엄격 검증이 막지만 0인지 확인)
   - **형식 통과율**, **보류율**, **빈 응답률**, 토큰·지연(시도별 사용량 기록에서)
-- 명령: `python -m foundry eval-providers --suite quality-v1 [--split dev|holdout] [--provider-config cfg.json] [--out report.json]`. 기본 제공자는 offline이다.
+- 명령: `python -m foundry eval-providers [--split dev|holdout] [--industry ID] [--provider-config cfg.json] [--out report.json]`(기본 offline), 정답 생성·확인은 `python -m foundry eval-gold [--check]`.
 
 ### 3.3 진단 기록 보강
 - 미매핑 열이 있는데 후보가 0개면 시도별 사용량에 `empty_batch: true`를 남긴다(개수만, 원문 없음).
 
 ### 3.4 Cloudflare 모델 비교
-- 계정의 Workers AI 모델 목록(무료 조회)에서 지시 수행·JSON 출력이 가능한 후보 최대 3개를 운영자가 고른다.
+- 계정의 Workers AI 모델 목록(무료 조회)에서 지시 수행·JSON 출력이 가능한 후보 최대 3개를 운영자가 고른다. 2026-12-03 제안: `gpt-oss-120b`, `glm-5.3`, `qwen3.8-27b`(`config/providers.cloudflare.*.json`).
 - 각 모델을 설정 파일(`config/providers.cloudflare.*.json`)로만 바꿔 holdout 세트를 채점한다. 코드에 모델 이름 분기를 넣지 않는다.
 - 점수가 가장 높은 모델을 `providers.cloudflare.example.json`의 기본값으로 제안한다(변경은 승인 후).
 - 프롬프트를 바꾸면 `PROMPT_VERSION`을 올리고 두 제공자에 같은 프롬프트를 쓴다.
@@ -68,7 +68,15 @@ Cloudflare(`@cf/meta/llama-3.3-70b-instruct-fp8-fast`)는 출력 13토큰·후�
 - holdout 사례 12개(업종당 6개) × Claude 1 + Cloudflare 최대 3모델 × 최대 2회 = **최대 96회 호출**.
 - 4차 기준 Claude 1회 입력 약 5천·출력 약 1.4천 토큰. 실호출 실행마다 사용자 승인을 따로 받는다.
 
-## 7. 미확정 업무 정의(승인 필요)
+## 7. 업무 정의(2026-12-03 추천안으로 확정)
+
+확정값: (1) 탐지 재현율 ≥ 0.8, 매핑 정밀도 ≥ 0.9, 음성 대조 오탐률 ≤ 0.1(`config/eval.quality-v1.json`).
+(2) 기준을 만족하는 Cloudflare 모델이 없으면 Cloudflare는 계약 확인 전용, 운영 기본은 Claude.
+(3) 가림 사례는 열 1개, 헤더 변형 규칙은 소문자화·구분자·접미사·약어 4종. (4) T4 계약 테스트는 그대로 두고 품질은 T5로만 판단.
+
+남은 확인: 생성된 정답 파일(`packages/*/eval/quality-v1.json`)은 `draft`다. 사람이 검토해 `approval`을 바꾸기 전까지 보고서는 참고용이다.
+
+### 처음 제시한 질문
 
 1. Cloudflare 기본 모델 채택 기준: 예) holdout 탐지 재현율 ≥ 0.8, 매핑 정밀도 ≥ 0.9, 음성 대조 오탐률 ≤ 0.1. 수치는 업무 판단이 필요하다.
 2. 기준을 만족하는 Cloudflare 모델이 없을 때: 두 번째 제공자를 Cloudflare로 유지할지, 계약 확인 전용으로만 둘지.
