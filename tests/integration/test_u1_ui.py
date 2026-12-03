@@ -84,7 +84,8 @@ def test_one_primary_action_per_screen():
     p = _Buttons()
     p.feed((STATIC / "index.html").read_text(encoding="utf-8"))
     # 3단계(배포)의 핵심 버튼은 선택한 버전에 따라 화면에서 만들어진다
-    assert p.primary == {"tab-upload": 1, "tab-review": 1, "tab-releases": 0, "tab-query": 1}
+    assert p.primary == {"tab-upload": 1, "tab-review": 1, "tab-releases": 0, "tab-query": 1,
+                         "tab-graph": 1}
     js = (STATIC / "app.js").read_text(encoding="utf-8")
     assert js.count('class: "primary block"') == 1  # 배포·되돌리기 버튼 하나
 

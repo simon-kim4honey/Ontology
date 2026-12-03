@@ -31,6 +31,7 @@
     <button role="tab" data-tab="review"><span class="num">2</span>매핑 확인·검증</button>
     <button role="tab" data-tab="releases"><span class="num">3</span>바뀐 점 확인·배포</button>
     <button role="tab" data-tab="query"><span class="num">4</span>질문하고 근거 보기</button>
+    <button role="tab" data-tab="graph"><span class="num">5</span>관계 그림·내보내기</button>
   </nav>
 </header>
 <main>
@@ -93,6 +94,22 @@
     </form>
     <div id="answer"></div>
     <div id="evidence"></div>
+  </section>
+  <section id="tab-graph" class="tab" hidden>
+    <h2>관계를 그림으로 보세요</h2>
+    <p class="lead">배포된 버전의 사실만 그려요. 상자를 누르면 그 개체의 근거를 볼 수 있어요.</p>
+    <div class="card">
+      <label class="field">출발 로트 <select id="trace-focus"></select></label>
+      <p class="muted" id="trace-note"></p>
+      <div id="trace" class="trace"></div>
+    </div>
+    <div id="trace-evidence"></div>
+    <div class="card">
+      <h3>옵시디언으로 내보내기</h3>
+      <p class="muted">개체마다 노트 하나를 만들고 관계는 링크로, 로트마다 추적 경로 그림(Canvas)을 넣어요.
+        압축을 풀어 옵시디언에서 볼트로 여세요. 파일은 이 컴퓨터에만 저장돼요.</p>
+      <button id="export-obsidian" class="primary block">옵시디언 파일 받기</button>
+    </div>
   </section>
   <div id="toast" role="status" aria-live="polite"></div>
 </main>

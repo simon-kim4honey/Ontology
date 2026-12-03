@@ -86,6 +86,28 @@ def cmd_evidence(args) -> int:
     return 0
 
 
+def cmd_obsidian(args) -> int:
+    """실행 묶음(검증 통과) → 옵시디언 볼트 폴더. 기존 폴더는 덮어쓰지 않는다."""
+    from foundry.releases.impact import load_view
+    from foundry.visual import obsidian
+
+    view = load_view(Path(args.run_dir))
+    if view["manifest"]["status"] != "validated":
+        print("검증을 통과한 실행만 내보낼 수 있어요", file=sys.stderr)
+        return 2
+    out = Path(args.out)
+    if out.exists() and any(out.iterdir()):
+        print(f"이미 내용이 있는 폴더예요: {out}", file=sys.stderr)
+        return 2
+    m = obsidian.model_from_view(load_core(), view, args.data_base)
+    files = obsidian.build_vault(m, view["manifest"]["run_id"], view["manifest"]["project"]["mode"])
+    for rel, data in files.items():
+        (out / rel).parent.mkdir(parents=True, exist_ok=True)
+        (out / rel).write_bytes(data)
+    _print({"vault": str(out), "files": len(files)})
+    return 0
+
+
 def cmd_review_demo(args) -> int:
     """T2 관통 시연. 승인자는 개발 설정의 로컬 사용자이며, 승인 대상은 근거 있는 source_observed 후보뿐이다."""
     from foundry.providers.offline import OfflineFixtureProvider
@@ -177,6 +199,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("run_dir")
     p.add_argument("evidence_id")
     p.set_defaults(fn=cmd_evidence)
+    p = sub.add_parser("obsidian", help="실행 묶음을 옵시디언 볼트(노트·Canvas)로 내보내기")
+    p.add_argument("run_dir")
+    p.add_argument("--out", default="out/obsidian")
+    p.add_argument("--data-base", default=DEFAULT_DATA_BASE)
+    p.set_defaults(fn=cmd_obsidian)
     p = sub.add_parser("review-demo")
     p.add_argument("--industry", default=None, help="업종 패키지 ID(기본: packages/index.json default_demo)")
     p.add_argument("--store", default="out/store")

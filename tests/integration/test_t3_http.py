@@ -340,3 +340,7 @@ def test_ui_demo_flow_in_browser(server):
         assert out["sources"] >= 11 and out["base"] == out["extension"] == "validated"
         assert out["hypothesis_state"] == "needs_answer" and out["answer_status"] == "answered"
         assert "원천 값" in out["evidence"] and "바뀐 점" in out["impact"]
+        # V1: 관계 그림(출발 로트 + 관계)과 근거, 옵시디언 파일 받기
+        assert out["trace_nodes"] >= 3 and out["trace_edges"] >= 2 and out["trace_focus"].startswith("https://")
+        assert "원천 값" in out["trace_evidence"]
+        assert out["download_name"].endswith("-obsidian.zip") and len(out["download_sha256"]) == 64

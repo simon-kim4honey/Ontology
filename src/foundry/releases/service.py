@@ -26,6 +26,7 @@ from foundry.providers.base import ProposalProvider, build_request, request_cand
 from foundry.questions.runner import QuestionRunner
 from foundry.releases import impact
 from foundry.releases.bundle import BundleIntegrityError, dumps, get_evidence, load_bundle
+from foundry.visual import obsidian
 
 DEV_ACTOR = "local-dev"  # 루프백 단일 사용자 개발 설정에서 서버가 주입하는 로컬 사용자 ID
 
@@ -606,6 +607,32 @@ class FoundryService:
         runner = QuestionRunner(self.core, view["graphs"]["facts.ttl"], view["evidence"], row["id"], view["coverage"],
                                 tables=impact.source_tables(view))
         return runner.run(question_id, params)
+
+    def _active_view(self, project_id: str) -> tuple[sqlite3.Row, sqlite3.Row, dict]:
+        proj = self._project(project_id)
+        if proj["active_release_id"] is None:
+            raise Conflict("활성 릴리스 없음")
+        row = self._release(project_id, proj["active_release_id"])
+        return proj, row, impact.load_view(self._release_dir(row))
+
+    def obsidian_export(self, project_id: str) -> tuple[str, bytes]:
+        """V1: 활성 릴리스 → 옵시디언 볼트 zip(같은 릴리스면 같은 바이트). 읽기 전용, 외부 호출 없음."""
+        proj, row, view = self._active_view(project_id)
+        m = obsidian.model_from_view(self.core, view, self.data_base)
+        root = f"{proj['id']}-{row['id']}"
+        return f"{root}.zip", obsidian.vault_zip(obsidian.build_vault(m, row["id"], proj["mode"]), root)
+
+    def trace(self, project_id: str, focus: str | None) -> dict:
+        """V1 관계 그림: focus가 없으면 출발점(생산 로트) 목록, 있으면 그 로트의 추적 경로."""
+        _, row, view = self._active_view(project_id)
+        m = obsidian.model_from_view(self.core, view, self.data_base)
+        if focus is None:
+            return {"release_id": row["id"],
+                    "focus": [{"iri": i, "title": m.title[i]} for i in m.focus_entities()]}
+        try:
+            return {"release_id": row["id"], **m.trace(focus)}
+        except KeyError:
+            raise NotFound("추적 출발점 없음") from None
 
     def get_evidence(self, project_id: str, release_id: str, evidence_id: str) -> dict:
         row = self._release(project_id, release_id)
