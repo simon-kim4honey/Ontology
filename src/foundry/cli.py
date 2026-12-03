@@ -171,9 +171,12 @@ def cmd_serve(args) -> int:
         public = PublicConfig(os.environ.get("FOUNDRY_PASSWORD", ""), hosts)
         host = "0.0.0.0" if args.host == "127.0.0.1" else args.host
         port = int(os.environ.get("PORT", args.port))
-    server = make_server(Path(args.store), load_core(), host, port, provider, public)
+    # 배포 플랫폼에서 시작 명령을 바꾸지 않고 영구 디스크로 옮길 수 있게, FOUNDRY_STORE가 있으면 --store보다 우선한다
+    store = Path(os.environ.get("FOUNDRY_STORE") or args.store)
+    server = make_server(store, load_core(), host, port, provider, public)
     host, port = server.server_address[:2]
     note = "공개 데모: 비밀번호 필요, 합성 데이터만" if public else "루프백 전용 개발 인스턴스"
+    print(f"저장 위치: {store}", flush=True)
     print(f"http://{host}:{port}/  ({note}, Ctrl+C로 종료)", flush=True)
     try:
         server.serve_forever()

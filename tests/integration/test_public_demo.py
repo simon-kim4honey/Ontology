@@ -75,3 +75,24 @@ def test_public_demo_accepts_only_synthetic_projects(public_server):
     status, _, body = call(public_server, "POST", "/projects", password=PASSWORD,
                            body={"name": "방산 데모", "mode": "demo"})
     assert status == 201 and json.loads(body)["mode"] == "demo"
+
+
+def test_store_location_can_come_from_environment(tmp_path, monkeypatch):
+    """영구 디스크(FOUNDRY_STORE)가 시작 명령의 --store보다 우선한다."""
+    from foundry import cli
+    from foundry.web import server as web
+
+    seen = {}
+
+    class _Stop(Exception):
+        pass
+
+    def fake_make_server(store, *a, **k):
+        seen["store"] = store
+        raise _Stop
+
+    monkeypatch.setattr(web, "make_server", fake_make_server)
+    monkeypatch.setenv("FOUNDRY_STORE", str(tmp_path / "disk"))
+    with pytest.raises(_Stop):
+        cli.main(["serve", "--store", str(tmp_path / "tmp")])
+    assert seen["store"] == tmp_path / "disk"
