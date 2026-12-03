@@ -102,11 +102,11 @@ def codes(issues):
 
 def test_extension_assembly_uses_separate_namespace(core, pkg):
     proj = Project("p1", "demo")
-    mapping, ext, issues = assemble(core, proj, pkg.mapping, approved(PROP, SHAPE, COL), "2")
+    mapping, ext, issues = assemble(core, proj, pkg.mapping, approved(PROP, SHAPE, COL), "4")
     assert not issues
     assert ext["namespace"] == extension_namespace(core, proj) != core.namespace
     assert not ext["namespace"].startswith(core.namespace)  # 공통 네임스페이스 안에 끼워 넣지 않는다
-    assert mapping["version"] == "2" and mapping["derived_from"] == {"mapping_id": "apparel-demo", "version": "2"}
+    assert mapping["version"] == "4" and mapping["derived_from"] == {"mapping_id": "apparel-demo", "version": "3"}
     assert {"target": {"table": "lots", "extension_property": "sewingLine"}, "input": {"header": "sewing_line"},
             "transform": "trim"} in mapping["columns"]
     assert extension_namespace(core, Project("p1", "customer")) != ext["namespace"]

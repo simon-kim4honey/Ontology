@@ -1,0 +1,17 @@
+{
+ "schema_version": "1",
+ "dataset": "defense-demo/base",
+ "author": "draft:claude-hand-written (업무 평가자 승인 대기)",
+ "source": "packages/defense-demo/samples/base 수기 계산(units·assemblies 포함). 시각은 KST(+09:00)를 UTC로 환산",
+ "question_id": "DF2",
+ "case_id": "DF2_unknown",
+ "inputs": {
+  "material_id": "M-COIL",
+  "material_lot_id": "H99999"
+ },
+ "expected": {
+  "status": "undetermined",
+  "rows": [],
+  "note": "릴리스에 없는 자재 로트"
+ }
+}

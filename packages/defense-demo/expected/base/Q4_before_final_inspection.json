@@ -1,0 +1,22 @@
+{
+ "schema_version": "1",
+ "dataset": "defense-demo/base",
+ "author": "draft:claude-hand-written (업무 평가자 승인 대기)",
+ "source": "packages/defense-demo/samples/base 수기 계산. 시각은 KST(+09:00)를 UTC로 환산",
+ "question_id": "Q4",
+ "case_id": "Q4_before_final_inspection",
+ "inputs": {
+  "as_of": "2026-03-02T01:30:00Z"
+ },
+ "expected": {
+  "status": "answered",
+  "rows": [
+   {
+    "site_id": "K1",
+    "lot_id": "L0001",
+    "judgement": "uninspected"
+   }
+  ],
+  "note": "10:30 KST 시점: K1/L0001만 생산 완료, FINAL 검사(11:00 KST)는 아직 없음"
+ }
+}

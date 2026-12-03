@@ -1,0 +1,34 @@
+{
+ "schema_version": "1",
+ "dataset": "defense-demo/base",
+ "author": "draft:claude-hand-written (업무 평가자 승인 대기)",
+ "source": "packages/defense-demo/samples/base 수기 계산(units·assemblies 포함). 시각은 KST(+09:00)를 UTC로 환산",
+ "question_id": "DF1",
+ "case_id": "DF1_SN-9001",
+ "inputs": {
+  "product_id": "P-200",
+  "serial_no": "SN-9001"
+ },
+ "expected": {
+  "status": "answered",
+  "rows": [
+   {
+    "site_id": "K2",
+    "lot_id": "L0001",
+    "kind": "process",
+    "record_id": "10",
+    "code": "BLANK",
+    "resource_id": "BL-01"
+   },
+   {
+    "site_id": "K2",
+    "lot_id": "L0001",
+    "kind": "material",
+    "record_id": "1",
+    "code": "M-COIL",
+    "resource_id": "H24001"
+   }
+  ],
+  "note": "SN-9001은 K2/L0001에서 나옴. 같은 설비 ID BL-01이지만 2공장 설비"
+ }
+}

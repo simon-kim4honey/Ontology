@@ -46,7 +46,7 @@ def svc(tmp_path_factory):
     return FoundryService(tmp_path_factory.mktemp("v1"), load_core())
 
 
-@pytest.fixture(scope="module", params=["metal-demo", "apparel-demo"])
+@pytest.fixture(scope="module", params=["defense-demo", "apparel-demo"])
 def released(request, svc):
     p, rel = _release(svc, request.param)
     row = svc._release(p, rel)
@@ -158,7 +158,7 @@ def test_source_values_cannot_forge_links_or_html():
 
 
 def test_export_requires_active_release_and_makes_no_network_calls(svc, monkeypatch):
-    p, rel = _release(svc, "metal-demo", activate=False)
+    p, rel = _release(svc, "defense-demo", activate=False)
     with pytest.raises(Conflict):
         svc.obsidian_export(p)
     with pytest.raises(Conflict):

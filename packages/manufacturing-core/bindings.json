@@ -37,12 +37,20 @@
     {"table": "consumptions", "class": "MaterialConsumption", "iri_key": ["site_id", "lot_id", "consumption_id"],
      "datatype_fields": [{"field": "consumption_id", "property": "consumptionId"}],
      "object_fields": [{"property": "forLot", "fields": ["site_id", "lot_id"], "ref_table": "lots"},
-                       {"property": "consumesMaterialLot", "fields": ["material_id", "material_lot_id"], "ref_table": "material_lots"}]}
+                       {"property": "consumesMaterialLot", "fields": ["material_id", "material_lot_id"], "ref_table": "material_lots"}]},
+    {"table": "units", "class": "SerializedUnit", "iri_key": ["product_id", "serial_no"],
+     "datatype_fields": [{"field": "serial_no", "property": "serialNo"}],
+     "object_fields": [{"property": "unitOfProduct", "fields": ["product_id"], "ref_table": "products"},
+                       {"property": "ofLot", "fields": ["site_id", "lot_id"], "ref_table": "lots"}]}
   ],
   "links": [
     {"table": "step_equipment", "property": "usesEquipment",
      "subject_table": "steps", "subject_fields": ["site_id", "lot_id", "step_id"],
      "object_table": "equipment", "object_fields": ["site_id", "equipment_id"],
-     "note": "v0.2 연결 표: 클래스를 만들지 않고 공정 실행 → 설비 관계만 만든다. 사실 생성은 C2"}
+     "note": "v0.2 연결 표: 클래스를 만들지 않고 공정 실행 → 설비 관계만 만든다. 사실 생성은 C2"},
+    {"table": "assemblies", "property": "installedIn",
+     "subject_table": "units", "subject_fields": ["child_product_id", "child_serial_no"],
+     "object_table": "units", "object_fields": ["parent_product_id", "parent_serial_no"],
+     "note": "v0.3 연결 표: 하위 일련번호 단위 → 상위 일련번호 단위 장착 관계만 만든다"}
   ]
 }

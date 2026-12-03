@@ -1,0 +1,9 @@
+# 선행 확인: (product_id, serial_no) 일련번호 단위가 그래프에 있는가. 바인딩: ?in_product_id, ?in_serial_no
+PREFIX mfg: <https://example.org/ontology-foundry/mfg#>
+
+ASK {
+  ?unit a mfg:SerializedUnit ;
+        mfg:serialNo ?in_serial_no ;
+        mfg:unitOfProduct ?product .
+  ?product mfg:productId ?in_product_id .
+}

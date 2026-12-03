@@ -1,0 +1,31 @@
+{
+ "schema_version": "1",
+ "dataset": "defense-demo/base",
+ "author": "draft:claude-hand-written (업무 평가자 승인 대기)",
+ "source": "packages/defense-demo/samples/base 수기 계산(units·assemblies 포함). 시각은 KST(+09:00)를 UTC로 환산",
+ "question_id": "DF4",
+ "case_id": "DF4_before_final_inspection",
+ "inputs": {
+  "as_of": "2026-03-02T01:30:00Z"
+ },
+ "expected": {
+  "status": "answered",
+  "rows": [
+   {
+    "product_id": "P-100",
+    "serial_no": "SN-0001",
+    "site_id": "K1",
+    "lot_id": "L0001",
+    "judgement": "uninspected"
+   },
+   {
+    "product_id": "P-100",
+    "serial_no": "SN-0002",
+    "site_id": "K1",
+    "lot_id": "L0001",
+    "judgement": "uninspected"
+   }
+  ],
+  "note": "10:30 KST: K1/L0001만 생산 완료, FINAL 검사 전 → 그 로트의 단위 2개"
+ }
+}

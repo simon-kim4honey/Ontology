@@ -81,6 +81,10 @@
           },
           "cardinality": {
             "$ref": "#/$defs/cardinality"
+          },
+          "label_ko": {
+            "type": "string",
+            "minLength": 1
           }
         }
       }

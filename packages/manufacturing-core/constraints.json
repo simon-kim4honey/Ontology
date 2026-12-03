@@ -142,6 +142,34 @@
         {"fields": ["site_id", "lot_id"], "ref_table": "lots", "ref_fields": ["site_id", "lot_id"]},
         {"fields": ["material_id", "material_lot_id"], "ref_table": "material_lots", "ref_fields": ["material_id", "material_lot_id"]}
       ]
+    },
+    {
+      "name": "units", "description": "일련번호 단위(v0.3). 품목 안에서 일련번호로 식별하며 생산 로트 하나에서 나온다", "optional": true,
+      "fields": [
+        {"name": "product_id", "type": "code", "required": true},
+        {"name": "serial_no", "type": "code", "required": true},
+        {"name": "site_id", "type": "code", "required": true},
+        {"name": "lot_id", "type": "code", "required": true}
+      ],
+      "primary_key": ["product_id", "serial_no"],
+      "foreign_keys": [
+        {"fields": ["product_id"], "ref_table": "products", "ref_fields": ["product_id"]},
+        {"fields": ["site_id", "lot_id"], "ref_table": "lots", "ref_fields": ["site_id", "lot_id"]}
+      ]
+    },
+    {
+      "name": "assemblies", "description": "장착 연결 표(v0.3). 하위 단위가 상위 단위에 장착된 기록. 하위 단위는 한 곳에만 장착된다. 클래스 없이 installedIn 관계만 만든다", "optional": true,
+      "fields": [
+        {"name": "parent_product_id", "type": "code", "required": true},
+        {"name": "parent_serial_no", "type": "code", "required": true},
+        {"name": "child_product_id", "type": "code", "required": true},
+        {"name": "child_serial_no", "type": "code", "required": true}
+      ],
+      "primary_key": ["child_product_id", "child_serial_no"],
+      "foreign_keys": [
+        {"fields": ["child_product_id", "child_serial_no"], "ref_table": "units", "ref_fields": ["product_id", "serial_no"]},
+        {"fields": ["parent_product_id", "parent_serial_no"], "ref_table": "units", "ref_fields": ["product_id", "serial_no"]}
+      ]
     }
   ]
 }

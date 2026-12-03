@@ -1,0 +1,78 @@
+{
+  "schema_version": "1",
+  "id": "DF2",
+  "question_ko": "이 자재 로트가 들어간 일련번호 장비는?",
+  "inputs": [
+    {
+      "name": "material_id",
+      "type": "code",
+      "required": true,
+      "sparql_var": "in_material_id"
+    },
+    {
+      "name": "material_lot_id",
+      "type": "code",
+      "required": true,
+      "sparql_var": "in_material_lot_id"
+    }
+  ],
+  "query_file": "DF2.rq",
+  "returns": {
+    "columns": [
+      {
+        "name": "product_id",
+        "type": "code"
+      },
+      {
+        "name": "serial_no",
+        "type": "code"
+      },
+      {
+        "name": "site_id",
+        "type": "code"
+      },
+      {
+        "name": "lot_id",
+        "type": "code"
+      }
+    ],
+    "row_key": [
+      "product_id",
+      "serial_no"
+    ]
+  },
+  "ordering": {
+    "ordered": false,
+    "by": []
+  },
+  "dedup": "distinct_rows",
+  "assumptions": [
+    "자재 로트가 투입된 생산 로트에서 나온 일련번호 단위만 대상이다.",
+    "그 단위가 장착된 상위 장비는 이 질문에 넣지 않는다(DF3·장착 기록으로 확인). 리콜 범위 확정은 담당자 책임이다."
+  ],
+  "empty_result": "현재 입력에 이 자재 로트로 만든 일련번호 단위 없음",
+  "undetermined_when": [
+    "입력 자재 로트가 활성 릴리스에 없음",
+    "릴리스에 필요한 선택 표가 입력되지 않음"
+  ],
+  "expected_results": [
+    "packages/defense-demo/expected/base/DF2_H24001.json",
+    "packages/defense-demo/expected/base/DF2_H24002.json",
+    "packages/defense-demo/expected/base/DF2_unknown.json"
+  ],
+  "evidence_vars": [
+    "material_lot",
+    "consumption",
+    "lot",
+    "unit"
+  ],
+  "preconditions": [
+    "material_lot_exists"
+  ],
+  "requires_tables": [
+    "units",
+    "consumptions",
+    "material_lots",
+    "materials"
+  ]
+}

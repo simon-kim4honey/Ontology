@@ -1,0 +1,20 @@
+# DF3. 이 장비에 장착된 하위 부품 일련번호는?
+# 바인딩: ?in_product_id, ?in_serial_no (xsd:string). 고정 템플릿.
+# 모든 하위 단계를 낸다(installedIn+). 행마다 바로 위 상위 단위를 함께 낸다. 추론이 아니라 고정 경로 질의다.
+PREFIX mfg: <https://example.org/ontology-foundry/mfg#>
+
+SELECT DISTINCT ?child_product_id ?child_serial_no ?parent_product_id ?parent_serial_no ?top ?child ?parent
+WHERE {
+  ?top_product mfg:productId ?in_product_id .
+  ?top a mfg:SerializedUnit ;
+       mfg:serialNo ?in_serial_no ;
+       mfg:unitOfProduct ?top_product .
+  ?child mfg:installedIn+ ?top ;
+         mfg:installedIn ?parent ;
+         mfg:serialNo ?child_serial_no ;
+         mfg:unitOfProduct ?child_product .
+  ?child_product mfg:productId ?child_product_id .
+  ?parent mfg:serialNo ?parent_serial_no ;
+          mfg:unitOfProduct ?parent_product .
+  ?parent_product mfg:productId ?parent_product_id .
+}

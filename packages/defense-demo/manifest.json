@@ -1,0 +1,48 @@
+{
+  "schema_version": "1",
+  "package_id": "defense-demo",
+  "version": "0.1.0-dev",
+  "kind": "industry_demo",
+  "project_mode": "demo",
+  "origin": "synthetic",
+  "depends_on": {
+    "manufacturing-core": "0.3.0-dev"
+  },
+  "disclaimer": "기능 검증용 가상 데이터. 실제 고객·무기 체계 자료가 아니다.",
+  "default_sample": "base",
+  "samples": {
+    "base": {
+      "note": "방산(전원 모듈·통신 장비 함체) 합성 샘플. 금속 데모의 MES 스타일 헤더·KST(+09:00) 시각·Y/N/? 검사 정책을 그대로 쓰고, 일련번호 단위(units)와 장착 연결(assemblies)을 더했다. lots의 SURFACE_CD는 공통 매핑에 없는 열로 확장 시연에 쓴다.",
+      "key_namespace": "defense-demo-base",
+      "tables": {
+        "products": "samples/base/products.csv",
+        "sites": "samples/base/sites.csv",
+        "lots": "samples/base/lots.csv",
+        "steps": "samples/base/steps.csv",
+        "inspections": "samples/base/inspections.csv",
+        "defects": "samples/base/defects.csv",
+        "equipment": "samples/base/equipment.csv",
+        "step_equipment": "samples/base/step_equipment.csv",
+        "materials": "samples/base/materials.csv",
+        "material_lots": "samples/base/material_lots.csv",
+        "consumptions": "samples/base/consumptions.csv",
+        "units": "samples/base/units.csv",
+        "assemblies": "samples/base/assemblies.csv"
+      },
+      "coverage": "samples/base/coverage.json",
+      "regression_datasets": [
+        "defense-demo/base"
+      ],
+      "expected_dir": "expected/base"
+    }
+  },
+  "content_sha256": null,
+  "mapping": "mappings/defense-demo.json",
+  "generator": "generator.json",
+  "proposal_fixture": "proposals/offline-fixture.json",
+  "review_demo": {
+    "base_sample": "base",
+    "extension_sample": "base"
+  },
+  "security_level": "no_external"
+}

@@ -1,0 +1,31 @@
+{
+ "schema_version": "1",
+ "dataset": "defense-demo/base",
+ "author": "draft:claude-hand-written (업무 평가자 승인 대기)",
+ "source": "packages/defense-demo/samples/base 수기 계산(units·assemblies 포함). 시각은 KST(+09:00)를 UTC로 환산",
+ "question_id": "DF4",
+ "case_id": "DF4_upper_bound",
+ "inputs": {
+  "as_of": "2026-03-02T15:00:00Z"
+ },
+ "expected": {
+  "status": "answered",
+  "rows": [
+   {
+    "product_id": "P-200",
+    "serial_no": "SN-9001",
+    "site_id": "K2",
+    "lot_id": "L0001",
+    "judgement": "uninspected"
+   },
+   {
+    "product_id": "P-100",
+    "serial_no": "SN-0003",
+    "site_id": "K1",
+    "lot_id": "L0002",
+    "judgement": "held_policy_unknown"
+   }
+  ],
+  "note": "Q4와 같은 로트 판정(K2/L0001 미검사, K1/L0002 정책 보류)을 단위로 펼침. K2/L0002(SN-9002)는 정책 N이라 제외"
+ }
+}

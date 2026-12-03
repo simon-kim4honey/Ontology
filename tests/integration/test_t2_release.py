@@ -203,7 +203,7 @@ def test_evidenced_extension_is_reflected_in_turtle(ctx, core):
     assert [s["provider"] for s in manifest["proposal_stage"]] == ["offline-fixture"]
     assert sorted(p["id"] for p in manifest["extension"]["proposals"] + manifest["mapping_proposals"]) == \
            sorted(p for p, _ in revs)
-    assert manifest["mapping"]["version"] == "3"  # 기반 매핑 v2(코어 v0.2) 다음 파생 버전
+    assert manifest["mapping"]["version"] == "4"  # 기반 매핑 v3(코어 v0.3) 다음 파생 버전
     validation = json.loads((d / "validation.json").read_text(encoding="utf-8"))
     assert all(v["ran"] and v["ok"] for v in validation["layers"].values())  # 공통 질문 회귀도 통과
     # 확장 사실도 원천 레코드·매핑 버전으로 추적된다
@@ -211,7 +211,7 @@ def test_evidenced_extension_is_reflected_in_turtle(ctx, core):
     assert len(ev) == 3
     looked = ctx.svc.get_evidence(ctx.p, r["release_id"], ev[0]["id"])
     assert looked["source_values"] == {"sewing_line": looked["object"].strip('"')}
-    assert looked["mapping"] == {"id": "apparel-demo", "version": "3"}
+    assert looked["mapping"] == {"id": "apparel-demo", "version": "4"}  # 파생 매핑 v4(기반 v3)
 
 
 def test_extension_shape_is_enforced_by_shacl(ctx, core):

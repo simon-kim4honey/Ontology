@@ -2,7 +2,7 @@
 
 실행 조건: FOUNDRY_LIVE_PROVIDERS에 제공자 이름(claude, cloudflare; 쉼표 구분)을 넣고 해당 키가 있을 때만.
   FOUNDRY_LIVE_PROVIDERS=claude ANTHROPIC_API_KEY=... python -m pytest -q tests/live
-입력은 승인된 합성 데모(금속 base 샘플)의 헤더·통계 요청뿐이며 개인정보·원본 행 값은 없다.
+입력은 승인된 합성 데모(방산 base 샘플)의 헤더·통계 요청뿐이며 개인정보·원본 행 값은 없다.
 제공자당 최대 2회(재시도 1회) 호출한다. 계약: 결과는 엄격 스키마를 통과한 후보이거나 '수동 검토' 보류이며,
 어느 경우에도 예외로 끝나지 않고 사용량만 기록되며 사실 그래프는 바뀌지 않는다(후보는 검토 상태로만 들어간다).
 모델 품질(어떤 후보를 내는가)은 이 테스트의 합격 기준이 아니다.
@@ -26,7 +26,7 @@ def test_live_provider_contract(provider, tmp_path):
         pytest.skip(f"FOUNDRY_LIVE_PROVIDERS에 {provider} 없음(유료 호출은 명시적으로만)")
     if not os.environ.get(KEYS[provider]):
         pytest.skip(f"{KEYS[provider]} 없음")
-    core, pkg = load_core(), load_industry("metal-demo")
+    core, pkg = load_core(), load_industry("defense-demo")
     assert pkg.manifest["origin"] == "synthetic" and pkg.manifest["project_mode"] == "demo"
     svc = FoundryService(tmp_path, core)
     p = svc.create_project("live-contract", "demo")["id"]

@@ -1,0 +1,25 @@
+{
+ "schema_version": "1",
+ "dataset": "defense-demo/base",
+ "author": "draft:claude-hand-written (업무 평가자 승인 대기)",
+ "source": "packages/defense-demo/samples/base 수기 계산. 시각은 KST(+09:00)를 UTC로 환산",
+ "question_id": "Q6",
+ "case_id": "Q6_K1_L0001",
+ "inputs": {
+  "site_id": "K1",
+  "lot_id": "L0001"
+ },
+ "expected": {
+  "status": "answered",
+  "rows": [
+   {
+    "material_id": "M-COIL",
+    "material_lot_id": "H24001"
+   },
+   {
+    "material_id": "M-WIRE",
+    "material_lot_id": "W-778"
+   }
+  ]
+ }
+}

@@ -43,6 +43,10 @@
     {
       "name": "MaterialConsumption",
       "label_ko": "자재 투입"
+    },
+    {
+      "name": "SerializedUnit",
+      "label_ko": "일련번호 단위"
     }
   ],
   "object_properties": [
@@ -55,7 +59,8 @@
       "cardinality": {
         "min": 1,
         "max": 1
-      }
+      },
+      "label_ko": "생산 품목"
     },
     {
       "name": "atSite",
@@ -66,7 +71,8 @@
       "cardinality": {
         "min": 1,
         "max": 1
-      }
+      },
+      "label_ko": "생산 공장"
     },
     {
       "name": "forLot",
@@ -79,7 +85,8 @@
       "cardinality": {
         "min": 1,
         "max": 1
-      }
+      },
+      "label_ko": "대상 로트"
     },
     {
       "name": "observedIn",
@@ -90,7 +97,8 @@
       "cardinality": {
         "min": 1,
         "max": 1
-      }
+      },
+      "label_ko": "관측 검사"
     },
     {
       "name": "installedAt",
@@ -102,7 +110,8 @@
         "min": 1,
         "max": 1
       },
-      "note": "v0.2. 로트의 atSite와 별도 속성"
+      "note": "v0.2. 로트의 atSite와 별도 속성",
+      "label_ko": "설치 공장"
     },
     {
       "name": "usesEquipment",
@@ -114,7 +123,8 @@
         "min": 0,
         "max": null
       },
-      "note": "v0.2. step_equipment 연결 표에서 생성. 기록이 없을 수 있음"
+      "note": "v0.2. step_equipment 연결 표에서 생성. 기록이 없을 수 있음",
+      "label_ko": "사용 설비"
     },
     {
       "name": "ofMaterial",
@@ -126,7 +136,8 @@
         "min": 1,
         "max": 1
       },
-      "note": "v0.2"
+      "note": "v0.2",
+      "label_ko": "자재 종류"
     },
     {
       "name": "consumesMaterialLot",
@@ -138,7 +149,47 @@
         "min": 1,
         "max": 1
       },
-      "note": "v0.2"
+      "note": "v0.2",
+      "label_ko": "투입 자재 로트"
+    },
+    {
+      "name": "unitOfProduct",
+      "label_ko": "단위 품목",
+      "domain": [
+        "SerializedUnit"
+      ],
+      "range": "Product",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "note": "v0.3"
+    },
+    {
+      "name": "ofLot",
+      "label_ko": "생산 로트",
+      "domain": [
+        "SerializedUnit"
+      ],
+      "range": "ProductionLot",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "note": "v0.3. 단위가 나온 생산 로트"
+    },
+    {
+      "name": "installedIn",
+      "label_ko": "장착 위치",
+      "domain": [
+        "SerializedUnit"
+      ],
+      "range": "SerializedUnit",
+      "cardinality": {
+        "min": 0,
+        "max": 1
+      },
+      "note": "v0.3. assemblies 연결 표에서 생성. 하위 → 상위"
     }
   ],
   "datatype_properties": [
@@ -375,6 +426,19 @@
         "min": 1,
         "max": 1
       }
+    },
+    {
+      "name": "serialNo",
+      "domain": [
+        "SerializedUnit"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "note": "v0.3"
     }
   ]
 }

@@ -1,14 +1,14 @@
 {
   "schema_version": "1",
   "mapping_id": "apparel-demo",
-  "version": "2",
+  "version": "3",
   "package_versions": {
-    "manufacturing-core": "0.2.0-dev"
+    "manufacturing-core": "0.3.0-dev"
   },
   "approval": {
     "state": "approved",
     "approved_by": "demo-fixture",
-    "decision_ref": "docs/IMPLEMENTATION.md §5 T0 봉제 예시 + 공통 코어 확장안 v0.2 결정 9(코어 0.2.0-dev, 봉제 매핑 v2 재승인, 2026-12-02). 합성, 데모 전용 승인"
+    "decision_ref": "docs/IMPLEMENTATION.md §5 T0 봉제 예시 + 공통 코어 확장안 v0.2 결정 9(2026-12-02) + 업종 재편 D1(코어 0.3.0-dev, 봉제 매핑 v3 재승인: 선택 표 추가뿐 열 매핑 변경 없음, 2026-12-03). 합성, 데모 전용 승인"
   },
   "enum_tables": {},
   "columns": [

@@ -24,7 +24,7 @@
     },
     "id": {
       "type": "string",
-      "pattern": "^Q[0-9]+$"
+      "pattern": "^(Q|DF)[0-9]+$"
     },
     "question_ko": {
       "type": "string",
@@ -177,7 +177,8 @@
         "enum": [
           "lot_exists",
           "coverage_confirmed",
-          "material_lot_exists"
+          "material_lot_exists",
+          "unit_exists"
         ]
       }
     },
