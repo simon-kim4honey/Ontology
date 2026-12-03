@@ -49,7 +49,7 @@ def _input_hash(project: Project, sources: list[SourceInput], mapping: dict, cor
 
 
 def run_pipeline(project: Project, sources: list[SourceInput], mapping: dict, core: CorePackage, *,
-                 coverage: dict | None = None, regression_dataset: str | None = None,
+                 coverage: dict | None = None, regression_dataset: str | list[str] | None = None,
                  data_base: str = DEFAULT_DATA_BASE, extra_packages: list[dict] | None = None,
                  tamper=None, extension: dict | None = None, approval_issues: list[Issue] | None = None) -> RunResult:
     """tamper: 테스트 전용 훅(컴파일 결과 변조). 제품 경로에서는 None.
@@ -68,7 +68,8 @@ def run_pipeline(project: Project, sources: list[SourceInput], mapping: dict, co
         issues += check_provenance(out.facts, out.evidence, out.assets, mapping)
         ran |= {"shacl", "provenance"}
         if regression_dataset:
-            runner = QuestionRunner(core, out.facts, out.evidence, run_id, coverage)
+            runner = QuestionRunner(core, out.facts, out.evidence, run_id, coverage,
+                                    tables={a.logical_table for a in out.assets})
             q_issues, q_results = run_regression(core, runner, regression_dataset)
             issues += q_issues
             ran.add("query")

@@ -27,8 +27,10 @@ def format_datetime(value) -> str:
 
 class QuestionRunner:
     def __init__(self, core: CorePackage, facts: Graph, evidence: list[dict], release_id: str | None,
-                 coverage: dict | None):
+                 coverage: dict | None, tables: set[str] | None = None):
+        """tables: 릴리스에 입력된 논리 표. 생략하면 근거 기록의 표로 추정한다(행이 없는 표는 빠질 수 있음)."""
         self.core, self.facts, self.release_id, self.coverage = core, facts, release_id, coverage
+        self.tables = set(tables) if tables is not None else {e["logical_table"] for e in evidence}
         self._ev_by_subject: dict[str, list[str]] = defaultdict(list)
         for e in evidence:
             self._ev_by_subject[e["subject"]].append(e["id"])
@@ -63,6 +65,10 @@ class QuestionRunner:
         bindings = self._bind(contract, params)
         init = {Variable(k): v for k, v in bindings.items()}
         warnings: list[dict] = []
+        missing = sorted(set(contract.get("requires_tables", [])) - self.tables)
+        if missing:  # 선택 표가 입력되지 않았으면 '관측 없음'이 아니라 판단 보류
+            return self._result("undetermined", [], [], [
+                {"code": "tables_not_provided", "message": f"릴리스에 입력되지 않은 표: {', '.join(missing)}"}])
         for pre in contract.get("preconditions", []):
             problem = self._check_precondition(pre, init, bindings)
             if problem:
@@ -88,6 +94,9 @@ class QuestionRunner:
             rows.sort(key=lambda x: tuple(x[k] or "" for k in rk))
         if not rows:
             warnings.append({"code": "empty_result", "message": contract["empty_result"]})
+        for w in contract.get("null_warnings", []):
+            if any(r[w["column"]] is None for r in rows):
+                warnings.append({"code": w["code"], "message": w["message"]})
         return self._result("answered", rows, sorted(ev), warnings)
 
     def _result(self, status: str, rows: list, evidence_refs: list, warnings: list) -> dict:
@@ -98,6 +107,10 @@ class QuestionRunner:
         if name == "lot_exists":
             if not bool(self.facts.query(self._pre["lot_exists"], initBindings=init).askAnswer):
                 return {"code": "unknown_lot", "message": "활성 릴리스에 없는 로트"}
+            return None
+        if name == "material_lot_exists":
+            if not bool(self.facts.query(self._pre["material_lot_exists"], initBindings=init).askAnswer):
+                return {"code": "unknown_material_lot", "message": "활성 릴리스에 없는 자재 로트"}
             return None
         if name == "coverage_confirmed":
             return self._coverage_problem(bindings["as_of"].toPython())

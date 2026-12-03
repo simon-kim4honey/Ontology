@@ -571,7 +571,8 @@ class FoundryService:
             raise Conflict("활성 릴리스 없음")
         row = self._release(project_id, proj["active_release_id"])
         view = impact.load_view(self._release_dir(row))
-        runner = QuestionRunner(self.core, view["graphs"]["facts.ttl"], view["evidence"], row["id"], view["coverage"])
+        runner = QuestionRunner(self.core, view["graphs"]["facts.ttl"], view["evidence"], row["id"], view["coverage"],
+                                tables=impact.source_tables(view))
         return runner.run(question_id, params)
 
     def get_evidence(self, project_id: str, release_id: str, evidence_id: str) -> dict:

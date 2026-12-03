@@ -1,14 +1,14 @@
 {
   "schema_version": "1",
   "mapping_id": "apparel-demo",
-  "version": "1",
+  "version": "2",
   "package_versions": {
-    "manufacturing-core": "0.1.0-dev"
+    "manufacturing-core": "0.2.0-dev"
   },
   "approval": {
     "state": "approved",
     "approved_by": "demo-fixture",
-    "decision_ref": "docs/IMPLEMENTATION.md §5 T0 봉제 예시 (합성, 데모 전용 승인)"
+    "decision_ref": "docs/IMPLEMENTATION.md §5 T0 봉제 예시 + 공통 코어 확장안 v0.2 결정 9(코어 0.2.0-dev, 봉제 매핑 v2 재승인, 2026-12-02). 합성, 데모 전용 승인"
   },
   "enum_tables": {},
   "columns": [
@@ -249,6 +249,166 @@
       },
       "input": {
         "header": "defect_code"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "equipment",
+        "field": "site_id"
+      },
+      "input": {
+        "header": "site_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "equipment",
+        "field": "equipment_id"
+      },
+      "input": {
+        "header": "equipment_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "equipment",
+        "field": "label"
+      },
+      "input": {
+        "header": "label"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "step_equipment",
+        "field": "site_id"
+      },
+      "input": {
+        "header": "site_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "step_equipment",
+        "field": "lot_id"
+      },
+      "input": {
+        "header": "lot_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "step_equipment",
+        "field": "step_id"
+      },
+      "input": {
+        "header": "step_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "step_equipment",
+        "field": "equipment_id"
+      },
+      "input": {
+        "header": "equipment_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "materials",
+        "field": "material_id"
+      },
+      "input": {
+        "header": "material_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "materials",
+        "field": "label"
+      },
+      "input": {
+        "header": "label"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "material_lots",
+        "field": "material_id"
+      },
+      "input": {
+        "header": "material_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "material_lots",
+        "field": "material_lot_id"
+      },
+      "input": {
+        "header": "material_lot_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "consumptions",
+        "field": "site_id"
+      },
+      "input": {
+        "header": "site_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "consumptions",
+        "field": "lot_id"
+      },
+      "input": {
+        "header": "lot_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "consumptions",
+        "field": "consumption_id"
+      },
+      "input": {
+        "header": "consumption_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "consumptions",
+        "field": "material_id"
+      },
+      "input": {
+        "header": "material_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "consumptions",
+        "field": "material_lot_id"
+      },
+      "input": {
+        "header": "material_lot_id"
       },
       "transform": "identity"
     }

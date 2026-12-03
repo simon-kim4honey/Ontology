@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
   "package_id": "manufacturing-core",
-  "version": "0.1.0-dev",
+  "version": "0.2.0-dev",
   "kind": "core",
   "files": {
     "terms": "terms.json",
@@ -10,11 +10,15 @@
       "questions/Q1.json",
       "questions/Q2.json",
       "questions/Q3.json",
-      "questions/Q4.json"
+      "questions/Q4.json",
+      "questions/Q5.json",
+      "questions/Q6.json",
+      "questions/Q7.json"
     ],
     "bindings": "bindings.json",
     "question_preconditions": {
-      "lot_exists": "questions/_lot_exists.rq"
+      "lot_exists": "questions/_lot_exists.rq",
+      "material_lot_exists": "questions/_material_lot_exists.rq"
     }
   },
   "content_sha256": null,

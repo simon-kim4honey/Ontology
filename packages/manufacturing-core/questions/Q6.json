@@ -44,7 +44,8 @@
   ],
   "empty_result": "현재 입력에 투입 기록 없음",
   "undetermined_when": [
-    "입력 로트가 활성 릴리스에 없음"
+    "입력 로트가 활성 릴리스에 없음",
+    "릴리스에 필요한 선택 표가 입력되지 않음"
   ],
   "expected_results": [
     "tests/fixtures/apparel_v02/expected/Q6_A_001.json",
@@ -57,5 +58,10 @@
   ],
   "preconditions": [
     "lot_exists"
+  ],
+  "requires_tables": [
+    "consumptions",
+    "material_lots",
+    "materials"
   ]
 }

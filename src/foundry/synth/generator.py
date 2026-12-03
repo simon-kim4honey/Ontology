@@ -1,6 +1,6 @@
 """시드·시나리오 버전 기반 합성 입력 생성기.
 
-- normal: 패키지의 T0 수기 샘플을 그대로 사용(회귀 데이터셋).
+- normal: 패키지의 기본 수기 샘플(manifest.default_sample, 없으면 t0)을 그대로 사용(회귀 데이터셋).
 - scale: 시드로 정상 데이터를 대량 생성(구조 검증·재현성용, 질의 기대값 없음).
 - variant:<name>: T0 샘플에 한 가지 결함을 주입. 어느 층에서 실패해야 하는지는 테스트가 별도로 정한다.
 """
@@ -18,10 +18,11 @@ from foundry.compiler.compile import CompileOutput
 from foundry.domain.model import Project, SourceInput
 from foundry.domain.packages import CorePackage, IndustryPackage
 
-SCENARIO_VERSION = "1"
+SCENARIO_VERSION = "2"  # v2: 코어 v0.2 선택 표(설비·자재) 포함
 VARIANTS = (
     "missing_pk", "duplicate_pk", "invalid_time", "orphan_fk", "unknown_vocabulary", "relation_reversed",
     "site_cross", "inspection_kind_typo", "evidence_removed", "demo_in_customer_mode",
+    "unknown_material_lot", "foreign_site_equipment", "consumption_swapped",
 )
 
 
@@ -36,7 +37,7 @@ class Scenario:
     key_namespace: str
     mapping: dict
     coverage: dict | None
-    regression_dataset: str | None
+    regression_dataset: str | list[str] | None
     tamper: Callable[[CompileOutput], None] | None = None
     notes: list[str] = field(default_factory=list)
 
@@ -69,9 +70,11 @@ def generate(pkg: IndustryPackage, core: CorePackage, scenario: str, seed: int =
         tables, headers = _scale(pkg, core, rng, size)
         return Scenario(sid, seed, project, tables, headers, pkg.manifest["origin"], f"{pkg.package_id}-scale",
                         copy.deepcopy(pkg.mapping), None, None)
-    tables, headers = _read_sample(pkg, "t0")
-    sc = Scenario(sid, seed, project, tables, headers, pkg.manifest["origin"], pkg.sample_key_namespace("t0"),
-                  copy.deepcopy(pkg.mapping), pkg.coverage("t0"), f"{pkg.package_id}/t0")
+    sample = pkg.manifest.get("default_sample", "t0")
+    tables, headers = _read_sample(pkg, sample)
+    regression = pkg.manifest["samples"][sample].get("regression_datasets", f"{pkg.package_id}/{sample}")
+    sc = Scenario(sid, seed, project, tables, headers, pkg.manifest["origin"], pkg.sample_key_namespace(sample),
+                  copy.deepcopy(pkg.mapping), pkg.coverage(sample), regression)
     if scenario == "normal":
         return sc
     if not scenario.startswith("variant:") or scenario[8:] not in VARIANTS:
@@ -84,10 +87,15 @@ def _scale(pkg: IndustryPackage, core: CorePackage, rng: random.Random, size: in
     gen = pkg.generator
     start = datetime.fromisoformat(gen["start"]).astimezone(timezone.utc)
     iso = lambda d: d.strftime("%Y-%m-%dT%H:%M:%SZ")  # noqa: E731
-    t = {name: [] for name in ("products", "sites", "lots", "steps", "inspections", "defects")}
+    t = {tb["name"]: [] for tb in core.constraints["tables"]}
     t["products"] = [dict(p) for p in gen["products"]]
     t["sites"] = [dict(s) for s in gen["sites"]]
     counters = {s["site_id"]: 0 for s in gen["sites"]}
+    t["equipment"] = [{k: e[k] for k in ("site_id", "equipment_id", "label")} for e in gen.get("equipment", [])]
+    by_code = {(e["site_id"], e["step_code"]): e["equipment_id"] for e in gen.get("equipment", [])}
+    t["materials"] = [{"material_id": m["material_id"], "label": m["label"]} for m in gen.get("materials", [])]
+    t["material_lots"] = [{"material_id": m["material_id"], "material_lot_id": f"{m['lot_prefix']}-{1001 + i}"}
+                          for m in gen.get("materials", []) for i in range(gen.get("material_lots_per_material", 0))]
     for i in range(size):
         site = rng.choice(gen["sites"])["site_id"]
         counters[site] += 1
@@ -101,6 +109,15 @@ def _scale(pkg: IndustryPackage, core: CorePackage, rng: random.Random, size: in
             t["steps"].append({"site_id": site, "lot_id": lot, "step_id": f"S{s + 1}",
                                "step_code": gen["step_codes"][s],
                                "started_at": iso(produced - timedelta(hours=n_steps - s))})
+            eq = by_code.get((site, gen["step_codes"][s]))
+            if eq and rng.random() < gen.get("equipment_recorded_ratio", 1.0):  # 일부 공정은 설비 기록 없음
+                t["step_equipment"].append({"site_id": site, "lot_id": lot, "step_id": f"S{s + 1}", "equipment_id": eq})
+        if t["material_lots"]:
+            picks = rng.sample(t["materials"], rng.randint(1, len(t["materials"])))
+            for c, mat in enumerate(sorted(picks, key=lambda m: m["material_id"])):
+                ml = rng.choice([x for x in t["material_lots"] if x["material_id"] == mat["material_id"]])
+                t["consumptions"].append({"site_id": site, "lot_id": lot, "consumption_id": f"C{c + 1}",
+                                          "material_id": ml["material_id"], "material_lot_id": ml["material_lot_id"]})
         if rng.random() < 0.7:
             t["inspections"].append({"site_id": site, "lot_id": lot, "inspection_id": "I1",
                                      "kind": gen["inspection_kind"], "inspected_at": iso(produced + timedelta(minutes=30))})
@@ -186,9 +203,30 @@ def _demo_in_customer_mode(sc: Scenario, rng: random.Random) -> None:
     sc.notes.append("합성 입력을 customer 프로젝트에 투입")
 
 
+def _unknown_material_lot(sc: Scenario, rng: random.Random) -> None:
+    row = rng.choice(sc.tables["consumptions"])
+    row["material_lot_id"] = "R-9999"
+    sc.notes.append(f"consumptions {row['site_id']}/{row['lot_id']}/{row['consumption_id']} → 없는 자재 로트 R-9999")
+
+
+def _foreign_site_equipment(sc: Scenario, rng: random.Random) -> None:
+    sc.tables["equipment"].append({"site_id": "B", "equipment_id": "B-CUT-01", "label": "B 재단기"})
+    row = rng.choice(sc.tables["step_equipment"])
+    row["equipment_id"] = "B-CUT-01"  # 공장 A의 공정이 공장 B의 설비를 쓰는 기록
+    sc.notes.append(f"step_equipment {row['site_id']}/{row['lot_id']}/{row['step_id']} → 다른 공장 설비 B-CUT-01")
+
+
+def _consumption_swapped(sc: Scenario, rng: random.Random) -> None:
+    row = next(r for r in sc.tables["consumptions"] if (r["site_id"], r["lot_id"]) == ("A", "002"))
+    row["material_id"], row["material_lot_id"] = "M-THR", "T-55"
+    sc.notes.append("A/002 투입 자재 로트 R-1001 → T-55 (구조상 유효)")
+
+
 _VARIANT_FNS = {
     "missing_pk": _missing_pk, "duplicate_pk": _duplicate_pk, "invalid_time": _invalid_time,
     "orphan_fk": _orphan_fk, "unknown_vocabulary": _unknown_vocabulary, "relation_reversed": _relation_reversed,
     "site_cross": _site_cross, "inspection_kind_typo": _inspection_kind_typo,
     "evidence_removed": _evidence_removed, "demo_in_customer_mode": _demo_in_customer_mode,
+    "unknown_material_lot": _unknown_material_lot, "foreign_site_equipment": _foreign_site_equipment,
+    "consumption_swapped": _consumption_swapped,
 }

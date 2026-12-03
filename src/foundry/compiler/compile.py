@@ -159,9 +159,13 @@ def _build_facts(project: Project, assets: list[ParsedTable], mapped: dict[str, 
     omitted: list[dict] = []
     mapping_ref = {"id": mapping["mapping_id"], "version": mapping["version"]}
 
+    links = {link["table"]: link for link in core.bindings.get("links", [])}
     for a in sorted(assets, key=lambda x: (x.logical_table, x.key_namespace, x.asset_id)):
         b = core.binding(a.logical_table)
         if b is None:
+            if a.logical_table in links:
+                _link_facts(g, ns, evidence, project, a, mapped[a.asset_id], links[a.logical_table], mapping_ref,
+                            source_headers(mapping, a.logical_table), data_base)
             continue
         headers = source_headers(mapping, a.logical_table)
         ext_headers = extension_headers(mapping, a.logical_table)
@@ -206,3 +210,24 @@ def _build_facts(project: Project, assets: list[ParsedTable], mapped: dict[str, 
     evidence.sort(key=lambda e: (e["subject"], e["predicate"], e["object"], e["id"]))
     omitted.sort(key=lambda x: (x["subject"], x["property"]))
     return g, evidence, {"omitted_values": omitted}
+
+
+def _link_facts(g: Graph, ns, evidence: list[dict], project: Project, a: ParsedTable, records: list[MappedRecord],
+                link: dict, mapping_ref: dict, headers: dict[str, str], data_base: str) -> None:
+    """연결 표: 클래스를 만들지 않고 (주어 표의 개체) —속성→ (목적 표의 개체) 관계 하나만 만든다.
+    두 끝점은 같은 키 공간의 기존 개체이며(FK 검사 통과), 근거는 연결 표의 레코드다."""
+    p = ns[link["property"]]
+    for r in records:
+        s = entity_iri(data_base, project.mode, project.project_id, a.key_namespace, link["subject_table"],
+                       [r.values[f] for f in link["subject_fields"]])
+        o = entity_iri(data_base, project.mode, project.project_id, a.key_namespace, link["object_table"],
+                       [r.values[f] for f in link["object_fields"]])
+        g.add((s, p, o))
+        evidence.append({
+            "id": evidence_id(s, p, o, a.sha256, r.record_index),
+            "subject": str(s), "predicate": str(p), "object": o.n3(),
+            "asset_id": a.asset_id, "content_sha256": a.sha256, "logical_table": a.logical_table,
+            "locator": {"record_index": r.record_index,
+                        "columns": [headers[f] for f in dict.fromkeys(link["subject_fields"] + link["object_fields"])]},
+            "basis": "source_observed", "mapping": mapping_ref,
+        })

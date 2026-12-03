@@ -47,7 +47,8 @@
   ],
   "empty_result": "현재 입력에 이 자재 로트의 투입 기록 없음",
   "undetermined_when": [
-    "입력 자재 로트가 활성 릴리스에 없음"
+    "입력 자재 로트가 활성 릴리스에 없음",
+    "릴리스에 필요한 선택 표가 입력되지 않음"
   ],
   "expected_results": [
     "tests/fixtures/apparel_v02/expected/Q7_R1001.json",
@@ -60,5 +61,10 @@
   ],
   "preconditions": [
     "material_lot_exists"
+  ],
+  "requires_tables": [
+    "consumptions",
+    "material_lots",
+    "materials"
   ]
 }

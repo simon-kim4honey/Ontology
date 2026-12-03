@@ -64,7 +64,8 @@ def cmd_question(args) -> int:
     cov_path = Path(args.run_dir) / "coverage.json"
     coverage = json.loads(cov_path.read_text(encoding="utf-8")) if cov_path.exists() else None
     runner = QuestionRunner(core, bundle["graphs"]["facts.ttl"], bundle["evidence"],
-                            bundle["manifest"]["run_id"], coverage)
+                            bundle["manifest"]["run_id"], coverage,
+                            tables={s["logical_table"] for s in bundle["manifest"]["sources"]})
     params = dict(p.split("=", 1) for p in args.params)
     try:
         _print(runner.run(args.question_id, params))

@@ -37,7 +37,7 @@
       "regression_dataset": "apparel-demo/t0"
     },
     "v02": {
-      "note": "코어 v0.2(설비·자재) 시연용 합성 샘플. t0 표 6개는 그대로 두고 v0.2 선택 표 5개만 더했다. 행과 독립 정답은 공통 코어 확장안 v0.2 문서에서 사용자 승인(2026-12-02). 실행 연결은 C2.",
+      "note": "코어 v0.2(설비·자재) 합성 샘플. t0 표 6개 파일을 그대로 쓰고 v0.2 선택 표 5개만 더했다(행·정답: 공통 코어 확장안 v0.2 승인 2026-12-02). 공통 표가 t0과 같으므로 Q1~Q4는 t0 독립 정답으로, Q5~Q7은 v02 독립 정답으로 회귀한다.",
       "key_namespace": "apparel-demo-t0",
       "tables": {
         "products": "samples/t0/products.csv",
@@ -52,11 +52,16 @@
         "material_lots": "samples/v02/material_lots.csv",
         "consumptions": "samples/v02/consumptions.csv"
       },
-      "coverage": "samples/t0/coverage.json"
+      "coverage": "samples/t0/coverage.json",
+      "regression_datasets": [
+        "apparel-demo/t0",
+        "apparel-demo/v02"
+      ]
     }
   },
   "content_sha256": null,
   "mapping": "mappings/apparel-demo.json",
   "generator": "generator.json",
-  "proposal_fixture": "proposals/offline-fixture.json"
+  "proposal_fixture": "proposals/offline-fixture.json",
+  "default_sample": "v02"
 }
