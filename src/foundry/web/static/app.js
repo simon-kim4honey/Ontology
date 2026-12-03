@@ -148,10 +148,25 @@ async function loadSample() {
 }
 
 // --- 2. 매핑 확인·검증 ---------------------------------------------------------------
+// 검증·AI 후보에 쓸 원천: 한 키 공간(업종 샘플 하나)만 쓴다. 다른 업종 샘플이 같은 프로젝트에 올라가 있어도
+// 섞지 않는다(섞이면 매핑에 없는 열 때문에 막힌다). 데모는 고른 샘플의 키 공간, 없으면 마지막으로 올린 키 공간.
+function activeNamespace() {
+  const s = sample();
+  if (s && state.sources.some((x) => x.key_namespace === s.key_namespace)) return s.key_namespace;
+  return state.sources.length ? state.sources[state.sources.length - 1].key_namespace : null;
+}
+
 function latestSources() {
+  const ns = activeNamespace();
   const latest = new Map();
-  for (const s of state.sources) latest.set(`${s.logical_table}@${s.key_namespace}`, s.id);
+  for (const s of state.sources) if (s.key_namespace === ns) latest.set(s.logical_table, s.id);
   return [...latest.values()];
+}
+
+function skippedNote() {
+  const ns = activeNamespace();
+  const other = new Set(state.sources.filter((s) => s.key_namespace !== ns).map((s) => s.key_namespace));
+  return other.size ? `다른 데이터 묶음(${[...other].join(", ")})은 이번 검증에서 뺐어요. 섞으면 매핑이 맞지 않아요.` : null;
 }
 
 function versions() {
@@ -221,6 +236,8 @@ async function compileRun() {
       el("div", { class: "where" }, [say("layers", i.layer), where(i)].filter(Boolean).join(" · ")),
       el("div", { class: "code" }, `코드 ${i.code}`)));
   }
+  const note = skippedNote();
+  if (note) box.append(el("p", { class: "notice warn-box", "data-section": "skipped" }, note));
   $("run-result").replaceChildren(box);
   await loadReleases(); markSteps();
 }
