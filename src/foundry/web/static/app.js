@@ -86,7 +86,7 @@ async function loadProjects(selectId) {
 
 function markSteps() {
   const done = { upload: state.sources.length > 0, review: state.releases.length > 0,
-    releases: Boolean(state.project && state.project.active_release_id), query: false };
+    releases: Boolean(state.project && state.project.active_release_id), query: false, graph: false };
   for (const b of document.querySelectorAll(".steps button")) b.classList.toggle("done", done[b.dataset.tab]);
 }
 
@@ -316,9 +316,12 @@ async function runQuestion() {
   $("evidence").replaceChildren();
 }
 
-async function showEvidence(release, id) {
+async function showEvidence(release, id, target = "evidence") {
   const e = await api("GET", `/projects/${state.project.id}/releases/${release}/evidence/${id}`);
-  $("evidence").replaceChildren(el("div", { class: "card" }, el("h3", {}, "이 답의 근거"),
+  const box = $(target);
+  const keep = target === "evidence" ? [] : [...box.children].filter((c) => c.dataset.section === "node");
+  box.replaceChildren(...keep, el("div", { class: "card", "data-section": "evidence" },
+    el("h3", {}, target === "evidence" ? "이 답의 근거" : "근거"),
     el("dl", {},
       el("dt", {}, "어떤 사실"), el("dd", { class: "mono" }, `${e.subject} ${e.predicate} ${e.object}`),
       el("dt", {}, "어디서 왔나요"), el("dd", {}, `${e.logical_table} 표 · ${e.locator.record_index}번째 행 (${e.asset_id})`),
@@ -329,10 +332,111 @@ async function showEvidence(release, id) {
       el("dt", {}, "근거 번호"), el("dd", { class: "mono" }, e.id))));
 }
 
+// --- 관계 그림·옵시디언 내보내기 ---------------------------------------------------------
+const SVG_NS = "http://www.w3.org/2000/svg";
+function svg(tag, attrs = {}, text) {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+async function loadTrace() {
+  $("trace").replaceChildren(); $("trace-evidence").replaceChildren();
+  if (!state.project || !state.project.active_release_id) {
+    fill($("trace-focus"), []);
+    $("trace-note").textContent = "아직 배포된 버전이 없어요. 3단계에서 배포하면 그림을 볼 수 있어요.";
+    $("export-obsidian").disabled = true;
+    return;
+  }
+  $("export-obsidian").disabled = false;
+  const list = await api("GET", `/projects/${state.project.id}/trace`);
+  const keep = $("trace-focus").value;
+  fill($("trace-focus"), list.focus.map((f) => [f.iri, f.title]), keep);
+  $("trace-note").textContent = list.focus.length ? `${list.release_id} 버전 기준이에요.` : "그릴 로트가 없어요.";
+  if (list.focus.length) await drawTrace($("trace-focus").value);
+}
+
+async function drawTrace(focus) {
+  const t = await api("GET", `/projects/${state.project.id}/trace?focus=${encodeURIComponent(focus)}`);
+  const W = 220, H = 52, GX = 350, GY = 72, pos = {};
+  const cols = {};
+  for (const n of t.nodes) (cols[n.depth] = cols[n.depth] || []).push(n);
+  const rows = Math.max(...Object.values(cols).map((c) => c.length));
+  for (const [d, members] of Object.entries(cols)) {
+    const top = ((rows - members.length) * GY) / 2;
+    members.forEach((n, i) => { pos[n.id] = { x: 12 + Number(d) * GX, y: 12 + top + i * GY }; });
+  }
+  const width = 24 + (Object.keys(cols).length - 1) * GX + W, height = 24 + (rows - 1) * GY + H;
+  const root = svg("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": `${t.title} 추적 경로` });
+  const marker = svg("marker", { id: "trace-arrow", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 6, markerHeight: 6,
+    orient: "auto-start-reverse" });
+  marker.append(svg("path", { d: "M0 0L10 5L0 10z", class: "arrow" }));
+  const defs = svg("defs"); defs.append(marker); root.append(defs);
+  const usedLabel = {};
+  for (const e of t.edges) {
+    const a = pos[e.from], b = pos[e.to];
+    let d, lx, ly;
+    if (a.x === b.x) {  // 같은 열: 오른쪽으로 돌아가는 곡선
+      const x = a.x + W, bend = x + 36;
+      d = `M${x} ${a.y + H / 2}C${bend} ${a.y + H / 2} ${bend} ${b.y + H / 2} ${x} ${b.y + H / 2}`;
+      lx = bend + 2; ly = (a.y + b.y) / 2 + H / 2;
+    } else {
+      const [l, r, rev] = a.x < b.x ? [a, b, false] : [b, a, true];
+      const x1 = l.x + W, x2 = r.x, y1 = l.y + H / 2, y2 = r.y + H / 2, mx = (x1 + x2) / 2;
+      d = rev ? `M${x2} ${y2}C${mx} ${y2} ${mx} ${y1} ${x1} ${y1}` : `M${x1} ${y1}C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`;
+      // 이름표는 오른쪽 상자 바로 앞에 둔다(한 상자에서 여러 갈래로 퍼져도 줄마다 따로 놓인다)
+      [lx, ly] = [x2 - 6, y2 - 6];
+    }
+    root.append(svg("path", { d, class: "edge", "marker-end": "url(#trace-arrow)", "data-predicate": e.predicate }));
+    const slot = `${lx},${ly}`;  // 같은 자리에 이름표가 겹치면 위로 한 줄씩 올린다
+    ly -= 12 * (usedLabel[slot] || 0); usedLabel[slot] = (usedLabel[slot] || 0) + 1;
+    root.append(svg("text", { x: lx, y: ly, class: "edge-label", "text-anchor": a.x === b.x ? "start" : "end" }, e.label));
+  }
+  for (const n of t.nodes) {
+    const p = pos[n.id];
+    const g = svg("g", { class: n.depth === 0 ? "node focus" : "node", tabindex: 0, "data-iri": n.iri });
+    g.append(svg("rect", { x: p.x, y: p.y, width: W, height: H, rx: 10 }));
+    g.append(svg("text", { x: p.x + 12, y: p.y + 20, class: "kind" }, n.class_label));
+    const name = n.title.startsWith(n.class_label) ? n.title.slice(n.class_label.length).trim() : n.title;
+    g.append(svg("text", { x: p.x + 12, y: p.y + 40, class: "name" }, name.length > 24 ? `${name.slice(0, 23)}…` : name));
+    g.append(svg("title", {}, n.title));
+    const open = () => showNode(t, n);
+    g.addEventListener("click", open);
+    g.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); open(); } });
+    root.append(g);
+  }
+  $("trace").replaceChildren(root);
+  $("trace-note").textContent = `${t.release_id} 버전 기준 · 개체 ${t.nodes.length}개, 관계 ${t.edges.length}개` +
+    (t.omitted ? ` · 관계가 많아 ${t.omitted}개는 그림에서 뺐어요` : "");
+}
+
+function showNode(t, n) {
+  $("trace-evidence").replaceChildren(el("div", { class: "card", "data-section": "node" },
+    el("h3", {}, n.title),
+    el("p", { class: "muted" }, "이 개체에 대한 사실의 근거예요. 번호를 누르면 원천 행을 보여 줘요."),
+    el("div", { class: "inline" }, n.evidence_ids.map((id) =>
+      el("button", { class: "link", onclick: () => guard(() => showEvidence(t.release_id, id, "trace-evidence")) }, id)))));
+}
+
+async function exportObsidian() {
+  const res = await fetch(`/projects/${state.project.id}/export/obsidian`, { headers: { "X-Foundry-Client": "ui" } });
+  if (!res.ok) {
+    const data = await res.json();
+    throw new Error(say("errors", data.code, data.message));
+  }
+  const url = URL.createObjectURL(await res.blob());
+  const a = el("a", { href: url, download: `${state.project.id}-${state.project.active_release_id}-obsidian.zip` });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  toast("옵시디언 파일을 받았어요. 압축을 풀어 볼트로 여세요");
+}
+
 // --- 시작 ---------------------------------------------------------------------
 function selectTab(name) {
   for (const b of document.querySelectorAll(".steps button")) b.setAttribute("aria-selected", String(b.dataset.tab === name));
   for (const s of document.querySelectorAll(".tab")) s.hidden = s.id !== `tab-${name}`;
+  if (name === "graph") guard(loadTrace);
 }
 
 async function init() {
@@ -365,6 +469,8 @@ async function init() {
   $("propose").addEventListener("click", () => guard(propose));
   $("compile").addEventListener("click", () => guard(compileRun));
   $("query-form").addEventListener("submit", (ev) => { ev.preventDefault(); guard(runQuestion); });
+  $("trace-focus").addEventListener("change", () => guard(() => drawTrace($("trace-focus").value)));
+  $("export-obsidian").addEventListener("click", () => guard(exportObsidian));
 }
 
 guard(init);

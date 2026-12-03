@@ -63,6 +63,8 @@ class App:
             ("POST", rf"/projects/{ID}/questions/{ID}/run", self.run_question),
             ("GET", rf"/projects/{ID}/releases/{ID}/evidence/{ID}",
              lambda m, q, b: self.svc.get_evidence(m[0], m[1], m[2])),
+            ("GET", rf"/projects/{ID}/trace", self.trace),
+            ("GET", rf"/projects/{ID}/export/obsidian", self.obsidian_export),
         ]
 
     # --- 공통 검증 ---------------------------------------------------------------
@@ -207,6 +209,19 @@ class App:
     def run_question(self, m, q, b):
         body = self.fields(b, {"params": dict})
         return self.svc.run_question(m[0], m[1], body["params"])
+
+    # --- 관계 그림·옵시디언 내보내기(V1, 활성 릴리스만 읽음) -------------------------
+    def trace(self, m, q, b):
+        unknown = set(q) - {"focus"}
+        if unknown:
+            raise Invalid("알 수 없는 쿼리 매개변수", {"params": sorted(unknown)})
+        return self.svc.trace(m[0], q.get("focus", [None])[0])
+
+    def obsidian_export(self, m, q, b):
+        if q:
+            raise Invalid("알 수 없는 쿼리 매개변수", {"params": sorted(q)})
+        _, data = self.svc.obsidian_export(m[0])
+        return HTTPStatus.OK, ("application/zip", data)
 
     # --- 분기 ---------------------------------------------------------------------
     def dispatch(self, method: str, path: str, query: dict, body: object):

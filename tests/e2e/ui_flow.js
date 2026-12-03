@@ -1,15 +1,18 @@
-// T3 로컬 화면 시연 흐름: 업로드 → 매핑 검토(후보 승인) → 컴파일 → 릴리스 비교·활성화 → 질의·출처.
+// T3 로컬 화면 시연 흐름: 업로드 → 매핑 검토(후보 승인) → 컴파일 → 릴리스 비교·활성화 → 질의·출처
+// → (V1) 관계 그림·근거 → 옵시디언 파일 받기.
 // 사용: node tests/e2e/ui_flow.js <서버 URL> <업종 패키지> <확장 샘플|-> <질문> <입력 JSON> [스크린샷 폴더]
 //   확장 샘플: 후보 제안 전에 추가로 올릴 샘플(매니페스트 review_demo.extension_sample). '-'면 기본 샘플만 쓴다.
 // 결과는 마지막 줄에 JSON으로 출력한다. 외부 네트워크를 쓰지 않는다.
 const { chromium } = require("playwright");
+const crypto = require("crypto");
+const fs = require("fs");
 
 (async () => {
   const [url, industry, extSample, question, inputsJson, shots] = process.argv.slice(2);
   const inputs = JSON.parse(inputsJson);
   const errors = [];
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: shots ? 2 : 1 });
+  const page = await browser.newPage({ acceptDownloads: true, viewport: { width: 1280, height: 900 }, deviceScaleFactor: shots ? 2 : 1 });
   page.on("pageerror", (e) => errors.push(String(e)));
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
   const shot = async (name) => { if (shots) await page.screenshot({ path: `${shots}/${industry}-${name}.png`, fullPage: true }); };
@@ -83,6 +86,20 @@ const { chromium } = require("playwright");
     await page.waitForSelector("#evidence .card");
     out.evidence = await page.innerText("#evidence .card");
     await shot("4-query");
+
+    await page.click("button[data-tab=graph]");
+    await page.waitForSelector("#trace svg .node.focus");
+    out.trace_nodes = await page.locator("#trace svg .node").count();
+    out.trace_edges = await page.locator("#trace svg path.edge").count();
+    out.trace_focus = await page.inputValue("#trace-focus");
+    await page.locator("#trace svg .node.focus").click();
+    await page.locator("#trace-evidence button.link").first().click();
+    await page.waitForSelector("#trace-evidence [data-section=evidence]");
+    out.trace_evidence = await page.innerText("#trace-evidence [data-section=evidence]");
+    await shot("5-graph");
+    const [download] = await Promise.all([page.waitForEvent("download"), page.click("#export-obsidian")]);
+    out.download_name = download.suggestedFilename();
+    out.download_sha256 = crypto.createHash("sha256").update(fs.readFileSync(await download.path())).digest("hex");
   } catch (e) {
     out.failure = String(e);
   }
