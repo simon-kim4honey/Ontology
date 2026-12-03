@@ -23,7 +23,8 @@ from rdflib import RDF, Graph, Literal, URIRef
 from foundry.compiler.emit import vocab
 from foundry.domain.packages import CorePackage
 
-FOCUS_CLASS = "ProductionLot"  # 공통 코어 클래스. 추적 경로 그림의 출발점
+LOT_CLASS = "ProductionLot"
+FOCUS_CLASSES = ("ProductionLot", "SerializedUnit")  # 공통 코어 클래스. 추적 경로 그림의 출발점(D2: 일련번호 단위)
 MAX_TRACE_NODES = 60
 MAX_TRACE_DEPTH = 4
 FORBIDDEN_NAME_CHARS = set('*"\\/<>:|?#^[]')
@@ -64,9 +65,12 @@ class VaultModel:
                  extension: dict | None = None):
         self.core, self.facts, self.data_base = core, facts, data_base
         ns = vocab(core)
-        self.focus_class = ns[FOCUS_CLASS]
+        self.lot_class = str(ns[LOT_CLASS])
+        self.focus_classes = {str(ns[c]) for c in FOCUS_CLASSES}
         self.class_labels = {str(ns[c["name"]]): c["label_ko"] for c in core.terms["classes"]}
-        self.pred_labels: dict[str, str] = {}
+        # D2: 공통 관계는 코어의 한글 이름(label_ko)으로 보여 준다. IRI·속성 이름은 그대로다
+        self.pred_labels: dict[str, str] = {str(ns[p["name"]]): p["label_ko"] for p in core.terms["object_properties"]
+                                            if p.get("label_ko")}
         if extension:
             ens = extension["namespace"]
             self.class_labels.update({ens + c["name"]: c["label_ko"] for c in extension.get("classes", [])})
@@ -138,18 +142,23 @@ class VaultModel:
 
     # --- 추적 경로 ---------------------------------------------------------------
     def focus_entities(self) -> list[str]:
-        return sorted((iri for iri, t in self.types.items() if str(self.focus_class) in t), key=lambda i: self.name[i])
+        return sorted((iri for iri, t in self.types.items() if self.focus_classes & set(t)),
+                      key=lambda i: (self.types[i][0] != self.lot_class, self.name[i]))
 
     def trace(self, focus: str) -> dict:
-        """출발 개체(생산 로트)에서 관계를 따라간 추적 경로.
+        """출발 개체(생산 로트 또는 일련번호 단위)에서 관계를 따라간 추적 경로.
 
         - 출발점과 '이 개체를 가리키는' 쪽(공정 실행·검사·투입·불량 같은 기록)으로 들어간 노드는 양방향으로 넓힌다.
         - '이 개체가 가리키는' 쪽(품목·공장·설비·자재 로트 같은 참조 대상)으로 간 노드는 가리키는 방향으로만 넓힌다.
           참조 대상을 거꾸로 넓히면 같은 공장의 다른 로트 같은 형제 기록이 섞이기 때문이다.
-        - 다른 출발 클래스 개체(다른 로트)로는 들어가지 않는다. 깊이·노드 수 상한을 넘으면 잘린 수를 알려 준다.
+        - 생산 로트는 기록의 중심이라 어디서 닿든 양방향으로 넓히되, 그림에는 로트를 하나만 둔다(다른 로트는 빼기).
+        - 출발 클래스와 같은 개체가 출발점이 아닌 노드를 가리키면 따라가지 않는다(같은 로트의 다른 일련번호 같은 형제).
+        - 깊이·노드 수 상한을 넘으면 잘린 수를 알려 준다.
         """
-        if focus not in self.types or str(self.focus_class) not in self.types[focus]:
+        if focus not in self.types or not self.focus_classes & set(self.types[focus]):
             raise KeyError(focus)
+        focus_class = self.types[focus][0]
+        lots = 1 if self.lot_class in self.types[focus] else 0
         depth, mode = {focus: 0}, {focus: "both"}
         frontier, order = [focus], [focus]
         skipped: set[str] = set()
@@ -160,13 +169,19 @@ class VaultModel:
                     continue
                 steps = [(o, "ref") for _, o in self.out_edges.get(n, [])]
                 if mode[n] == "both":
-                    steps += [(s, "both") for _, s in self.in_edges.get(n, [])]
+                    steps += [(s, "both") for _, s in self.in_edges.get(n, [])
+                              if n == focus or s not in self.types or focus_class not in self.types[s]]
                 for m, how in steps:
-                    if m in depth or m not in self.types or str(self.focus_class) in self.types[m]:
+                    if m in depth or m not in self.types:
+                        continue
+                    is_lot = self.lot_class in self.types[m]
+                    if is_lot and lots:
                         continue
                     if len(order) >= MAX_TRACE_NODES:
                         skipped.add(m)
                         continue
+                    if is_lot:
+                        lots, how = 1, "both"
                     depth[m], mode[m] = depth[n] + 1, how
                     order.append(m)
                     nxt.append(m)

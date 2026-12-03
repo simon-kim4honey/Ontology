@@ -102,6 +102,7 @@ class App:
                         "note": s.get("note", ""), "has_coverage": bool(s.get("coverage"))}
                        for name, s in pkg.manifest["samples"].items()]
             inds.append({"id": pid, "version": pkg.manifest["version"], "project_mode": pkg.manifest["project_mode"],
+                         "security_level": pkg.manifest.get("security_level", "standard"),
                          "origin": pkg.manifest["origin"], "disclaimer": pkg.manifest.get("disclaimer", ""),
                          "default_sample": pkg.manifest.get("default_sample"), "samples": samples,
                          "mapping": {"id": pkg.mapping["mapping_id"], "version": pkg.mapping["version"],
@@ -119,8 +120,9 @@ class App:
 
     # --- 프로젝트·원천 ----------------------------------------------------------------
     def create_project(self, m, q, b):
-        body = self.fields(b, {"name": str, "mode": str})
-        return HTTPStatus.CREATED, self.svc.create_project(body["name"], body["mode"])
+        body = self.fields(b, {"name": str, "mode": str}, {"security_level": str})
+        return HTTPStatus.CREATED, self.svc.create_project(body["name"], body["mode"],
+                                                           body.get("security_level", "standard"))
 
     def upload_source(self, project_id: str, query: dict, data: bytes):
         def one(name: str) -> str:
@@ -220,7 +222,7 @@ class App:
     def obsidian_export(self, m, q, b):
         if q:
             raise Invalid("알 수 없는 쿼리 매개변수", {"params": sorted(q)})
-        _, data = self.svc.obsidian_export(m[0])
+        _, data = self.svc.obsidian_export(m[0], self.actor)
         return HTTPStatus.OK, ("application/zip", data)
 
     # --- 분기 ---------------------------------------------------------------------
