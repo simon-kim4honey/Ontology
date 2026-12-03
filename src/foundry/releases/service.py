@@ -129,7 +129,7 @@ class FoundryService:
         self.reviewers = reviewers if reviewers is not None else {DEV_ACTOR}
         self.approvers = approvers if approvers is not None else {DEV_ACTOR}
         self.root.mkdir(parents=True, exist_ok=True)
-        self.db = sqlite3.connect(self.root / "foundry.sqlite3", isolation_level=None)
+        self.db = sqlite3.connect(self.root / "foundry.sqlite3", isolation_level=None, check_same_thread=False)
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
 
@@ -164,6 +164,29 @@ class FoundryService:
             self.db.execute("INSERT INTO project(id, name, mode, active_release_id, created_at) VALUES (?,?,?,?,?)",
                             (pid, name, mode, None, self.clock()))
         return self.get_project(pid)
+
+    def list_projects(self) -> list[dict]:
+        return [self.get_project(r["id"]) for r in self.db.execute("SELECT id FROM project ORDER BY created_at, id")]
+
+    def list_sources(self, project_id: str) -> list[dict]:
+        self._project(project_id)
+        return [{"id": r["id"], "logical_table": r["logical_table"], "key_namespace": r["key_namespace"],
+                 "origin": r["origin"], "sha256": r["sha256"]}
+                for r in self.db.execute("SELECT * FROM source_asset WHERE project_id=? ORDER BY rowid", (project_id,))]
+
+    def list_proposals(self, project_id: str, run_id: str | None = None) -> list[dict]:
+        self._project(project_id)
+        sql = "SELECT DISTINCT id FROM proposal WHERE project_id=?" + (" AND run_id=?" if run_id else "")
+        ids = [r["id"] for r in self.db.execute(sql, (project_id, run_id) if run_id else (project_id,))]
+        return [self.get_proposal(project_id, i) for i in sorted(ids, key=lambda x: int(x.split("-")[-1]))]
+
+    def list_releases(self, project_id: str) -> list[dict]:
+        proj = self._project(project_id)
+        out = []
+        for r in self.db.execute("SELECT * FROM release WHERE project_id=? ORDER BY rowid", (project_id,)):
+            out.append({"id": r["id"], "run_id": r["run_id"], "parent_id": r["parent_id"],
+                        "approval_state": r["approval_state"], "active": r["id"] == proj["active_release_id"]})
+        return out
 
     def get_project(self, project_id: str) -> dict:
         r = self._project(project_id)
@@ -410,7 +433,8 @@ class FoundryService:
 
     def compile(self, project_id: str, source_ids: list[str], base_mapping: dict,
                 proposal_revisions: list[tuple[str, int]], *, coverage: dict | None = None,
-                regression_dataset: str | None = None, extra_packages: list[dict] | None = None) -> dict:
+                regression_dataset: str | list[str] | None = None, extra_packages: list[dict] | None = None,
+                expectation_files: list | None = None) -> dict:
         """intent=compile: 원천 ID·승인 후보 리비전으로 스냅샷을 고정해 검증한다. validated면 대기 릴리스를 만든다."""
         proj = self._project(project_id)
         project = Project(project_id, proj["mode"])
@@ -456,7 +480,7 @@ class FoundryService:
             result = run_pipeline(project, sources, mapping, self.core, coverage=coverage,
                                   regression_dataset=regression_dataset, data_base=self.data_base,
                                   extra_packages=extra_packages, extension=extension,
-                                  approval_issues=approval_issues)
+                                  approval_issues=approval_issues, expectation_files=expectation_files)
             run_dir = write_run(result, self.root / "bundles", self.core, coverage, extra_packages,
                                 parent_release_id=parent, proposal_stage=sorted(stages.values(),
                                                                                 key=lambda s: s["run_id"]) or None,

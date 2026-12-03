@@ -1,0 +1,423 @@
+{
+  "schema_version": "1",
+  "mapping_id": "metal-demo",
+  "version": "1",
+  "package_versions": {
+    "manufacturing-core": "0.2.0-dev"
+  },
+  "approval": {
+    "state": "approved",
+    "approved_by": "demo-fixture",
+    "decision_ref": "T3 금속 데모(합성, 데모 전용 승인). MES 스타일 헤더를 공통 논리 필드로 옮긴다"
+  },
+  "enum_tables": {
+    "yn_policy": {
+      "Y": "true",
+      "N": "false",
+      "?": "unknown"
+    }
+  },
+  "columns": [
+    {
+      "target": {
+        "table": "products",
+        "field": "product_id"
+      },
+      "input": {
+        "header": "ITEM_CD"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "products",
+        "field": "label"
+      },
+      "input": {
+        "header": "ITEM_NM"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "sites",
+        "field": "site_id"
+      },
+      "input": {
+        "header": "PLANT_CD"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "sites",
+        "field": "label"
+      },
+      "input": {
+        "header": "PLANT_NM"
+      },
+      "transform": "trim"
+    },
+    {
+      "target": {
+        "table": "lots",
+        "field": "site_id"
+      },
+      "input": {
+        "header": "PLANT_CD"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "lots",
+        "field": "lot_id"
+      },
+      "input": {
+        "header": "LOT_NO"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "lots",
+        "field": "product_id"
+      },
+      "input": {
+        "header": "ITEM_CD"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "lots",
+        "field": "produced_at"
+      },
+      "input": {
+        "header": "PROD_END_DT"
+      },
+      "transform": "parse_iso_datetime"
+    },
+    {
+      "target": {
+        "table": "lots",
+        "field": "inspection_required"
+      },
+      "input": {
+        "header": "INSP_REQ_YN"
+      },
+      "transform": "enum_lookup",
+      "enum_table": "yn_policy"
+    },
+    {
+      "target": {
+        "table": "steps",
+        "field": "site_id"
+      },
+      "input": {
+        "header": "PLANT_CD"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "steps",
+        "field": "lot_id"
+      },
+      "input": {
+        "header": "LOT_NO"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "steps",
+        "field": "step_id"
+      },
+      "input": {
+        "header": "OPER_SEQ"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "steps",
+        "field": "step_code"
+      },
+      "input": {
+        "header": "OPER_CD"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "steps",
+        "field": "started_at"
+      },
+      "input": {
+        "header": "START_DT"
+      },
+      "transform": "parse_iso_datetime"
+    },
+    {
+      "target": {
+        "table": "inspections",
+        "field": "site_id"
+      },
+      "input": {
+        "header": "PLANT_CD"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "inspections",
+        "field": "lot_id"
+      },
+      "input": {
+        "header": "LOT_NO"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "inspections",
+        "field": "inspection_id"
+      },
+      "input": {
+        "header": "INSP_NO"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "inspections",
+        "field": "kind"
+      },
+      "input": {
+        "header": "INSP_TYPE"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "inspections",
+        "field": "inspected_at"
+      },
+      "input": {
+        "header": "INSP_DT"
+      },
+      "transform": "parse_iso_datetime"
+    },
+    {
+      "target": {
+        "table": "defects",
+        "field": "site_id"
+      },
+      "input": {
+        "header": "PLANT_CD"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "defects",
+        "field": "lot_id"
+      },
+      "input": {
+        "header": "LOT_NO"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "defects",
+        "field": "inspection_id"
+      },
+      "input": {
+        "header": "INSP_NO"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "defects",
+        "field": "observation_id"
+      },
+      "input": {
+        "header": "DEFECT_SEQ"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "defects",
+        "field": "defect_code"
+      },
+      "input": {
+        "header": "DEFECT_CD"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "equipment",
+        "field": "site_id"
+      },
+      "input": {
+        "header": "PLANT_CD"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "equipment",
+        "field": "equipment_id"
+      },
+      "input": {
+        "header": "EQP_ID"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "equipment",
+        "field": "label"
+      },
+      "input": {
+        "header": "EQP_NM"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "step_equipment",
+        "field": "site_id"
+      },
+      "input": {
+        "header": "PLANT_CD"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "step_equipment",
+        "field": "lot_id"
+      },
+      "input": {
+        "header": "LOT_NO"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "step_equipment",
+        "field": "step_id"
+      },
+      "input": {
+        "header": "OPER_SEQ"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "step_equipment",
+        "field": "equipment_id"
+      },
+      "input": {
+        "header": "EQP_ID"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "materials",
+        "field": "material_id"
+      },
+      "input": {
+        "header": "MAT_CD"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "materials",
+        "field": "label"
+      },
+      "input": {
+        "header": "MAT_NM"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "material_lots",
+        "field": "material_id"
+      },
+      "input": {
+        "header": "MAT_CD"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "material_lots",
+        "field": "material_lot_id"
+      },
+      "input": {
+        "header": "HEAT_NO"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "consumptions",
+        "field": "site_id"
+      },
+      "input": {
+        "header": "PLANT_CD"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "consumptions",
+        "field": "lot_id"
+      },
+      "input": {
+        "header": "LOT_NO"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "consumptions",
+        "field": "consumption_id"
+      },
+      "input": {
+        "header": "INPUT_SEQ"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "consumptions",
+        "field": "material_id"
+      },
+      "input": {
+        "header": "MAT_CD"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "consumptions",
+        "field": "material_lot_id"
+      },
+      "input": {
+        "header": "HEAT_NO"
+      },
+      "transform": "identity"
+    }
+  ]
+}

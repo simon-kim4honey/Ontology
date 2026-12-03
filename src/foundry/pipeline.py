@@ -51,7 +51,8 @@ def _input_hash(project: Project, sources: list[SourceInput], mapping: dict, cor
 def run_pipeline(project: Project, sources: list[SourceInput], mapping: dict, core: CorePackage, *,
                  coverage: dict | None = None, regression_dataset: str | list[str] | None = None,
                  data_base: str = DEFAULT_DATA_BASE, extra_packages: list[dict] | None = None,
-                 tamper=None, extension: dict | None = None, approval_issues: list[Issue] | None = None) -> RunResult:
+                 tamper=None, extension: dict | None = None, approval_issues: list[Issue] | None = None,
+                 expectation_files: list | None = None) -> RunResult:
     """tamper: 테스트 전용 훅(컴파일 결과 변조). 제품 경로에서는 None.
     extension/approval_issues: T2 후보 조립 결과(foundry.mapping.extension.assemble)."""
     extra_packages = extra_packages or []
@@ -70,7 +71,7 @@ def run_pipeline(project: Project, sources: list[SourceInput], mapping: dict, co
         if regression_dataset:
             runner = QuestionRunner(core, out.facts, out.evidence, run_id, coverage,
                                     tables={a.logical_table for a in out.assets})
-            q_issues, q_results = run_regression(core, runner, regression_dataset)
+            q_issues, q_results = run_regression(core, runner, regression_dataset, expectation_files or ())
             issues += q_issues
             ran.add("query")
     issues = sorted(set(issues), key=Issue.sort_key)

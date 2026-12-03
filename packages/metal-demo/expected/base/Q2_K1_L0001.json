@@ -1,0 +1,33 @@
+{
+ "schema_version": "1",
+ "dataset": "metal-demo/base",
+ "author": "draft:claude-hand-written (업무 평가자 승인 대기)",
+ "source": "packages/metal-demo/samples/base 수기 계산. 시각은 KST(+09:00)를 UTC로 환산",
+ "question_id": "Q2",
+ "case_id": "Q2_K1_L0001",
+ "inputs": {
+  "site_id": "K1",
+  "lot_id": "L0001"
+ },
+ "expected": {
+  "status": "answered",
+  "rows": [
+   {
+    "step_id": "10",
+    "step_code": "BLANK",
+    "started_at": "2026-03-01T23:00:00Z"
+   },
+   {
+    "step_id": "20",
+    "step_code": "PRESS",
+    "started_at": "2026-03-02T00:00:00Z"
+   },
+   {
+    "step_id": "30",
+    "step_code": "WELD",
+    "started_at": "2026-03-02T00:30:00Z"
+   }
+  ],
+  "note": "08:00·09:00·09:30 KST"
+ }
+}

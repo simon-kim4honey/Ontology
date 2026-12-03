@@ -15,6 +15,9 @@ dev = ["pytest>=8", "jsonschema>=4.20"]
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+foundry = ["web/static/*"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]

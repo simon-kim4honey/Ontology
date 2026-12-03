@@ -1,0 +1,61 @@
+{
+  "schema_version": "1",
+  "note": "OfflineFixtureProvider 고정 응답. 데모 전용 합성 후보이며 실제 모델 출력이 아니다. ${...}는 요청에 실린 자산·근거 ID로만 치환된다.",
+  "model": "none",
+  "prompt_version": "fixture-1",
+  "response": {
+    "schema_version": "1",
+    "candidates": [
+      {
+        "schema_version": "1",
+        "kind": "add_property",
+        "name": "surfaceTreatment",
+        "label_ko": "표면 처리 코드",
+        "domain": ["ProductionLot"],
+        "range": null,
+        "datatype": "xsd:string",
+        "evidence_ids": ["${evidence:lots:SURFACE_CD}"],
+        "basis": "source_observed",
+        "reason": "lots 원천의 SURFACE_CD 열이 공통 매핑에 없고 로트마다 값이 하나씩 있음(합성 데모)",
+        "blocking_question": null
+      },
+      {
+        "schema_version": "1",
+        "kind": "add_shape",
+        "target_class": "ProductionLot",
+        "property": "surfaceTreatment",
+        "min_count": 0,
+        "max_count": 1,
+        "datatype": "xsd:string",
+        "node_class": null,
+        "evidence_ids": ["${evidence:lots:SURFACE_CD}"],
+        "basis": "source_observed",
+        "reason": "로트당 표면 처리 코드는 최대 하나(원천 통계: 행 수 = 비어 있지 않은 값 수)",
+        "blocking_question": null
+      },
+      {
+        "schema_version": "1",
+        "kind": "column_mapping",
+        "target": {"table": "lots", "extension_property": "surfaceTreatment"},
+        "input": {"asset_id": "${asset:lots}", "header": "SURFACE_CD"},
+        "transform": "trim",
+        "enum_table": null,
+        "evidence_ids": ["${evidence:lots:SURFACE_CD}"],
+        "basis": "source_observed",
+        "reason": "열 이름과 확장 속성 의미가 일치(합성 데모)",
+        "blocking_question": null
+      },
+      {
+        "schema_version": "1",
+        "kind": "add_class",
+        "name": "PressDie",
+        "label_ko": "프레스 금형",
+        "subclass_of": null,
+        "evidence_ids": [],
+        "basis": "hypothesis",
+        "reason": "프레스 업종 일반 상식: 불량 원인 추적에 금형 단위가 쓰인다(원천 근거 없음, 미확인)",
+        "blocking_question": "금형 번호를 공정 기록에 남기고 있습니까?"
+      }
+    ]
+  }
+}

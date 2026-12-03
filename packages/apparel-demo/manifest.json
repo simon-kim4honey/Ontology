@@ -63,5 +63,9 @@
   "mapping": "mappings/apparel-demo.json",
   "generator": "generator.json",
   "proposal_fixture": "proposals/offline-fixture.json",
-  "default_sample": "v02"
+  "default_sample": "v02",
+  "review_demo": {
+    "base_sample": "t0",
+    "extension_sample": "t2"
+  }
 }

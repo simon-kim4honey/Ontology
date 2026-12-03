@@ -163,9 +163,23 @@ class IndustryPackage:
     def sample_key_namespace(self, sample: str) -> str:
         return self.manifest["samples"][sample]["key_namespace"]
 
+    def regression_datasets(self, sample: str) -> list[str]:
+        s = self.manifest["samples"][sample]
+        return s.get("regression_datasets") or [s.get("regression_dataset", f"{self.package_id}/{sample}")]
+
+    def expectation_files(self, sample: str) -> list[Path]:
+        """패키지 안에 둔 독립 정답(사람 작성) 파일. 코어 질문 계약이 나열한 정답과 함께 회귀에 쓴다."""
+        rel = self.manifest["samples"][sample].get("expected_dir")
+        return sorted((self.root / rel).glob("*.json")) if rel else []
+
     def coverage(self, sample: str) -> dict | None:
         rel = self.manifest["samples"][sample].get("coverage")
         return _load(self.root / rel) if rel else None
+
+
+def load_index() -> dict:
+    """packages/index.json: 기본 데모 업종과 업종 패키지 목록(코드는 업종 이름을 직접 쓰지 않는다)."""
+    return _load(PACKAGES_DIR / "index.json")
 
 
 def load_industry(package_id: str) -> IndustryPackage:
