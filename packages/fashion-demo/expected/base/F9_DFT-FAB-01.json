@@ -1,0 +1,81 @@
+{
+ "schema_version": "1",
+ "dataset": "fashion-demo/base",
+ "author": "draft:independent-script (업무 평가자 승인 대기)",
+ "source": "packages/fashion-demo/source 트리플 + build_samples 보강 규칙에서 독립 계산",
+ "question_id": "F9",
+ "case_id": "F9_DFT-FAB-01",
+ "inputs": {
+  "defect_type_id": "DFT-FAB-01"
+ },
+ "expected": {
+  "status": "answered",
+  "rows": [
+   {
+    "site_id": "FAC-006",
+    "lot_id": "LOT-0032-1",
+    "product_id": "STY-00039",
+    "observation_id": "DFC-T-0032-1-00048",
+    "severity": "MINOR",
+    "quantity": "8"
+   },
+   {
+    "site_id": "FAC-020",
+    "lot_id": "LOT-0053-1",
+    "product_id": "STY-00033",
+    "observation_id": "DFC-T-0053-1-00078",
+    "severity": "MAJOR",
+    "quantity": "2"
+   },
+   {
+    "site_id": "FAC-025",
+    "lot_id": "LOT-0061-3",
+    "product_id": "STY-00151",
+    "observation_id": "DFC-T-0061-3-00283",
+    "severity": "MINOR",
+    "quantity": "1"
+   },
+   {
+    "site_id": "FAC-033",
+    "lot_id": "LOT-0143-1",
+    "product_id": "STY-00189",
+    "observation_id": "DFC-T-0143-1-00040",
+    "severity": "MINOR",
+    "quantity": "7"
+   },
+   {
+    "site_id": "FAC-036",
+    "lot_id": "LOT-0147-2",
+    "product_id": "STY-00450",
+    "observation_id": "DFC-T-0147-2-00171",
+    "severity": "MINOR",
+    "quantity": "8"
+   },
+   {
+    "site_id": "FAC-027",
+    "lot_id": "LOT-0160-2",
+    "product_id": "STY-00478",
+    "observation_id": "DFC-T-0160-2-00239",
+    "severity": "MINOR",
+    "quantity": "6"
+   },
+   {
+    "site_id": "FAC-033",
+    "lot_id": "LOT-0165-1",
+    "product_id": "STY-00471",
+    "observation_id": "DFC-T-0165-1-00226",
+    "severity": "MAJOR",
+    "quantity": "9"
+   },
+   {
+    "site_id": "FAC-014",
+    "lot_id": "LOT-0187-1",
+    "product_id": "STY-00151",
+    "observation_id": "DFC-T-0187-1-00134",
+    "severity": "MINOR",
+    "quantity": "7"
+   }
+  ],
+  "note": "완료 로트의 해당 유형 결함"
+ }
+}

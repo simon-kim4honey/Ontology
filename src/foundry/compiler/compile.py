@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import hashlib
+from decimal import Decimal
 from dataclasses import dataclass, field
 
 from rdflib import RDF, XSD, Graph, Literal, URIRef
@@ -175,6 +176,17 @@ def _finish(out: CompileOutput) -> CompileOutput:
     return out
 
 
+def canonical_decimal(value: str) -> str:
+    """XSD decimal 표준 표기: 소수점 아래 최소 한 자리, 뒤쪽 0 제거(예: 159000 → 159000.0, 1.50 → 1.5, -0 → 0.0)."""
+    d = Decimal(value)
+    text = format(d, "f")
+    if "." in text:
+        text = text.rstrip("0").rstrip(".")
+    if text in ("-0", ""):
+        text = "0"
+    return text + ".0" if "." not in text else text
+
+
 def _literal(value: str, datatype: str) -> Literal:
     if datatype == "xsd:dateTime":
         return Literal(value, datatype=XSD.dateTime)
@@ -182,7 +194,9 @@ def _literal(value: str, datatype: str) -> Literal:
         if value not in ("true", "false"):
             raise ValueError(f"boolean 값 아님 {value!r}")
         return Literal(value == "true")
-    if datatype in ("xsd:integer", "xsd:decimal", "xsd:date"):  # 형식은 입력 층에서 이미 검사함
+    if datatype == "xsd:decimal":  # 표준 표기로 고정해야 TTL 저장·재읽기 후에도 그래프 해시가 같다
+        return Literal(canonical_decimal(value), datatype=XSD.decimal)
+    if datatype in ("xsd:integer", "xsd:date"):  # 형식은 입력 층에서 이미 검사함
         return Literal(value, datatype=XSD[datatype.split(":")[1]])
     return Literal(value)
 

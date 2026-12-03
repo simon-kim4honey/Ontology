@@ -1,6 +1,7 @@
 """QuestionRunner: 질의 계약(JSON) + 고정 .rq + 타입 바인딩. 외부 SERVICE 호출이나 임의 질의는 없다."""
 from __future__ import annotations
 
+import re
 from collections import defaultdict
 from datetime import date, datetime, timezone
 
@@ -25,6 +26,15 @@ def format_datetime(value) -> str:
     return str(value)
 
 
+_VAR = re.compile(r"\?([A-Za-z_][A-Za-z0-9_]*)")
+
+
+def bind_text(text: str, bindings: dict[str, Literal]) -> str:
+    """입력값을 질의 안의 상수로 넣는다. 값은 타입 검증을 거친 Literal의 N3 표기(따옴표·역슬래시·줄바꿈 이스케이프)만 쓴다.
+    initBindings는 큰 그래프에서 비효율적인 조인 순서를 만들어(사실 3만 건에서 45초) 이렇게 바꿨다."""
+    return _VAR.sub(lambda m: bindings[m.group(1)].n3() if m.group(1) in bindings else m.group(0), text)
+
+
 class QuestionRunner:
     def __init__(self, core: CorePackage, facts: Graph, evidence: list[dict], release_id: str | None,
                  coverage: dict | None, tables: set[str] | None = None):
@@ -34,8 +44,10 @@ class QuestionRunner:
         self._ev_by_subject: dict[str, list[str]] = defaultdict(list)
         for e in evidence:
             self._ev_by_subject[e["subject"]].append(e["id"])
-        self._prepared = {qid: prepareQuery(text) for qid, text in core.query_texts.items()}
-        self._pre = {name: prepareQuery(text) for name, text in core.precondition_texts.items()}
+        self._texts = dict(core.query_texts)
+        self._prepared = {qid: prepareQuery(text) for qid, text in core.query_texts.items()}  # 구문 검증용
+        self._pre_texts = dict(core.precondition_texts)
+        self._pre = {name: prepareQuery(text) for name, text in core.precondition_texts.items()}  # 구문 검증용
 
     def _bind(self, contract: dict, params: dict) -> dict[str, Literal]:
         names = {i["name"] for i in contract["inputs"]}
@@ -81,7 +93,7 @@ class QuestionRunner:
             problem = self._check_precondition(pre, init, bindings)
             if problem:
                 return self._result("undetermined", [], [], [problem])
-        res = self.facts.query(self._prepared[qid], initBindings=init)
+        res = self.facts.query(bind_text(self._texts[qid], bindings))
         columns = contract["returns"]["columns"]
         rows, seen, ev = [], set(), set()
         for r in res:
@@ -113,21 +125,21 @@ class QuestionRunner:
 
     def _check_precondition(self, name: str, init: dict, bindings: dict) -> dict | None:
         if name == "lot_exists":
-            if not bool(self.facts.query(self._pre["lot_exists"], initBindings=init).askAnswer):
+            if not bool(self.facts.query(bind_text(self._pre_texts["lot_exists"], bindings)).askAnswer):
                 return {"code": "unknown_lot", "message": "활성 릴리스에 없는 로트"}
             return None
         if name == "material_lot_exists":
-            if not bool(self.facts.query(self._pre["material_lot_exists"], initBindings=init).askAnswer):
+            if not bool(self.facts.query(bind_text(self._pre_texts["material_lot_exists"], bindings)).askAnswer):
                 return {"code": "unknown_material_lot", "message": "활성 릴리스에 없는 자재 로트"}
             return None
         if name == "unit_exists":
-            if not bool(self.facts.query(self._pre["unit_exists"], initBindings=init).askAnswer):
+            if not bool(self.facts.query(bind_text(self._pre_texts["unit_exists"], bindings)).askAnswer):
                 return {"code": "unknown_unit", "message": "활성 릴리스에 없는 일련번호 단위"}
             return None
         if name == "coverage_confirmed":
             return self._coverage_problem(bindings["as_of"].toPython())
         if name.endswith("_exists") and name in self._pre:  # 업종 어휘 계층의 존재 확인(ASK)
-            if not bool(self.facts.query(self._pre[name], initBindings=init).askAnswer):
+            if not bool(self.facts.query(bind_text(self._pre_texts[name], bindings)).askAnswer):
                 return {"code": f"unknown_{name[:-len('_exists')]}", "message": "활성 릴리스에 없는 입력 대상"}
             return None
         raise QuestionInputError(f"알 수 없는 선행 조건 {name}")

@@ -1,0 +1,22 @@
+{
+ "schema_version": "1",
+ "dataset": "fashion-demo/base",
+ "author": "draft:independent-script (업무 평가자 승인 대기)",
+ "source": "packages/fashion-demo/source 트리플 + build_samples 보강 규칙에서 독립 계산",
+ "question_id": "Q6",
+ "case_id": "Q6_LOT-0017-1",
+ "inputs": {
+  "site_id": "FAC-001",
+  "lot_id": "LOT-0017-1"
+ },
+ "expected": {
+  "status": "answered",
+  "rows": [
+   {
+    "material_id": "FAB-011",
+    "material_lot_id": "FAB-011-R1"
+   }
+  ],
+  "note": "보강 원단 롤 투입"
+ }
+}

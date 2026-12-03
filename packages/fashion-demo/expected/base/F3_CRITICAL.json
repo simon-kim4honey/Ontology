@@ -1,0 +1,121 @@
+{
+ "schema_version": "1",
+ "dataset": "fashion-demo/base",
+ "author": "draft:independent-script (업무 평가자 승인 대기)",
+ "source": "packages/fashion-demo/source 트리플 + build_samples 보강 규칙에서 독립 계산",
+ "question_id": "F3",
+ "case_id": "F3_CRITICAL",
+ "inputs": {
+  "severity": "CRITICAL"
+ },
+ "expected": {
+  "status": "answered",
+  "rows": [
+   {
+    "site_id": "FAC-040",
+    "lot_id": "LOT-0021-1",
+    "product_id": "STY-00007",
+    "observation_id": "DFC-T-0021-1-00104",
+    "defect_type_id": "DFT-MEA-04",
+    "quantity": "2"
+   },
+   {
+    "site_id": "FAC-012",
+    "lot_id": "LOT-0046-1",
+    "product_id": "STY-00404",
+    "observation_id": "DFC-T-0046-1-00119",
+    "defect_type_id": "DFT-TRM-05",
+    "quantity": "2"
+   },
+   {
+    "site_id": "FAC-012",
+    "lot_id": "LOT-0046-2",
+    "product_id": "STY-00404",
+    "observation_id": "DFC-T-0046-2-00251",
+    "defect_type_id": "DFT-FAB-07",
+    "quantity": "3"
+   },
+   {
+    "site_id": "FAC-014",
+    "lot_id": "LOT-0063-1",
+    "product_id": "STY-00385",
+    "observation_id": "DFC-T-0063-1-00174",
+    "defect_type_id": "DFT-SEW-02",
+    "quantity": "2"
+   },
+   {
+    "site_id": "FAC-028",
+    "lot_id": "LOT-0064-2",
+    "product_id": "STY-00023",
+    "observation_id": "DFC-T-0064-2-00254",
+    "defect_type_id": "DFT-FAB-03",
+    "quantity": "9"
+   },
+   {
+    "site_id": "FAC-002",
+    "lot_id": "LOT-0073-1",
+    "product_id": "STY-00492",
+    "observation_id": "DFC-T-0073-1-00163",
+    "defect_type_id": "DFT-FAB-06",
+    "quantity": "3"
+   },
+   {
+    "site_id": "FAC-044",
+    "lot_id": "LOT-0104-2",
+    "product_id": "STY-00120",
+    "observation_id": "DFC-T-0104-2-00070",
+    "defect_type_id": "DFT-PKG-01",
+    "quantity": "6"
+   },
+   {
+    "site_id": "FAC-034",
+    "lot_id": "LOT-0122-2",
+    "product_id": "STY-00283",
+    "observation_id": "DFC-T-0122-2-00183",
+    "defect_type_id": "DFT-FAB-03",
+    "quantity": "5"
+   },
+   {
+    "site_id": "FAC-034",
+    "lot_id": "LOT-0122-3",
+    "product_id": "STY-00283",
+    "observation_id": "DFC-T-0122-3-00191",
+    "defect_type_id": "DFT-TRM-01",
+    "quantity": "6"
+   },
+   {
+    "site_id": "FAC-006",
+    "lot_id": "LOT-0123-1",
+    "product_id": "STY-00072",
+    "observation_id": "DFC-T-0123-1-00301",
+    "defect_type_id": "DFT-FAB-06",
+    "quantity": "2"
+   },
+   {
+    "site_id": "FAC-027",
+    "lot_id": "LOT-0160-2",
+    "product_id": "STY-00478",
+    "observation_id": "DFC-T-0160-2-00240",
+    "defect_type_id": "DFT-SEW-01",
+    "quantity": "5"
+   },
+   {
+    "site_id": "FAC-001",
+    "lot_id": "LOT-0161-1",
+    "product_id": "STY-00479",
+    "observation_id": "DFC-T-0161-1-00005",
+    "defect_type_id": "DFT-PRT-01",
+    "quantity": "8"
+   },
+   {
+    "site_id": "FAC-017",
+    "lot_id": "LOT-0192-1",
+    "product_id": "STY-00026",
+    "observation_id": "DFC-T-0192-1-00037",
+    "defect_type_id": "DFT-FAB-02",
+    "quantity": "6"
+   }
+  ],
+  "note": "완료 로트 검사에서 발견된 해당 심각도 결함"
+ }
+}

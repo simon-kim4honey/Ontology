@@ -1,0 +1,392 @@
+{
+ "schema_version": "1",
+ "dataset": "fashion-demo/base",
+ "author": "draft:independent-script (업무 평가자 승인 대기)",
+ "source": "packages/fashion-demo/source 트리플 + build_samples 보강 규칙에서 독립 계산",
+ "question_id": "Q4",
+ "case_id": "Q4_2026-06-30",
+ "inputs": {
+  "as_of": "2026-06-30T00:00:00Z"
+ },
+ "expected": {
+  "status": "answered",
+  "rows": [
+   {
+    "site_id": "FAC-034",
+    "lot_id": "LOT-0007-1",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-032",
+    "lot_id": "LOT-0015-1",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-004",
+    "lot_id": "LOT-0018-2",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-009",
+    "lot_id": "LOT-0031-1",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-011",
+    "lot_id": "LOT-0034-2",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-012",
+    "lot_id": "LOT-0037-1",
+    "judgement": "held_policy_unknown"
+   },
+   {
+    "site_id": "FAC-007",
+    "lot_id": "LOT-0042-3",
+    "judgement": "held_policy_unknown"
+   },
+   {
+    "site_id": "FAC-020",
+    "lot_id": "LOT-0043-1",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-003",
+    "lot_id": "LOT-0044-2",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-014",
+    "lot_id": "LOT-0049-3",
+    "judgement": "held_policy_unknown"
+   },
+   {
+    "site_id": "FAC-004",
+    "lot_id": "LOT-0050-1",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-028",
+    "lot_id": "LOT-0064-2",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-033",
+    "lot_id": "LOT-0067-1",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-027",
+    "lot_id": "LOT-0070-2",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-022",
+    "lot_id": "LOT-0072-2",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-006",
+    "lot_id": "LOT-0080-2",
+    "judgement": "held_policy_unknown"
+   },
+   {
+    "site_id": "FAC-001",
+    "lot_id": "LOT-0088-1",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-038",
+    "lot_id": "LOT-0089-1",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-038",
+    "lot_id": "LOT-0089-2",
+    "judgement": "held_policy_unknown"
+   },
+   {
+    "site_id": "FAC-033",
+    "lot_id": "LOT-0093-3",
+    "judgement": "held_policy_unknown"
+   },
+   {
+    "site_id": "FAC-043",
+    "lot_id": "LOT-0096-3",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-036",
+    "lot_id": "LOT-0099-2",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-036",
+    "lot_id": "LOT-0099-3",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-017",
+    "lot_id": "LOT-0101-1",
+    "judgement": "held_policy_unknown"
+   },
+   {
+    "site_id": "FAC-012",
+    "lot_id": "LOT-0106-1",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-027",
+    "lot_id": "LOT-0107-2",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-026",
+    "lot_id": "LOT-0108-1",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-016",
+    "lot_id": "LOT-0113-2",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-015",
+    "lot_id": "LOT-0118-2",
+    "judgement": "held_policy_unknown"
+   },
+   {
+    "site_id": "FAC-010",
+    "lot_id": "LOT-0120-3",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-039",
+    "lot_id": "LOT-0121-3",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-012",
+    "lot_id": "LOT-0125-3",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-033",
+    "lot_id": "LOT-0126-1",
+    "judgement": "held_policy_unknown"
+   },
+   {
+    "site_id": "FAC-033",
+    "lot_id": "LOT-0126-2",
+    "judgement": "held_policy_unknown"
+   },
+   {
+    "site_id": "FAC-016",
+    "lot_id": "LOT-0129-2",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-017",
+    "lot_id": "LOT-0134-2",
+    "judgement": "held_policy_unknown"
+   },
+   {
+    "site_id": "FAC-043",
+    "lot_id": "LOT-0135-1",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-019",
+    "lot_id": "LOT-0138-1",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-030",
+    "lot_id": "LOT-0141-1",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-030",
+    "lot_id": "LOT-0145-1",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-036",
+    "lot_id": "LOT-0147-1",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-035",
+    "lot_id": "LOT-0149-1",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-003",
+    "lot_id": "LOT-0151-2",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-025",
+    "lot_id": "LOT-0153-1",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-030",
+    "lot_id": "LOT-0154-1",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-001",
+    "lot_id": "LOT-0161-1",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-026",
+    "lot_id": "LOT-0163-1",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-002",
+    "lot_id": "LOT-0166-1",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-012",
+    "lot_id": "LOT-0168-1",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-007",
+    "lot_id": "LOT-0173-1",
+    "judgement": "held_policy_unknown"
+   },
+   {
+    "site_id": "FAC-024",
+    "lot_id": "LOT-0175-2",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-007",
+    "lot_id": "LOT-0178-1",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-004",
+    "lot_id": "LOT-0183-1",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-004",
+    "lot_id": "LOT-0184-1",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-012",
+    "lot_id": "LOT-0185-2",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-014",
+    "lot_id": "LOT-0189-2",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-020",
+    "lot_id": "LOT-0191-1",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-030",
+    "lot_id": "LOT-0195-1",
+    "judgement": "held_policy_unknown"
+   },
+   {
+    "site_id": "FAC-033",
+    "lot_id": "LOT-0200-3",
+    "judgement": "held_policy_unknown"
+   },
+   {
+    "site_id": "FAC-009",
+    "lot_id": "LOT-0202-2",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-027",
+    "lot_id": "LOT-0209-2",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-016",
+    "lot_id": "LOT-0215-1",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-021",
+    "lot_id": "LOT-0217-2",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-029",
+    "lot_id": "LOT-0218-3",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-021",
+    "lot_id": "LOT-0222-1",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-034",
+    "lot_id": "LOT-0223-1",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-005",
+    "lot_id": "LOT-0224-1",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-014",
+    "lot_id": "LOT-0228-1",
+    "judgement": "held_policy_unknown"
+   },
+   {
+    "site_id": "FAC-030",
+    "lot_id": "LOT-0230-1",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-029",
+    "lot_id": "LOT-0231-2",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-011",
+    "lot_id": "LOT-0236-2",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-024",
+    "lot_id": "LOT-0237-1",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-016",
+    "lot_id": "LOT-0238-1",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-029",
+    "lot_id": "LOT-0239-2",
+    "judgement": "uninspected"
+   },
+   {
+    "site_id": "FAC-039",
+    "lot_id": "LOT-0240-1",
+    "judgement": "uninspected"
+   }
+  ],
+  "note": "완료·정책 true·FINAL 검사 없음 또는 정책 미정"
+ }
+}

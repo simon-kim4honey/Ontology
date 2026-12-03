@@ -93,8 +93,8 @@ def write(name: str, header: list[str], rows: list[list]) -> None:
 def build() -> dict:
     ent, cls, typed, label = load_entities()
     done, sup = supplement(ent, cls)
-    of = lambda c: sorted(s for s in ent if cls[s] == c and s in typed)  # noqa: E731
-    one = lambda s, p: (ent[s].get(p) or [None])[0]  # noqa: E731
+    of = lambda c: sorted(s for s in ent if cls[s] == c and s in typed)
+    one = lambda s, p: (ent[s].get(p) or [None])[0]
     order_of = {lot: one(lot, "partOfOrder") for lot in done}
     site_of = {lot: one(order_of[lot], "assignedToFactory") for lot in done}
     style_of = {lot: one(order_of[lot], "producesStyle") for lot in done}

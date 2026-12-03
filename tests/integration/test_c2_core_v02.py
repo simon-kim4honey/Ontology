@@ -42,7 +42,7 @@ def test_core_version_and_mapping_v2(core, pkg):
     # D1 결정: 코어 0.3.0-dev(선택 표 units·assemblies 추가), 봉제 매핑 v3 재승인(열 매핑 변경 없음)
     assert core.version == "0.3.0-dev"
     assert pkg.mapping["version"] == "3" and pkg.mapping["package_versions"] == {"manufacturing-core": "0.3.0-dev"}
-    assert set(core.questions) == {"Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "DF1", "DF2", "DF3", "DF4"}  # D2: DF 추가
+    assert {q for q in core.questions if not q.startswith("F")} == {"Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "DF1", "DF2", "DF3", "DF4"}  # D2: DF 추가, D3: 업종 질문 F는 업종 어휘 계층
     mapped = {c["target"]["table"] for c in pkg.mapping["columns"]}
     assert V02_TABLES <= mapped
 

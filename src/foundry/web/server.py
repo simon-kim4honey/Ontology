@@ -87,6 +87,12 @@ STATIC_TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; ch
 ID = r"([A-Za-z0-9][A-Za-z0-9._-]{0,127})"
 
 
+def _question_order(qid: str) -> tuple:
+    """Q1..Q7, DF1.., F1.. 순서(문자열 정렬이면 F가 Q보다 앞선다)."""
+    prefix = qid.rstrip("0123456789")
+    return ({"Q": 0, "DF": 1}.get(prefix, 2), prefix, int(qid[len(prefix):] or 0))
+
+
 class App:
     """HTTP와 무관한 라우팅·검증. 테스트는 이 객체를 서버 없이도 쓸 수 있다."""
 
@@ -147,8 +153,9 @@ class App:
 
     # --- 패키지 -------------------------------------------------------------------
     def packages(self, m, q, b) -> dict:
-        questions = [{k: c[k] for k in ("id", "question_ko", "inputs", "returns", "empty_result")}
-                     for _, c in sorted(self.core.questions.items())]
+        questions = [{**{k: c[k] for k in ("id", "question_ko", "inputs", "returns", "empty_result")},
+                      "requires_tables": c.get("requires_tables", [])}
+                     for _, c in sorted(self.core.questions.items(), key=lambda kv: _question_order(kv[0]))]
         inds = []
         for pid, pkg in self.industries.items():
             samples = [{"name": name, "key_namespace": s["key_namespace"], "tables": sorted(s["tables"]),

@@ -100,7 +100,8 @@ def test_industry_flow_over_http_passes_all_questions(server, industry):
     assert run["status"] == "validated" and run["release_id"], run["issues"]
     rel_dir = (srv.app.svc.root / srv.app.svc._release(p, run["release_id"])["manifest_ref"]).parent
     questions = json.loads((rel_dir / "validation.json").read_text(encoding="utf-8"))["questions"]
-    want = {f"Q{i}" for i in range(1, 8)} | ({f"DF{i}" for i in range(1, 5)} if industry == "defense-demo" else set())
+    files = load_industry(industry).expectation_files(load_industry(industry).manifest["default_sample"])
+    want = {json.loads(f.read_text(encoding="utf-8"))["question_id"] for f in files} or {f"Q{i}" for i in range(1, 8)}
     assert {q["question_id"] for q in questions} == want
     assert all(q["passed"] for q in questions), [q for q in questions if not q["passed"]]
     assert c.ok("GET", f"/projects/{p}/runs/{run['run_id']}")["release_id"] == run["release_id"]

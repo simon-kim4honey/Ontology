@@ -72,7 +72,10 @@ def question_cases(core: CorePackage, graphs: list[Graph], coverages: list[dict 
         elif names == ["material_id", "material_lot_id"]:
             cases += [(qid, {"material_id": m, "material_lot_id": ml}) for m, ml in material_lots]
         elif names == ["as_of"]:
-            cases += [(qid, {"as_of": b}) for b in bounds]
+            is_date = core.questions[qid]["inputs"][0]["type"] == "date"  # D3: 날짜 입력은 경계 시각의 날짜 부분
+            cases += [(qid, {"as_of": bd[:10] if is_date else bd}) for bd in bounds]
+        elif not names:  # 입력 없는 질문(예: 재고 부족 목록)
+            cases.append((qid, {}))
     return cases
 
 

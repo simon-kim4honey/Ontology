@@ -96,6 +96,14 @@ async function refreshAll() {
   markSteps();
 }
 
+// 업종 샘플에 있는 표로 답할 수 있는 질문만 보인다(선택 표가 없는 질문은 어차피 판단 보류).
+function renderQuestions() {
+  const tables = new Set(pkg().samples.flatMap((s) => s.tables));
+  const qs = state.packages.core.questions.filter((q) => q.requires_tables.every((t) => tables.has(t)));
+  fill($("question"), qs.map((q) => [q.id, `${q.id}. ${q.question_ko}`]), $("question").value);
+  renderQuestionInputs();
+}
+
 function renderPackage() {
   const p = pkg();
   $("disclaimer").textContent = p.disclaimer;
@@ -292,7 +300,7 @@ function renderQuestionInputs() {
   const q = state.packages.core.questions.find((x) => x.id === $("question").value);
   $("question-inputs").replaceChildren(...q.inputs.map((i) => el("label", { class: "field" }, colName(i.name),
     el("input", { name: i.name, required: i.required,
-      placeholder: i.type === "datetime_offset" ? "2026-01-02T00:00:00+09:00" : "" }))));
+      placeholder: i.type === "datetime_offset" ? "2026-01-02T00:00:00+09:00" : i.type === "date" ? "2026-06-30" : "" }))));
 }
 
 async function runQuestion() {
@@ -445,13 +453,13 @@ async function init() {
   fill($("industry"), state.packages.industries.map((p) => [p.id, p.id]));
   state.industry = $("industry").value;
   fill($("up-table"), state.packages.core.tables.map((t) => [t, t]));
-  fill($("question"), state.packages.core.questions.map((q) => [q.id, `${q.id}. ${q.question_ko}`]));
+  renderQuestions();
   renderPackage();
   renderQuestionInputs();
   await refreshAll();
 
   for (const b of document.querySelectorAll(".steps button")) b.addEventListener("click", () => selectTab(b.dataset.tab));
-  $("industry").addEventListener("change", () => { state.industry = $("industry").value; renderPackage(); });
+  $("industry").addEventListener("change", () => { state.industry = $("industry").value; renderPackage(); renderQuestions(); });
   $("sample").addEventListener("change", () => { $("sample-note").textContent = sample().note; $("up-ns").value = sample().key_namespace; });
   $("project").addEventListener("change", () => guard(refreshAll));
   $("question").addEventListener("change", renderQuestionInputs);
