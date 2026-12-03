@@ -74,6 +74,6 @@ def test_serial_questions_are_registered_with_contracts():
         assert "units" in q["requires_tables"], qid  # 일련번호 표가 없으면 '관측 없음'이 아니라 보류
         for path in q["expected_results"]:
             exp = json.loads((ROOT / path).read_text(encoding="utf-8"))
-            assert exp["question_id"] == qid and exp["author"].startswith("draft:")  # 사람 승인 대기
+            assert exp["question_id"] == qid and exp["author"].startswith("approved:")  # 2026-12-03 사용자 승인
     assert core.questions["DF1"]["preconditions"] == ["unit_exists"] == core.questions["DF3"]["preconditions"]
     assert "unit_exists" in core.precondition_texts

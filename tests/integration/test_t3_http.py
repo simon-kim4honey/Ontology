@@ -322,7 +322,7 @@ def test_defense_package_uses_mapping_features_and_human_draft_expectations():
     assert len(cases) == len(files) == 27
     for f in files:
         exp = json.loads(f.read_text(encoding="utf-8"))
-        assert exp["dataset"] == "defense-demo/base" and exp["author"].startswith("draft:")  # 업무 승인 대기 표시
+        assert exp["dataset"] == "defense-demo/base" and exp["author"].startswith("approved:")  # 2026-12-03 사용자 승인
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="Node 없음")

@@ -1,7 +1,7 @@
 {
  "schema_version": "1",
  "dataset": "defense-demo/base",
- "author": "draft:claude-hand-written (업무 평가자 승인 대기)",
+ "author": "approved:simon-kim4honey 2026-12-03 (claude 수기 작성, 업무 평가자 승인)",
  "source": "packages/defense-demo/samples/base 수기 계산(units·assemblies 포함). 시각은 KST(+09:00)를 UTC로 환산",
  "question_id": "DF4",
  "case_id": "DF4_upper_bound",
