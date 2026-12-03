@@ -1,44 +1,79 @@
+/* 자체 디자인 토큰: 넉넉한 여백, 큰 글자, 화면당 핵심 행동 하나.
+   외부 브랜드의 로고·전용 글꼴·컴포넌트는 쓰지 않는다. 글꼴은 Pretendard Std(SIL OFL 1.1, OFL-Pretendard.txt). */
+@font-face {
+  font-family: "Pretendard Std Variable";
+  src: url("/static/PretendardStdVariable.woff2") format("woff2");
+  font-weight: 45 920;
+  font-display: swap;
+}
 :root {
-  --bg: #fafaf9; --fg: #1c1917; --muted: #78716c; --line: #e7e5e4; --card: #ffffff;
-  --accent: #2563eb; --ok: #15803d; --warn: #b45309; --bad: #b91c1c; --chip: #f5f5f4;
+  --bg: #f2f4f6; --card: #ffffff; --fg: #191f28; --muted: #6b7684; --line: #e5e8eb;
+  --accent: #2b5ce6; --accent-weak: #e8eefd; --ok: #138a4c; --warn: #b25e09; --bad: #d22030;
+  --radius: 16px; --gap: 16px;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --line: #44403c; --card: #292524;
-          --accent: #60a5fa; --ok: #4ade80; --warn: #fbbf24; --bad: #f87171; --chip: #3f3a36; }
+  :root { --bg: #101317; --card: #1b1f25; --fg: #eef1f4; --muted: #9aa4b1; --line: #2c323a;
+          --accent: #6f93ff; --accent-weak: #1f2a44; --ok: #4fd18b; --warn: #f2b45c; --bad: #ff6b76; }
 }
 * { box-sizing: border-box; }
-body { margin: 0; font: 14px/1.5 system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-       background: var(--bg); color: var(--fg); }
-header.top { padding: 12px 16px 0; border-bottom: 1px solid var(--line); background: var(--card); }
-h1 { font-size: 18px; margin: 0 0 8px; }
-h2 { font-size: 16px; margin: 16px 0 8px; }
-h3 { font-size: 14px; margin: 0 0 8px; }
-.muted { color: var(--muted); font-weight: normal; }
-.bar, .inline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.bar { margin-bottom: 8px; }
-main { padding: 0 16px 48px; max-width: 1200px; }
-.tabs { display: flex; gap: 4px; flex-wrap: wrap; }
-.tabs button { border: 0; background: none; padding: 8px 12px; border-bottom: 2px solid transparent;
-               color: var(--muted); cursor: pointer; font: inherit; }
-.tabs button[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); font-weight: 600; }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin: 12px 0; }
-input, select, button { font: inherit; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px;
-                        background: var(--card); color: var(--fg); }
+body { margin: 0; background: var(--bg); color: var(--fg);
+       font: 16px/1.6 "Pretendard Std Variable", "Pretendard", system-ui, -apple-system, "Apple SD Gothic Neo",
+             "Noto Sans KR", sans-serif; word-break: keep-all; }
+.muted { color: var(--muted); font-weight: 400; font-size: 14px; }
+.center { text-align: center; }
+header.top { background: var(--card); padding: 16px 24px 0; border-bottom: 1px solid var(--line); }
+.brand { font-size: 18px; font-weight: 700; margin-bottom: 12px; }
+.bar, .inline, .row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.row { justify-content: space-between; }
+.field { display: inline-flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+main { max-width: 960px; margin: 0 auto; padding: 8px 24px 64px; }
+h2 { font-size: 26px; line-height: 1.35; margin: 32px 0 4px; }
+h3 { font-size: 17px; margin: 0 0 8px; }
+.lead { color: var(--muted); margin: 0 0 20px; font-size: 16px; }
+.steps { display: flex; gap: 4px; overflow-x: auto; margin-top: 8px; }
+.steps button { border: 0; background: none; color: var(--muted); font: inherit; font-size: 15px; cursor: pointer;
+                padding: 10px 12px; border-bottom: 3px solid transparent; white-space: nowrap; }
+.steps button[aria-selected="true"] { color: var(--fg); font-weight: 700; border-bottom-color: var(--accent); }
+.steps .num { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; margin-right: 6px;
+              background: var(--line); color: var(--fg); font-size: 12px; font-weight: 700; }
+.steps button[aria-selected="true"] .num { background: var(--accent); color: #fff; }
+.steps button.done .num { background: var(--ok); color: #fff; }
+.card { background: var(--card); border-radius: var(--radius); padding: 20px; margin: 0 0 var(--gap); }
+details.card > summary { cursor: pointer; font-weight: 600; }
+details.card[open] > summary { margin-bottom: 12px; }
+input, select, button { font: inherit; font-size: 15px; color: var(--fg); background: var(--card);
+                        border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
 button { cursor: pointer; }
-button.primary, #compile, #propose, #load-sample { background: var(--accent); color: #fff; border-color: var(--accent); }
-table { border-collapse: collapse; width: 100%; margin: 8px 0; display: block; overflow-x: auto; }
-th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
-th { color: var(--muted); font-weight: 600; white-space: nowrap; }
-td code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
-.pill { padding: 2px 8px; border-radius: 999px; background: var(--chip); }
+button.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 700; padding: 14px 20px;
+                 font-size: 17px; border-radius: 14px; }
+button.primary.block { display: block; width: 100%; margin: 8px 0; }
+button.ghost { background: var(--accent-weak); color: var(--accent); border-color: transparent; font-weight: 600; }
+button:disabled { opacity: 0.5; cursor: default; }
+button.link { background: none; border: 0; color: var(--accent); padding: 0; text-decoration: underline; font-size: 14px; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0; display: block; overflow-x: auto; background: var(--card);
+        border-radius: 12px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 15px; }
+th { color: var(--muted); font-weight: 600; font-size: 13px; white-space: nowrap; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; overflow-wrap: anywhere; }
+.pill { padding: 6px 12px; border-radius: 999px; background: var(--accent-weak); color: var(--accent); font-size: 14px;
+        font-weight: 600; }
+.chip { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 600;
+        background: var(--line); }
 .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); }
 .added { color: var(--ok); } .removed { color: var(--bad); text-decoration: line-through; }
-#toast { position: fixed; bottom: 16px; right: 16px; max-width: 420px; }
-#toast div { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent);
-             padding: 8px 12px; margin-top: 8px; border-radius: 6px; }
-#toast div.bad { border-left-color: var(--bad); }
-.link { background: none; border: 0; color: var(--accent); padding: 0; text-decoration: underline; }
-dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0; }
-dt { color: var(--muted); }
+.result { border-left: 4px solid var(--accent); }
+.result.ok-box { border-left-color: var(--ok); } .result.bad-box { border-left-color: var(--bad); }
+.issue { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.issue:last-child { border-bottom: 0; }
+.issue .what { font-weight: 700; }
+.issue .where, .issue .code { color: var(--muted); font-size: 13px; }
+.notice { background: var(--accent-weak); border-radius: 12px; padding: 10px 14px; margin: 8px 0; font-size: 15px; }
+.notice.warn-box { background: color-mix(in srgb, var(--warn) 12%, transparent); }
+#toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); width: min(92vw, 420px); z-index: 10; }
+#toast div { background: var(--fg); color: var(--card); padding: 12px 16px; margin-top: 8px; border-radius: 12px;
+             font-size: 15px; box-shadow: 0 4px 16px rgb(0 0 0 / 0.15); }
+#toast div.bad { background: var(--bad); color: #fff; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; }
+dt { color: var(--muted); font-size: 14px; }
 dd { margin: 0; overflow-wrap: anywhere; }
-@media (max-width: 640px) { main { padding: 0 8px 48px; } }
+@media (max-width: 640px) { header.top, main { padding-left: 16px; padding-right: 16px; } h2 { font-size: 22px; } }
