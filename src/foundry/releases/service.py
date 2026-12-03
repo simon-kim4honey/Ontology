@@ -28,7 +28,6 @@ from foundry.releases import impact
 from foundry.releases.bundle import BundleIntegrityError, dumps, get_evidence, load_bundle
 from foundry.visual import obsidian
 
-SECURITY_LEVELS = ("standard", "no_external")  # D2: no_external이면 외부 모델 호출 금지
 DEV_ACTOR = "local-dev"  # 루프백 단일 사용자 개발 설정에서 서버가 주입하는 로컬 사용자 ID
 
 SCHEMA = """
@@ -36,8 +35,7 @@ PRAGMA foreign_keys = ON;
 CREATE TABLE IF NOT EXISTS seq (name TEXT PRIMARY KEY, value INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS project (
   id TEXT PRIMARY KEY, name TEXT NOT NULL, mode TEXT NOT NULL CHECK (mode IN ('demo', 'customer')),
-  active_release_id TEXT REFERENCES release(id), created_at TEXT NOT NULL,
-  security_level TEXT NOT NULL DEFAULT 'standard' CHECK (security_level IN ('standard', 'no_external')));
+  active_release_id TEXT REFERENCES release(id), created_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS source_asset (
   id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES project(id), sha256 TEXT NOT NULL,
   origin TEXT NOT NULL CHECK (origin IN ('synthetic', 'observed')), logical_table TEXT NOT NULL,
@@ -135,10 +133,6 @@ class FoundryService:
         self.db = sqlite3.connect(self.root / "foundry.sqlite3", isolation_level=None, check_same_thread=False)
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
-        cols = {r["name"] for r in self.db.execute("PRAGMA table_info(project)")}
-        if "security_level" not in cols:  # D2 이전 저장소: 기본 등급(standard)으로 열을 더한다
-            self.db.execute("ALTER TABLE project ADD COLUMN security_level TEXT NOT NULL DEFAULT 'standard' "
-                            "CHECK (security_level IN ('standard', 'no_external'))")
 
     # --- 공통 ----------------------------------------------------------------
     def _tx(self):
@@ -161,17 +155,15 @@ class FoundryService:
             raise Forbidden(f"{actor}에게 {what} 권한 없음")
 
     # --- 프로젝트·원천 --------------------------------------------------------
-    def create_project(self, name: str, mode: str, security_level: str = "standard") -> dict:
+    def create_project(self, name: str, mode: str) -> dict:
         if mode not in ALLOWED_ORIGIN:
             raise Invalid(f"mode는 demo 또는 customer (받은 값 {mode!r})")
-        if security_level not in SECURITY_LEVELS:
-            raise Invalid(f"security_level은 standard 또는 no_external (받은 값 {security_level!r})")
         if not name or len(name) > 200:
             raise Invalid("name 필요(200자 이하)")
         with self._tx():
             pid = self._next("project", "p")
-            self.db.execute("INSERT INTO project(id, name, mode, active_release_id, created_at, security_level) "
-                            "VALUES (?,?,?,?,?,?)", (pid, name, mode, None, self.clock(), security_level))
+            self.db.execute("INSERT INTO project(id, name, mode, active_release_id, created_at) VALUES (?,?,?,?,?)",
+                            (pid, name, mode, None, self.clock()))
         return self.get_project(pid)
 
     def list_projects(self) -> list[dict]:
@@ -199,8 +191,7 @@ class FoundryService:
 
     def get_project(self, project_id: str) -> dict:
         r = self._project(project_id)
-        return {"id": r["id"], "name": r["name"], "mode": r["mode"], "active_release_id": r["active_release_id"],
-                "security_level": r["security_level"]}
+        return {"id": r["id"], "name": r["name"], "mode": r["mode"], "active_release_id": r["active_release_id"]}
 
     def add_source(self, project_id: str, logical_table: str, key_namespace: str, data: bytes, origin: str) -> dict:
         proj = self._project(project_id)
@@ -243,9 +234,6 @@ class FoundryService:
                 base_mapping: dict | None = None) -> dict:
         proj = self._project(project_id)
         config = getattr(provider, "config", None)
-        if proj["security_level"] == "no_external" and getattr(provider, "external", False):
-            # 보안 등급 no_external: 운영자 설정(allow_customer_data)과 무관하게 외부 모델 호출을 막는다
-            raise Forbidden("외부 AI 금지 등급 프로젝트에는 외부 제공자를 쓸 수 없음", {"provider": provider.name})
         if proj["mode"] == "customer" and getattr(provider, "external", False) and \
                 not getattr(config, "allow_customer_data", False):
             # 운영자가 허용하지 않은 외부 모델로 고객 데이터(헤더·통계 포함)를 보내지 않는다

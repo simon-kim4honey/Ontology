@@ -102,7 +102,6 @@ class App:
                         "note": s.get("note", ""), "has_coverage": bool(s.get("coverage"))}
                        for name, s in pkg.manifest["samples"].items()]
             inds.append({"id": pid, "version": pkg.manifest["version"], "project_mode": pkg.manifest["project_mode"],
-                         "security_level": pkg.manifest.get("security_level", "standard"),
                          "origin": pkg.manifest["origin"], "disclaimer": pkg.manifest.get("disclaimer", ""),
                          "default_sample": pkg.manifest.get("default_sample"), "samples": samples,
                          "mapping": {"id": pkg.mapping["mapping_id"], "version": pkg.mapping["version"],
@@ -120,9 +119,8 @@ class App:
 
     # --- 프로젝트·원천 ----------------------------------------------------------------
     def create_project(self, m, q, b):
-        body = self.fields(b, {"name": str, "mode": str}, {"security_level": str})
-        return HTTPStatus.CREATED, self.svc.create_project(body["name"], body["mode"],
-                                                           body.get("security_level", "standard"))
+        body = self.fields(b, {"name": str, "mode": str})
+        return HTTPStatus.CREATED, self.svc.create_project(body["name"], body["mode"])
 
     def upload_source(self, project_id: str, query: dict, data: bytes):
         def one(name: str) -> str:

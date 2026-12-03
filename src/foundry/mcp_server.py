@@ -15,7 +15,7 @@ from pathlib import Path
 from foundry.domain.packages import CorePackage
 from foundry.questions.runner import QuestionInputError
 from foundry.releases.bundle import BundleIntegrityError
-from foundry.releases.service import Conflict, Forbidden, FoundryService, NotFound, ServiceError
+from foundry.releases.service import Conflict, FoundryService, NotFound, ServiceError
 
 TOOL_NAMES = ("get_release", "run_question", "get_evidence")
 
@@ -29,8 +29,6 @@ class ReadOnlyTools:
 
     def _guard(self, project_id: str) -> dict:
         proj = self.svc.get_project(project_id)
-        if proj["security_level"] == "no_external":  # MCP 클라이언트는 외부 모델일 수 있으므로 내주지 않는다
-            raise Forbidden("외부 AI 금지 등급 프로젝트는 MCP로 읽을 수 없음")
         return proj
 
     def _active(self, project_id: str, release_id: str) -> None:

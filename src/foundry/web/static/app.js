@@ -77,7 +77,7 @@ function where(i) {
 // --- 상단·단계 --------------------------------------------------------------------
 async function loadProjects(selectId) {
   const projects = await api("GET", "/projects");
-  fill($("project"), projects.map((p) => [p.id, `${p.name} (${p.mode === "demo" ? "데모" : "고객"}${p.security_level === "no_external" ? " · 외부 AI 금지" : ""})`]),
+  fill($("project"), projects.map((p) => [p.id, `${p.name} (${p.mode === "demo" ? "데모" : "고객"})`]),
     selectId || $("project").value);
   state.project = projects.find((p) => p.id === $("project").value) || null;
   $("active").textContent = !state.project ? "프로젝트를 먼저 만들어 주세요"
@@ -99,7 +99,6 @@ async function refreshAll() {
 function renderPackage() {
   const p = pkg();
   $("disclaimer").textContent = p.disclaimer;
-  $("new-security").value = p.security_level || "standard";  // 업종 권장 등급(방산: 외부 AI 금지)
   fill($("sample"), p.samples.map((s) => [s.name, `${s.name} · 표 ${s.tables.length}개`]), p.default_sample);
   $("sample-note").textContent = sample() ? sample().note : "";
   $("up-ns").value = sample() ? sample().key_namespace : "";
@@ -457,8 +456,7 @@ async function init() {
   $("project").addEventListener("change", () => guard(refreshAll));
   $("question").addEventListener("change", renderQuestionInputs);
   $("new-project").addEventListener("submit", (ev) => { ev.preventDefault(); guard(async () => {
-    const p = await api("POST", "/projects", { name: $("new-name").value, mode: $("new-mode").value,
-      security_level: $("new-security").value });
+    const p = await api("POST", "/projects", { name: $("new-name").value, mode: $("new-mode").value });
     $("new-name").value = ""; await loadProjects(p.id); await refreshAll(); toast(`프로젝트 '${p.name}'을 만들었어요`);
   }); });
   $("load-sample").addEventListener("click", () => guard(loadSample));

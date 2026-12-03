@@ -43,6 +43,5 @@
   "review_demo": {
     "base_sample": "base",
     "extension_sample": "base"
-  },
-  "security_level": "no_external"
+  }
 }
