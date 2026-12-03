@@ -176,7 +176,9 @@ def test_cli_offline_runs_and_gold_is_current(tmp_path, capsys):
     assert main(["eval-providers", "--split", "holdout", "--out", str(out)]) == 0
     report = json.loads(out.read_text(encoding="utf-8"))
     assert report["provider"] == "offline-fixture" and report["overall"]["cases"] == 12
-    assert report["gold_approved"] is False and "정답 미승인" in capsys.readouterr().out
+    approved = all(load_gold(load_industry(p))["approval"]["status"] == "approved" for p in load_index()["industries"])
+    assert report["gold_approved"] is approved
+    assert ("정답 미승인" in capsys.readouterr().out) is not approved
 
 
 def test_cli_external_provider_needs_explicit_opt_in(tmp_path, monkeypatch, capsys):

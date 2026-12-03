@@ -7,9 +7,10 @@
   "generated_by": "foundry.evals.quality.build_gold",
   "note": "합성 데모 평가 정답. 모델 출력에서 만들지 않는다. 고객 사실 아님.",
   "approval": {
-    "status": "draft",
-    "approved_by": null,
-    "approved_at": null
+    "status": "approved",
+    "approved_by": "project-owner",
+    "approved_at": "2026-12-03",
+    "note": "T5 추천안 승인(세션 대화). 합성 데모 정답, 고객 사실 아님."
   },
   "cases": [
     {
