@@ -21,9 +21,9 @@ ACTOR = "local-dev"
 @pytest.fixture()
 def setup(tmp_path):
     core = load_core()
-    pkg = load_industry("metal-demo")
+    pkg = load_industry("defense-demo")
     svc = FoundryService(tmp_path, core)
-    p = svc.create_project("금속", "demo")["id"]
+    p = svc.create_project("방산", "demo")["id"]
     ns = pkg.sample_key_namespace("base")
     ids = [svc.add_source(p, t, ns, path.read_bytes(), "synthetic")["id"]
            for t, path in sorted(pkg.sample_paths("base").items())]
@@ -54,7 +54,7 @@ def test_tools_read_active_release_through_service(setup):
     svc, p, r1, _ = setup
     server = build_mcp(svc)
     rel = call(server, "get_release", {"project_id": p, "release_id": r1})
-    assert rel["active"] is True and rel["validation_status"] == "validated" and len(rel["sources"]) == 11
+    assert rel["active"] is True and rel["validation_status"] == "validated" and len(rel["sources"]) == 13  # 방산: 일련번호·장착 표 포함
     ans = call(server, "run_question", {"project_id": p, "question_id": "Q7",
                                         "params": {"material_id": "M-COIL", "material_lot_id": "H24001"}})
     assert ans["release_id"] == r1 and {(r["site_id"], r["lot_id"]) for r in ans["rows"]} == {("K1", "L0001"),

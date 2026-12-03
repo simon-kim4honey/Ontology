@@ -1,0 +1,17 @@
+{
+ "schema_version": "1",
+ "dataset": "defense-demo/base",
+ "author": "draft:claude-hand-written (업무 평가자 승인 대기)",
+ "source": "packages/defense-demo/samples/base 수기 계산(units·assemblies 포함). 시각은 KST(+09:00)를 UTC로 환산",
+ "question_id": "DF3",
+ "case_id": "DF3_SN-0001",
+ "inputs": {
+  "product_id": "P-100",
+  "serial_no": "SN-0001"
+ },
+ "expected": {
+  "status": "answered",
+  "rows": [],
+  "note": "SN-0001에는 장착된 하위 부품 없음(빈 결과)"
+ }
+}

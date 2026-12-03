@@ -220,7 +220,7 @@ class App:
     def obsidian_export(self, m, q, b):
         if q:
             raise Invalid("알 수 없는 쿼리 매개변수", {"params": sorted(q)})
-        _, data = self.svc.obsidian_export(m[0])
+        _, data = self.svc.obsidian_export(m[0], self.actor)
         return HTTPStatus.OK, ("application/zip", data)
 
     # --- 분기 ---------------------------------------------------------------------

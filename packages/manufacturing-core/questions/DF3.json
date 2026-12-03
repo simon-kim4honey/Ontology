@@ -1,0 +1,74 @@
+{
+  "schema_version": "1",
+  "id": "DF3",
+  "question_ko": "이 장비에 장착된 하위 부품 일련번호는?",
+  "inputs": [
+    {
+      "name": "product_id",
+      "type": "code",
+      "required": true,
+      "sparql_var": "in_product_id"
+    },
+    {
+      "name": "serial_no",
+      "type": "code",
+      "required": true,
+      "sparql_var": "in_serial_no"
+    }
+  ],
+  "query_file": "DF3.rq",
+  "returns": {
+    "columns": [
+      {
+        "name": "child_product_id",
+        "type": "code"
+      },
+      {
+        "name": "child_serial_no",
+        "type": "code"
+      },
+      {
+        "name": "parent_product_id",
+        "type": "code"
+      },
+      {
+        "name": "parent_serial_no",
+        "type": "code"
+      }
+    ],
+    "row_key": [
+      "child_product_id",
+      "child_serial_no"
+    ]
+  },
+  "ordering": {
+    "ordered": false,
+    "by": []
+  },
+  "dedup": "distinct_rows",
+  "assumptions": [
+    "장착 기록(assemblies)을 따라 모든 하위 단계를 낸다. 행마다 바로 위 상위 단위를 함께 낸다.",
+    "장착·분리 시각은 v0.3 범위 밖이다. 현재 입력의 장착 기록을 그대로 쓴다."
+  ],
+  "empty_result": "현재 입력에 이 단위에 장착된 하위 부품 기록 없음",
+  "undetermined_when": [
+    "입력 일련번호 단위가 활성 릴리스에 없음",
+    "릴리스에 필요한 선택 표가 입력되지 않음"
+  ],
+  "expected_results": [
+    "packages/defense-demo/expected/base/DF3_SN-9001.json",
+    "packages/defense-demo/expected/base/DF3_SN-0001.json",
+    "packages/defense-demo/expected/base/DF3_unknown.json"
+  ],
+  "evidence_vars": [
+    "top",
+    "child"
+  ],
+  "preconditions": [
+    "unit_exists"
+  ],
+  "requires_tables": [
+    "units",
+    "assemblies"
+  ]
+}

@@ -1,0 +1,43 @@
+# DF1. 이 일련번호 장비는 어느 로트·공정·설비·자재로 만들었나?
+# 바인딩: ?in_product_id, ?in_serial_no (xsd:string). 고정 템플릿.
+# 공정 행(kind=process): record_id=공정 ID, code=공정 코드, resource_id=설비 ID(기록 없으면 비움)
+# 자재 행(kind=material): record_id=투입 ID, code=자재 ID, resource_id=자재 로트 ID
+PREFIX mfg: <https://example.org/ontology-foundry/mfg#>
+
+SELECT DISTINCT ?site_id ?lot_id ?kind ?record_id ?code ?resource_id ?unit ?lot ?record ?resource
+WHERE {
+  ?product mfg:productId ?in_product_id .
+  ?unit a mfg:SerializedUnit ;
+        mfg:serialNo ?in_serial_no ;
+        mfg:unitOfProduct ?product ;
+        mfg:ofLot ?lot .
+  ?lot a mfg:ProductionLot ;
+       mfg:lotId ?lot_id ;
+       mfg:atSite ?site .
+  ?site mfg:siteId ?site_id .
+  {
+    ?record a mfg:ProcessRun ;
+            mfg:forLot ?lot ;
+            mfg:stepId ?record_id ;
+            mfg:stepCode ?code .
+    BIND("process" AS ?kind)
+    OPTIONAL {
+      ?record mfg:usesEquipment ?resource .
+      ?resource a mfg:Equipment ;
+                mfg:installedAt ?site ;
+                mfg:equipmentId ?resource_id .
+    }
+  }
+  UNION
+  {
+    ?record a mfg:MaterialConsumption ;
+            mfg:forLot ?lot ;
+            mfg:consumptionId ?record_id ;
+            mfg:consumesMaterialLot ?resource .
+    ?resource a mfg:MaterialLot ;
+              mfg:materialLotId ?resource_id ;
+              mfg:ofMaterial ?material .
+    ?material mfg:materialId ?code .
+    BIND("material" AS ?kind)
+  }
+}

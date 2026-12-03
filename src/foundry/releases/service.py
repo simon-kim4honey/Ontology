@@ -615,8 +615,11 @@ class FoundryService:
         row = self._release(project_id, proj["active_release_id"])
         return proj, row, impact.load_view(self._release_dir(row))
 
-    def obsidian_export(self, project_id: str) -> tuple[str, bytes]:
-        """V1: 활성 릴리스 → 옵시디언 볼트 zip(같은 릴리스면 같은 바이트). 읽기 전용, 외부 호출 없음."""
+    def obsidian_export(self, project_id: str, actor: str = DEV_ACTOR) -> tuple[str, bytes]:
+        """V1: 활성 릴리스 → 옵시디언 볼트 zip(같은 릴리스면 같은 바이트). 읽기 전용, 외부 호출 없음.
+        D2: 고객(실제) 프로젝트는 배포 승인자만 내보낼 수 있다."""
+        if self._project(project_id)["mode"] == "customer":
+            self._require(actor, self.approvers, "고객 데이터 내보내기")
         proj, row, view = self._active_view(project_id)
         m = obsidian.model_from_view(self.core, view, self.data_base)
         root = f"{proj['id']}-{row['id']}"

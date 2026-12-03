@@ -27,8 +27,12 @@ class ReadOnlyTools:
         self.svc = service
         self.lock = threading.Lock()
 
+    def _guard(self, project_id: str) -> dict:
+        proj = self.svc.get_project(project_id)
+        return proj
+
     def _active(self, project_id: str, release_id: str) -> None:
-        active = self.svc.get_project(project_id)["active_release_id"]
+        active = self._guard(project_id)["active_release_id"]
         if active is None:
             raise Conflict("활성 릴리스 없음")
         if release_id != active:
@@ -47,6 +51,7 @@ class ReadOnlyTools:
 
     def run_question(self, project_id: str, question_id: str, params: dict) -> dict:
         with self.lock:
+            self._guard(project_id)
             return self.svc.run_question(project_id, question_id, params)
 
     def get_evidence(self, project_id: str, release_id: str, evidence_id: str) -> dict:

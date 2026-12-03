@@ -18,6 +18,7 @@ from foundry.domain.packages import PackageError, load_core, load_industry
 from foundry.pipeline import run_pipeline
 from tests.conftest import APPAREL, CORE, ROOT, SCHEMAS, load_json
 from tests.unit.test_t0_contracts import SPEC_CLASSES, SPEC_RELATIONS, SPEC_TABLES
+from tests.unit.test_d2_core_v03 import V03_CLASSES, V03_RELATIONS, V03_TABLES
 
 V02_TABLES = {
     "equipment": (["site_id", "equipment_id", "label"], ["site_id", "equipment_id"]),
@@ -53,7 +54,7 @@ EXPECTED_V02 = ROOT / "tests" / "fixtures" / "apparel_v02" / "expected"
 
 def test_tables_are_v01_required_plus_v02_optional(constraints):
     tables = {t["name"]: t for t in constraints["tables"]}
-    assert set(tables) == set(SPEC_TABLES) | set(V02_TABLES)
+    assert set(tables) == set(SPEC_TABLES) | set(V02_TABLES) | set(V03_TABLES)  # v0.3 추가분은 test_d2_core_v03
     for name, (fields, pk) in V02_TABLES.items():
         t = tables[name]
         assert t.get("optional") is True, name
@@ -72,8 +73,8 @@ def test_quantity_and_unit_are_out_of_v02_scope(constraints):
 # --- 어휘 ----------------------------------------------------------------------
 
 def test_vocabulary_equals_v01_plus_v02(terms):
-    assert {c["name"] for c in terms["classes"]} == SPEC_CLASSES | V02_CLASSES
-    rels = {p["name"]: (set(p["domain"]), p["range"]) for p in terms["object_properties"]}
+    assert {c["name"] for c in terms["classes"]} == SPEC_CLASSES | V02_CLASSES | V03_CLASSES
+    rels = {p["name"]: (set(p["domain"]), p["range"]) for p in terms["object_properties"] if p["name"] not in V03_RELATIONS}
     want = dict(SPEC_RELATIONS, **V02_RELATIONS)
     want["forLot"] = (SPEC_RELATIONS["forLot"][0] | {"MaterialConsumption"}, "ProductionLot")
     assert rels == want
@@ -105,7 +106,7 @@ def test_bindings_cover_v02_tables_and_link():
                        ("consumptions", "MaterialConsumption")):
         assert core.binding(table)["class"] == cls
     assert core.binding("step_equipment") is None
-    [link] = core.bindings["links"]
+    [link] = [lk for lk in core.bindings["links"] if lk["table"] != "assemblies"]  # v0.3 장착 연결은 test_d2_core_v03
     assert (link["table"], link["property"], link["subject_table"], link["object_table"]) == \
            ("step_equipment", "usesEquipment", "steps", "equipment")
 

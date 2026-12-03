@@ -1,0 +1,25 @@
+# DF2. 이 자재 로트가 들어간 일련번호 장비는?
+# 바인딩: ?in_material_id, ?in_material_lot_id (xsd:string). 고정 템플릿.
+# 자재 로트가 투입된 생산 로트에서 나온 일련번호 단위만 낸다(장착된 상위 장비는 DF3로 확인).
+PREFIX mfg: <https://example.org/ontology-foundry/mfg#>
+
+SELECT DISTINCT ?product_id ?serial_no ?site_id ?lot_id ?material_lot ?consumption ?lot ?unit
+WHERE {
+  ?material a mfg:Material ;
+            mfg:materialId ?in_material_id .
+  ?material_lot a mfg:MaterialLot ;
+                mfg:materialLotId ?in_material_lot_id ;
+                mfg:ofMaterial ?material .
+  ?consumption a mfg:MaterialConsumption ;
+               mfg:consumesMaterialLot ?material_lot ;
+               mfg:forLot ?lot .
+  ?lot a mfg:ProductionLot ;
+       mfg:lotId ?lot_id ;
+       mfg:atSite ?site .
+  ?site mfg:siteId ?site_id .
+  ?unit a mfg:SerializedUnit ;
+        mfg:ofLot ?lot ;
+        mfg:serialNo ?serial_no ;
+        mfg:unitOfProduct ?product .
+  ?product mfg:productId ?product_id .
+}

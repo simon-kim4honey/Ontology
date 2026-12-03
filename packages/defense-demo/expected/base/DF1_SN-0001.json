@@ -1,0 +1,58 @@
+{
+ "schema_version": "1",
+ "dataset": "defense-demo/base",
+ "author": "draft:claude-hand-written (업무 평가자 승인 대기)",
+ "source": "packages/defense-demo/samples/base 수기 계산(units·assemblies 포함). 시각은 KST(+09:00)를 UTC로 환산",
+ "question_id": "DF1",
+ "case_id": "DF1_SN-0001",
+ "inputs": {
+  "product_id": "P-100",
+  "serial_no": "SN-0001"
+ },
+ "expected": {
+  "status": "answered",
+  "rows": [
+   {
+    "site_id": "K1",
+    "lot_id": "L0001",
+    "kind": "process",
+    "record_id": "10",
+    "code": "BLANK",
+    "resource_id": "BL-01"
+   },
+   {
+    "site_id": "K1",
+    "lot_id": "L0001",
+    "kind": "process",
+    "record_id": "20",
+    "code": "PRESS",
+    "resource_id": "PR-01"
+   },
+   {
+    "site_id": "K1",
+    "lot_id": "L0001",
+    "kind": "process",
+    "record_id": "30",
+    "code": "WELD",
+    "resource_id": null
+   },
+   {
+    "site_id": "K1",
+    "lot_id": "L0001",
+    "kind": "material",
+    "record_id": "1",
+    "code": "M-COIL",
+    "resource_id": "H24001"
+   },
+   {
+    "site_id": "K1",
+    "lot_id": "L0001",
+    "kind": "material",
+    "record_id": "2",
+    "code": "M-WIRE",
+    "resource_id": "W-778"
+   }
+  ],
+  "note": "SN-0001은 K1/L0001에서 나옴. 공정 30(WELD)은 설비 기록 없음 → 설비 비움·경고"
+ }
+}

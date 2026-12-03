@@ -112,6 +112,10 @@ class QuestionRunner:
             if not bool(self.facts.query(self._pre["material_lot_exists"], initBindings=init).askAnswer):
                 return {"code": "unknown_material_lot", "message": "활성 릴리스에 없는 자재 로트"}
             return None
+        if name == "unit_exists":
+            if not bool(self.facts.query(self._pre["unit_exists"], initBindings=init).askAnswer):
+                return {"code": "unknown_unit", "message": "활성 릴리스에 없는 일련번호 단위"}
+            return None
         if name == "coverage_confirmed":
             return self._coverage_problem(bindings["as_of"].toPython())
         raise QuestionInputError(f"알 수 없는 선행 조건 {name}")

@@ -85,7 +85,7 @@ def test_evidence_lookup_from_question_answer(demo_run, core):
     assert len(defect) == 1
     assert defect[0]["source_values"] == {"defect_code": "SEAM"}
     assert defect[0]["locator"]["record_index"] == 1
-    assert defect[0]["mapping"] == {"id": "apparel-demo", "version": "2"}  # 코어 v0.2 결정 9: 봉제 매핑 v2
+    assert defect[0]["mapping"] == {"id": "apparel-demo", "version": "3"}  # D1: 코어 v0.3, 봉제 매핑 v3 재승인
     with pytest.raises(KeyError):
         get_evidence(run_dir, "ev-does-not-exist")
 

@@ -1,0 +1,103 @@
+{
+  "schema_version": "1",
+  "id": "DF1",
+  "question_ko": "이 일련번호 장비는 어느 로트·공정·설비·자재로 만들었나?",
+  "inputs": [
+    {
+      "name": "product_id",
+      "type": "code",
+      "required": true,
+      "sparql_var": "in_product_id"
+    },
+    {
+      "name": "serial_no",
+      "type": "code",
+      "required": true,
+      "sparql_var": "in_serial_no"
+    }
+  ],
+  "query_file": "DF1.rq",
+  "returns": {
+    "columns": [
+      {
+        "name": "site_id",
+        "type": "code"
+      },
+      {
+        "name": "lot_id",
+        "type": "code"
+      },
+      {
+        "name": "kind",
+        "type": "enum",
+        "enum_values": [
+          "process",
+          "material"
+        ]
+      },
+      {
+        "name": "record_id",
+        "type": "code"
+      },
+      {
+        "name": "code",
+        "type": "code"
+      },
+      {
+        "name": "resource_id",
+        "type": "code",
+        "nullable": true
+      }
+    ],
+    "row_key": [
+      "kind",
+      "record_id",
+      "resource_id"
+    ]
+  },
+  "ordering": {
+    "ordered": false,
+    "by": []
+  },
+  "dedup": "distinct_rows",
+  "assumptions": [
+    "일련번호 단위가 나온 생산 로트 하나의 공정 실행과 자재 투입을 낸다.",
+    "공정 행: record_id=공정 ID, code=공정 코드, resource_id=설비 ID. 설비 기록이 없으면 resource_id를 비우고 경고(equipment_unrecorded)를 단다.",
+    "자재 행: record_id=투입 ID, code=자재 ID, resource_id=자재 로트 ID.",
+    "단위가 로트 일부에서만 만들어졌는지(공정·투입의 단위별 배분)는 v0.3 범위 밖이다. 로트 전체 기록을 낸다."
+  ],
+  "empty_result": "현재 입력에 이 단위 로트의 공정·투입 기록 없음",
+  "undetermined_when": [
+    "입력 일련번호 단위가 활성 릴리스에 없음",
+    "릴리스에 필요한 선택 표가 입력되지 않음"
+  ],
+  "expected_results": [
+    "packages/defense-demo/expected/base/DF1_SN-0001.json",
+    "packages/defense-demo/expected/base/DF1_SN-9001.json",
+    "packages/defense-demo/expected/base/DF1_unknown.json"
+  ],
+  "evidence_vars": [
+    "unit",
+    "lot",
+    "record",
+    "resource"
+  ],
+  "preconditions": [
+    "unit_exists"
+  ],
+  "requires_tables": [
+    "units",
+    "equipment",
+    "step_equipment",
+    "consumptions",
+    "material_lots",
+    "materials"
+  ],
+  "null_warnings": [
+    {
+      "column": "resource_id",
+      "code": "equipment_unrecorded",
+      "message": "설비 기록이 없는 공정이 있음(설비 열 비움)"
+    }
+  ]
+}

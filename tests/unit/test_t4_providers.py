@@ -26,7 +26,7 @@ def core():
 
 @pytest.fixture(scope="module")
 def request_and_evidence(core):
-    pkg = load_industry("metal-demo")
+    pkg = load_industry("defense-demo")
     assets = [parse_csv(SourceInput(t, p.read_bytes(), "synthetic", "ns"), 10_000_000)[0]
               for t, p in sorted(pkg.sample_paths("base").items())]
     return build_request(core, "demo", assets, pkg.mapping)
@@ -98,7 +98,7 @@ def test_request_has_approved_mapping_but_no_row_values(request_and_evidence):
 def test_service_blocks_external_provider_for_customer_projects(core, tmp_path):
     svc = FoundryService(tmp_path, core)
     p = svc.create_project("고객", "customer")["id"]
-    data = load_industry("metal-demo").sample_paths("base")["lots"].read_bytes()
+    data = load_industry("defense-demo").sample_paths("base")["lots"].read_bytes()
     sid = svc.add_source(p, "lots", "erp", data, "observed")["id"]
     prov, calls = cloudflare([cf_ok("JSON 없음")] * 2)
     with pytest.raises(Forbidden):
@@ -115,7 +115,7 @@ def test_service_blocks_external_provider_for_customer_projects(core, tmp_path):
 def test_model_invented_evidence_is_rejected_at_intake(core, tmp_path):
     svc = FoundryService(tmp_path, core)
     p = svc.create_project("데모", "demo")["id"]
-    pkg = load_industry("metal-demo")
+    pkg = load_industry("defense-demo")
     sid = svc.add_source(p, "lots", "ns", pkg.sample_paths("base")["lots"].read_bytes(), "synthetic")["id"]
     batch = {"schema_version": "1", "candidates": [{
         "schema_version": "1", "kind": "add_class", "name": "Coil", "label_ko": "코일", "subclass_of": None,
@@ -127,7 +127,7 @@ def test_model_invented_evidence_is_rejected_at_intake(core, tmp_path):
 
 
 def test_config_selects_provider_and_offline_is_default(tmp_path, monkeypatch):
-    fixture = ROOT / "packages" / "metal-demo" / "proposals" / "offline-fixture.json"
+    fixture = ROOT / "packages" / "defense-demo" / "proposals" / "offline-fixture.json"
     assert make_provider(ProviderConfig(), fixture).name == "offline-fixture"
     cfg = tmp_path / "p.json"
     cfg.write_text(json.dumps({"provider": "cloudflare", "model": "@cf/x"}), encoding="utf-8")

@@ -1,4 +1,4 @@
-"""T3 인수: HTTP 경계·로컬 화면·금속 데모.
+"""T3 인수: HTTP 경계·로컬 화면·두 번째 업종 데모(D2부터 방산 데모).
 
 - 두 업종 각각 업로드→컴파일→활성화→Q1~Q7 회귀·질의·근거 조회가 HTTP로 동작
 - 프로젝트 격리(다른 프로젝트 자원은 404)와 버전 충돌(409)
@@ -99,7 +99,8 @@ def test_industry_flow_over_http_passes_all_questions(server, industry):
     assert run["status"] == "validated" and run["release_id"], run["issues"]
     rel_dir = (srv.app.svc.root / srv.app.svc._release(p, run["release_id"])["manifest_ref"]).parent
     questions = json.loads((rel_dir / "validation.json").read_text(encoding="utf-8"))["questions"]
-    assert {q["question_id"] for q in questions} == {f"Q{i}" for i in range(1, 8)}
+    want = {f"Q{i}" for i in range(1, 8)} | ({f"DF{i}" for i in range(1, 5)} if industry == "defense-demo" else set())
+    assert {q["question_id"] for q in questions} == want
     assert all(q["passed"] for q in questions), [q for q in questions if not q["passed"]]
     assert c.ok("GET", f"/projects/{p}/runs/{run['run_id']}")["release_id"] == run["release_id"]
     active = c.ok("POST", f"/projects/{p}/releases/{run['release_id']}/activate",
@@ -128,7 +129,7 @@ def _expectations(industry):
 
 def test_review_flow_over_http(server):
     _, c = server
-    industry = "metal-demo"
+    industry = "defense-demo"
     p, ids = setup_project(c, industry)
     base = compile_run(c, p, industry, ids)
     c.ok("POST", f"/projects/{p}/releases/{base['release_id']}/activate", {"expected_active_id": None, "reason": "기준"})
@@ -298,7 +299,7 @@ def _industry_markers() -> set[str]:
 
 def test_no_industry_specific_values_in_source_code():
     markers = _industry_markers()
-    assert {"apparel-demo", "metal-demo", "M-FAB", "HEAT_NO", "Jacket"} <= markers
+    assert {"apparel-demo", "defense-demo", "M-FAB", "HEAT_NO", "Jacket"} <= markers
     hits = []
     for path in (ROOT / "src").rglob("*"):
         if path.suffix in {".py", ".js", ".html", ".css"}:
@@ -307,20 +308,21 @@ def test_no_industry_specific_values_in_source_code():
     assert not hits, hits
 
 
-# --- 금속 데모 패키지 ----------------------------------------------------------------
+# --- 방산 데모 패키지(금속 데모에서 이어받음) ----------------------------------------------------------------
 
-def test_metal_package_uses_mapping_features_and_human_draft_expectations():
-    pkg = load_industry("metal-demo")
+def test_defense_package_uses_mapping_features_and_human_draft_expectations():
+    pkg = load_industry("defense-demo")
     transforms = {c["transform"] for c in pkg.mapping["columns"]}
     assert {"identity", "trim", "parse_iso_datetime", "enum_lookup"} <= transforms
     assert all(c["input"]["header"] != c["target"].get("field") for c in pkg.mapping["columns"])
     files = pkg.expectation_files("base")
     cases = {json.loads(f.read_text(encoding="utf-8"))["case_id"] for f in files}
-    assert {json.loads(f.read_text(encoding="utf-8"))["question_id"] for f in files} == {f"Q{i}" for i in range(1, 8)}
-    assert len(cases) == len(files) == 15
+    qids = {json.loads(f.read_text(encoding="utf-8"))["question_id"] for f in files}
+    assert qids == {f"Q{i}" for i in range(1, 8)} | {f"DF{i}" for i in range(1, 5)}
+    assert len(cases) == len(files) == 27
     for f in files:
         exp = json.loads(f.read_text(encoding="utf-8"))
-        assert exp["dataset"] == "metal-demo/base" and exp["author"].startswith("draft:")  # 업무 승인 대기 표시
+        assert exp["dataset"] == "defense-demo/base" and exp["author"].startswith("draft:")  # 업무 승인 대기 표시
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="Node 없음")
@@ -330,7 +332,7 @@ def test_ui_demo_flow_in_browser(server):
     if probe.returncode != 0:
         pytest.skip("Node용 Playwright 없음")
     _, c = server
-    for industry, ext, qid, params in (("metal-demo", "-", "Q5", {"site_id": "K1", "lot_id": "L0001"}),
+    for industry, ext, qid, params in (("defense-demo", "-", "Q5", {"site_id": "K1", "lot_id": "L0001"}),
                                        ("apparel-demo", "t2", "Q7", {"material_id": "M-FAB",
                                                                      "material_lot_id": "R-1001"})):
         proc = subprocess.run(["node", str(ROOT / "tests" / "e2e" / "ui_flow.js"), c.base + "/", industry, ext, qid,

@@ -1,0 +1,36 @@
+{
+ "schema_version": "1",
+ "dataset": "defense-demo/base",
+ "author": "draft:claude-hand-written (업무 평가자 승인 대기)",
+ "source": "packages/defense-demo/samples/base 수기 계산(units·assemblies 포함). 시각은 KST(+09:00)를 UTC로 환산",
+ "question_id": "DF2",
+ "case_id": "DF2_H24001",
+ "inputs": {
+  "material_id": "M-COIL",
+  "material_lot_id": "H24001"
+ },
+ "expected": {
+  "status": "answered",
+  "rows": [
+   {
+    "product_id": "P-100",
+    "serial_no": "SN-0001",
+    "site_id": "K1",
+    "lot_id": "L0001"
+   },
+   {
+    "product_id": "P-100",
+    "serial_no": "SN-0002",
+    "site_id": "K1",
+    "lot_id": "L0001"
+   },
+   {
+    "product_id": "P-200",
+    "serial_no": "SN-9001",
+    "site_id": "K2",
+    "lot_id": "L0001"
+   }
+  ],
+  "note": "H24001은 K1/L0001·K2/L0001에 투입 → 두 로트의 단위 3개"
+ }
+}

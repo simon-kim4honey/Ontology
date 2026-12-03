@@ -1,0 +1,76 @@
+{
+  "schema_version": "1",
+  "id": "DF4",
+  "question_ko": "필수 검사가 없는 일련번호 장비는?",
+  "inputs": [
+    {
+      "name": "as_of",
+      "type": "datetime_offset",
+      "required": true,
+      "sparql_var": "as_of"
+    }
+  ],
+  "query_file": "DF4.rq",
+  "returns": {
+    "columns": [
+      {
+        "name": "product_id",
+        "type": "code"
+      },
+      {
+        "name": "serial_no",
+        "type": "code"
+      },
+      {
+        "name": "site_id",
+        "type": "code"
+      },
+      {
+        "name": "lot_id",
+        "type": "code"
+      },
+      {
+        "name": "judgement",
+        "type": "enum",
+        "enum_values": [
+          "uninspected",
+          "held_policy_unknown"
+        ]
+      }
+    ],
+    "row_key": [
+      "product_id",
+      "serial_no"
+    ]
+  },
+  "ordering": {
+    "ordered": false,
+    "by": []
+  },
+  "dedup": "distinct_rows",
+  "assumptions": [
+    "Q4의 판정(대상·FINAL 검사·정책 미확정 보류·확인 범위)을 그대로 쓰고, 해당 로트에서 나온 일련번호 단위로 펼친다.",
+    "검사는 로트 단위 기록이다. 단위별 검사는 v0.3 범위 밖이다."
+  ],
+  "empty_result": "확인 범위 안에서 미검사·보류 일련번호 단위 없음",
+  "undetermined_when": [
+    "as_of가 릴리스 확인 범위 밖",
+    "릴리스에 커버리지 확인 기록 없음",
+    "릴리스에 필요한 선택 표가 입력되지 않음"
+  ],
+  "expected_results": [
+    "packages/defense-demo/expected/base/DF4_upper_bound.json",
+    "packages/defense-demo/expected/base/DF4_before_final_inspection.json",
+    "packages/defense-demo/expected/base/DF4_beyond_coverage.json"
+  ],
+  "evidence_vars": [
+    "unit",
+    "lot"
+  ],
+  "preconditions": [
+    "coverage_confirmed"
+  ],
+  "requires_tables": [
+    "units"
+  ]
+}

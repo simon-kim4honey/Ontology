@@ -46,7 +46,7 @@ def svc(tmp_path_factory):
     return FoundryService(tmp_path_factory.mktemp("v1"), load_core())
 
 
-@pytest.fixture(scope="module", params=["metal-demo", "apparel-demo"])
+@pytest.fixture(scope="module", params=["defense-demo", "apparel-demo"])
 def released(request, svc):
     p, rel = _release(svc, request.param)
     row = svc._release(p, rel)
@@ -128,8 +128,10 @@ def test_canvas_traces_point_to_notes_and_stay_on_one_lot(released):
         files_in = [n["file"] for n in cv["nodes"] if n["type"] == "file"]
         assert all(f in files for f in files_in)
         assert all(e["fromNode"] in ids and e["toNode"] in ids and e["label"] for e in cv["edges"])
-        lots = [n for n in cv["nodes"] if n["type"] == "file" and n["file"].startswith(m.path[m.focus_entities()[0]].split("/")[0] + "/")]
-        assert len(lots) == 1 and lots[0].get("color") == "4"  # 다른 로트는 섞지 않는다
+        lot_folder = m.path[m.focus_entities()[0]].split("/")[0] + "/"
+        lots = [n for n in cv["nodes"] if n["type"] == "file" and n["file"].startswith(lot_folder)]
+        assert len(lots) == 1  # 다른 로트는 섞지 않는다
+        assert len([n for n in cv["nodes"] if n.get("color") == "4"]) == 1  # 출발점 하나만 강조
         assert all(set(n) >= {"id", "type", "x", "y", "width", "height"} for n in cv["nodes"])
     tr = m.trace(m.focus_entities()[0])
     assert [n for n in tr["nodes"] if lot_class in m.types[n["iri"]]] == tr["nodes"][:1]
@@ -158,7 +160,7 @@ def test_source_values_cannot_forge_links_or_html():
 
 
 def test_export_requires_active_release_and_makes_no_network_calls(svc, monkeypatch):
-    p, rel = _release(svc, "metal-demo", activate=False)
+    p, rel = _release(svc, "defense-demo", activate=False)
     with pytest.raises(Conflict):
         svc.obsidian_export(p)
     with pytest.raises(Conflict):
