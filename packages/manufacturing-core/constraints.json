@@ -155,6 +155,9 @@
       "foreign_keys": [
         {"fields": ["product_id"], "ref_table": "products", "ref_fields": ["product_id"]},
         {"fields": ["site_id", "lot_id"], "ref_table": "lots", "ref_fields": ["site_id", "lot_id"]}
+      ],
+      "consistency": [
+        {"kind": "same_as_ref", "field": "product_id", "via_fields": ["site_id", "lot_id"], "ref_table": "lots", "ref_field": "product_id"}
       ]
     },
     {
@@ -169,6 +172,9 @@
       "foreign_keys": [
         {"fields": ["child_product_id", "child_serial_no"], "ref_table": "units", "ref_fields": ["product_id", "serial_no"]},
         {"fields": ["parent_product_id", "parent_serial_no"], "ref_table": "units", "ref_fields": ["product_id", "serial_no"]}
+      ],
+      "consistency": [
+        {"kind": "acyclic", "from_fields": ["child_product_id", "child_serial_no"], "to_fields": ["parent_product_id", "parent_serial_no"]}
       ]
     }
   ]

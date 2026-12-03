@@ -91,6 +91,7 @@ def compile_snapshot(project: Project, sources: list[SourceInput], mapping: dict
     # (2)(3) 매핑 적용, 키 등록, PK·FK 검사
     mapped: dict[str, list[MappedRecord]] = {}
     keys: dict[tuple[str, str], dict[tuple, int]] = {}
+    rows: dict[tuple[str, str], dict[tuple, dict]] = {}
     for a in assets:
         recs, errs = apply_mapping(a, mapping, core, extension)
         issues += errs
@@ -104,6 +105,7 @@ def compile_snapshot(project: Project, sources: list[SourceInput], mapping: dict
                                     table=a.logical_table, asset_id=a.asset_id, record_index=r.record_index))
             else:
                 reg[k] = r.record_index
+                rows.setdefault((a.key_namespace, a.logical_table), {})[k] = r.values
     for a in assets:
         headers = source_headers(mapping, a.logical_table)
         for fk in core.table(a.logical_table)["foreign_keys"]:
@@ -117,6 +119,9 @@ def compile_snapshot(project: Project, sources: list[SourceInput], mapping: dict
                                         column=",".join(headers[f] for f in fk["fields"])))
     if issues:
         return _finish(out)
+    issues += _consistency_issues(assets, mapped, mapping, core, rows)
+    if issues:
+        return _finish(out)
 
     # (4)(5) 선언·셰이프·사실과 근거
     out.ontology = build_ontology(core, extension)
@@ -124,6 +129,45 @@ def compile_snapshot(project: Project, sources: list[SourceInput], mapping: dict
     out.facts, out.evidence, out.coverage_report = _build_facts(project, assets, mapped, mapping, core, data_base,
                                                                 extension)
     return _finish(out)
+
+
+def _consistency_issues(assets, mapped, mapping, core, rows) -> list[Issue]:
+    """v0.3 표 사이 일관성(입력 층). PK·FK 검사를 통과한 뒤에만 본다.
+    same_as_ref: 예) 일련번호 단위의 품목 = 그 단위가 나온 로트의 품목.
+    acyclic: 예) 장착 연결이 자기 자신에 장착하거나 A→B→A처럼 순환하면 안 된다."""
+    issues: list[Issue] = []
+    for a in assets:
+        headers = source_headers(mapping, a.logical_table)
+        for rule in core.table(a.logical_table).get("consistency", []):
+            if rule["kind"] == "same_as_ref":
+                ref_pk = core.table(rule["ref_table"])["primary_key"]
+                ref_rows = rows.get((a.key_namespace, rule["ref_table"]), {})
+                for r in mapped[a.asset_id]:
+                    ref = ref_rows.get(tuple(r.values[f] for f in rule["via_fields"]))
+                    if ref is not None and len(ref_pk) == len(rule["via_fields"]) and \
+                            ref.get(rule["ref_field"]) != r.values[rule["field"]]:
+                        issues.append(Issue("input", "REF_VALUE_MISMATCH",
+                                            f"{rule['field']}={r.values[rule['field']]!r}, {rule['ref_table']}의 "
+                                            f"{rule['ref_field']}={ref.get(rule['ref_field'])!r}와 다름",
+                                            table=a.logical_table, asset_id=a.asset_id,
+                                            record_index=r.record_index, column=headers[rule["field"]]))
+            elif rule["kind"] == "acyclic":
+                edges = {}
+                for r in mapped[a.asset_id]:
+                    edges[tuple(r.values[f] for f in rule["from_fields"])] = (
+                        tuple(r.values[f] for f in rule["to_fields"]), r.record_index)
+                for start, (_, idx) in sorted(edges.items(), key=lambda kv: kv[1][1]):
+                    seen, node = {start}, start
+                    while node in edges:
+                        node = edges[node][0]
+                        if node in seen:
+                            issues.append(Issue("input", "LINK_CYCLE",
+                                                f"{dict(zip(rule['from_fields'], start))}에서 시작한 연결이 순환(자기 자신 포함)",
+                                                table=a.logical_table, asset_id=a.asset_id, record_index=idx,
+                                                column=",".join(headers[f] for f in rule["from_fields"])))
+                            break
+                        seen.add(node)
+    return issues
 
 
 def _finish(out: CompileOutput) -> CompileOutput:
