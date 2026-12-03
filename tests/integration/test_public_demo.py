@@ -44,7 +44,8 @@ def call(port, method, path, host=HOST, password=None, body=None):
 
 def test_public_config_requires_strong_password_and_exact_hosts():
     with pytest.raises(ValueError):
-        PublicConfig("short", frozenset({HOST}))
+        PublicConfig("123", frozenset({HOST}))  # 사용자 결정: 4자리부터 허용
+    PublicConfig("3325", frozenset({HOST}))
     with pytest.raises(ValueError):
         PublicConfig(PASSWORD, frozenset())
     with pytest.raises(ValueError):
@@ -96,3 +97,32 @@ def test_store_location_can_come_from_environment(tmp_path, monkeypatch):
     with pytest.raises(_Stop):
         cli.main(["serve", "--store", str(tmp_path / "tmp")])
     assert seen["store"] == tmp_path / "disk"
+
+
+def test_repeated_wrong_passwords_lock_everyone_out_for_a_while():
+    from foundry.web.server import AUTH_FAIL_LIMIT, AUTH_LOCK_S, AuthThrottle
+
+    now = [0.0]
+    t = AuthThrottle(clock=lambda: now[0])
+    for _ in range(AUTH_FAIL_LIMIT - 1):
+        t.fail()
+    assert not t.locked()
+    t.fail()
+    assert t.locked()
+    now[0] += AUTH_LOCK_S + 1
+    assert not t.locked()
+
+
+def test_server_returns_429_after_too_many_failures(tmp_path):
+    srv = make_server(tmp_path, load_core(), "127.0.0.1", 0, public=PublicConfig("3325", frozenset({HOST})))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    port = srv.server_address[1]
+    try:
+        assert call(port, "GET", "/")[0] == 401  # 자격 없이 접속한 것은 실패로 세지 않는다
+        codes = [call(port, "GET", "/", password=f"{i:04d}")[0] for i in range(10)]
+        assert codes == [401] * 10
+        assert call(port, "GET", "/", password="3325")[0] == 429  # 잠긴 동안은 맞는 비밀번호도 막는다
+        assert call(port, "GET", "/healthz")[0] == 200
+    finally:
+        srv.shutdown()
+        srv.server_close()

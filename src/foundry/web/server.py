@@ -33,7 +33,31 @@ STATIC = Path(__file__).parent / "static"
 LOOPBACK = {"127.0.0.1", "::1", "localhost"}
 CLIENT_HEADER = "X-Foundry-Client"
 MAX_JSON_BYTES = 1_000_000
-MIN_PASSWORD_LENGTH = 12
+MIN_PASSWORD_LENGTH = 4  # 사용자 결정(시연용 4자리). 짧은 비밀번호는 아래 실패 제한으로 무차별 대입을 늦춘다
+AUTH_FAIL_LIMIT, AUTH_WINDOW_S, AUTH_LOCK_S = 10, 60.0, 300.0
+
+
+class AuthThrottle:
+    """전체 인스턴스 기준 비밀번호 실패 제한. 1분에 10번 틀리면 5분 동안 모든 로그인 시도를 막는다.
+    접속 IP는 프록시 헤더로 속일 수 있어 IP별이 아니라 전체 기준으로 센다(시연용 서버라 잠시 막혀도 감수)."""
+
+    def __init__(self, clock=None):
+        import time
+        self.clock = clock or time.monotonic
+        self.failures: list[float] = []
+        self.locked_until = 0.0
+        self.lock = threading.Lock()
+
+    def locked(self) -> bool:
+        with self.lock:
+            return self.clock() < self.locked_until
+
+    def fail(self) -> None:
+        with self.lock:
+            now = self.clock()
+            self.failures = [t for t in self.failures if now - t < AUTH_WINDOW_S] + [now]
+            if len(self.failures) >= AUTH_FAIL_LIMIT:
+                self.locked_until, self.failures = now + AUTH_LOCK_S, []
 
 
 @dataclass(frozen=True)
@@ -297,6 +321,7 @@ def error_body(e: Exception, request_id: str) -> tuple[int, dict]:
 
 def make_handler(app: App, public: PublicConfig | None = None):
     allowed_hosts = LOOPBACK | (public.allowed_hosts if public else frozenset())
+    throttle = AuthThrottle()
 
     class Handler(BaseHTTPRequestHandler):
         server_version = "foundry-local"
@@ -337,7 +362,13 @@ def make_handler(app: App, public: PublicConfig | None = None):
                 if url.path == "/healthz" and method == "GET":  # 데이터 없는 상태 확인(배포 플랫폼용)
                     self._send(200, b"ok", "text/plain; charset=utf-8", request_id)
                     return
+                if public and throttle.locked():
+                    self._send(429, "비밀번호를 여러 번 틀려 잠시 막았어요. 5분 뒤 다시 시도해 주세요".encode("utf-8"),
+                               "text/plain; charset=utf-8", request_id, {"Retry-After": str(int(AUTH_LOCK_S))})
+                    return
                 if public and not public.accepts(self.headers.get("Authorization")):
+                    if self.headers.get("Authorization"):  # 처음 접속(자격 없음)은 실패로 세지 않는다
+                        throttle.fail()
                     self._send(401, "비밀번호가 필요해요".encode("utf-8"), "text/plain; charset=utf-8", request_id,
                                {"WWW-Authenticate": 'Basic realm="ontology-foundry demo", charset="UTF-8"'})
                     return
