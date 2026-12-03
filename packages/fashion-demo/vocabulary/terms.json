@@ -886,6 +886,20 @@
       "source_iri": "https://example.com/fashion-ax/ontology#startedAt"
     },
     {
+      "name": "lotStatus",
+      "label_ko": "로트 상태",
+      "domain": [
+        "ProductionLot"
+      ],
+      "datatype": "xsd:string",
+      "review_status": "pending_review",
+      "cardinality": {
+        "min": 0,
+        "max": 1
+      },
+      "source_iri": "https://example.com/fashion-ax/ontology#lotStatus"
+    },
+    {
       "name": "defectTypeId",
       "label_ko": "결함 유형 ID",
       "domain": [

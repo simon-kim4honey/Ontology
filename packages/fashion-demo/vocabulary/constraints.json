@@ -588,6 +588,16 @@
           "name": "started_on",
           "type": "date",
           "required": true
+        },
+        {
+          "name": "status",
+          "type": "enum",
+          "required": true,
+          "enum_values": [
+            "DONE",
+            "WIP",
+            "HOLD"
+          ]
         }
       ],
       "primary_key": [

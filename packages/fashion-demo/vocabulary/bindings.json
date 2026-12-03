@@ -388,6 +388,10 @@
         {
           "field": "started_on",
           "property": "startedOn"
+        },
+        {
+          "field": "status",
+          "property": "lotStatus"
         }
       ],
       "object_fields": [

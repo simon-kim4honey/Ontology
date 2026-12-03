@@ -12,7 +12,7 @@
   "default_sample": "base",
   "samples": {
     "base": {
-      "note": "패션 AX 합성 데이터 5만 트리플을 원천 표로 변환. 완료 로트 229개만 공통 로트로 옮김(미완료 247개는 보고서 참고). 원본 스키마는 source/에 있다.",
+      "note": "패션 AX 합성 데이터 5만 트리플을 원천 표로 변환. 로트 476개 모두 옮김(완료 229개만 생산 완료 시각, C3). 보강 규칙은 데모 전용 사용자 승인(2026-12-03). 원본 스키마는 source/에 있다.",
       "key_namespace": "fashion-demo-base",
       "tables": {
         "bom_items": "samples/base/bom_items.csv",

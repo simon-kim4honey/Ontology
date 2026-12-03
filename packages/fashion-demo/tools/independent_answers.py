@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_samples import PKG, load_entities, supplement  # noqa: E402
 
 OUT = PKG / "expected" / "base"
-HEAD = {"schema_version": "1", "dataset": "fashion-demo/base", "author": "draft:independent-script (업무 평가자 승인 대기)",
+HEAD = {"schema_version": "1", "dataset": "fashion-demo/base", "author": "approved:simon-kim4honey 2026-12-03 (independent-script 계산, 업무 평가자 승인)",
         "source": "packages/fashion-demo/source 트리플 + build_samples 보강 규칙에서 독립 계산"}
 
 
@@ -91,12 +91,12 @@ def main() -> None:
     for sev in ("CRITICAL",):
         rows = [defect_row(lot, d, {"defect_type_id": one(d, "hasDefectType"), "quantity": one(d, "defectQty")})
                 for lot, _, d in defects if one(d, "severity") == sev]
-        case("F3", f"F3_{sev}", {"severity": sev}, "answered", rows, "완료 로트 검사에서 발견된 해당 심각도 결함")
+        case("F3", f"F3_{sev}", {"severity": sev}, "answered", rows, "검사에서 발견된 해당 심각도 결함(모든 로트)")
     case("F3", "F3_none", {"severity": "BLOCKER"}, "answered", [], "없는 심각도 코드 → 빈 결과")
     for dt in ("DFT-FAB-01",):
         rows = [defect_row(lot, d, {"severity": one(d, "severity"), "quantity": one(d, "defectQty")})
                 for lot, _, d in defects if one(d, "hasDefectType") == dt]
-        case("F9", f"F9_{dt}", {"defect_type_id": dt}, "answered", rows, "완료 로트의 해당 유형 결함")
+        case("F9", f"F9_{dt}", {"defect_type_id": dt}, "answered", rows, "해당 유형 결함(모든 로트)")
     case("F9", "F9_unknown", {"defect_type_id": "DFT-XXX-99"}, "undetermined", [], "없는 결함 유형")
 
     # F4 재고 부족
@@ -157,19 +157,20 @@ def main() -> None:
     roll = ("FAB-034", "FAB-034-R1")
     case("Q7", "Q7_FAB-034-R1", {"material_id": roll[0], "material_lot_id": roll[1]}, "answered",
          [{"site_id": site_of[x], "lot_id": x, "product_id": style_of[x]} for x in done if sup["consumption"][x] == roll],
-         "이 원단 롤을 투입한 완료 로트")
+         "이 원단 롤을 투입한 로트")
     as_of = "2026-06-30T00:00:00Z"
     cut = utc(as_of)
     rows = []
     for x in done:
-        if utc(sup["produced_at"][x]) > cut:
+        if x not in sup["produced_at"] or utc(sup["produced_at"][x]) > cut:  # 미완료 로트는 대상 아님
             continue
         policy = sup["inspection_required"][x]
         if policy == "unknown":
             rows.append({"site_id": site_of[x], "lot_id": x, "judgement": "held_policy_unknown"})
         elif policy == "true":
             i = insp_of_lot.get(x)
-            if i is None or utc(sup["inspected_at"][i]) > cut:
+            final = i is not None and one(x, "lotStatus") == "DONE"  # 변환 규칙: 완료 로트의 검사만 FINAL
+            if not final or utc(sup["inspected_at"][i]) > cut:
                 rows.append({"site_id": site_of[x], "lot_id": x, "judgement": "uninspected"})
     case("Q4", "Q4_2026-06-30", {"as_of": as_of}, "answered", rows, "완료·정책 true·FINAL 검사 없음 또는 정책 미정")
 

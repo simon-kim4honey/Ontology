@@ -1422,6 +1422,16 @@
         "header": "region_id"
       },
       "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "lot_details",
+        "field": "status"
+      },
+      "input": {
+        "header": "status"
+      },
+      "transform": "identity"
     }
   ]
 }

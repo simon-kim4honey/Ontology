@@ -11,11 +11,13 @@
 - 종류(rdf:type)가 없는 개체(SKU 15개)는 옮기지 않고 보고한다.
 
 보강 규칙(합성, 데모 전용)
-- 완료 로트(lotStatus=DONE)만 공통 lots 표로 옮긴다(공통 계약은 생산 완료 시각이 필수).
-  생산 완료 시각 = 착수일 + (1~4일) 18:00 KST. 검사 필요 정책 = true 85% / false 10% / unknown 5%.
+- 모든 로트를 공통 lots 표로 옮긴다(C3, 사용자 승인 2026-12-03: 생산 완료 시각은 선택).
+  완료 로트(lotStatus=DONE)만 생산 완료 시각 = 착수일 + (1~4일) 18:00 KST. 진행 중·보류 로트는 비운다.
+  검사 필요 정책 = true 85% / false 10% / unknown 5%.
+- 보강 규칙은 데모 전용으로 사용자 승인(2026-12-03). 실제 고객 데이터에는 쓰지 않는다.
 - 공정 시작 시각 = 로트 착수일 09:00 KST + (0~479분).
-- 검사 유형 = FINAL(완료 로트의 로트 검사), 검사 시각 = 검사일 15:00 KST.
-- 원단 롤(자재 로트) = 원단마다 R1·R2. 완료 로트마다 그 스타일 주원단의 롤 하나를 투입(C1).
+- 검사 유형 = 완료 로트는 FINAL, 진행 중·보류 로트는 INLINE(공정 중 검사). 검사 시각 = 검사일 15:00 KST.
+- 원단 롤(자재 로트) = 원단마다 R1·R2. 로트마다 그 스타일 주원단의 롤 하나를 투입(C1).
 """
 from __future__ import annotations
 
@@ -58,11 +60,15 @@ def load_entities(path: Path = SOURCE):
 def supplement(ent, cls):
     """보강 값. 독립 정답 스크립트도 이 함수만 공유한다(원천 데이터의 일부로 본다)."""
     lots = sorted(s for s in ent if cls[s] == "ProductionLot")
-    done = [lot for lot in lots if ent[lot]["lotStatus"][0] == "DONE"]
+    done = lots  # C3(사용자 승인 2026-12-03): 모든 로트를 옮긴다. 완료 시각은 완료 로트에만 있다
     out = {"produced_at": {}, "inspection_required": {}, "step_started_at": {}, "inspected_at": {},
            "rolls": {}, "consumption": {}}
     for lot in done:
         start = date.fromisoformat(ent[lot]["startedAt"][0])
+        if ent[lot]["lotStatus"][0] != "DONE":  # 진행 중·보류 로트: 완료 시각 없음(지어내지 않는다)
+            r = h(lot, "policy") % 100
+            out["inspection_required"][lot] = "true" if r < 85 else ("false" if r < 95 else "unknown")
+            continue
         out["produced_at"][lot] = f"{start + timedelta(days=1 + h(lot, 'p') % 4)}T18:00:00{KST}"
         r = h(lot, "policy") % 100
         out["inspection_required"][lot] = "true" if r < 85 else ("false" if r < 95 else "unknown")
@@ -105,14 +111,17 @@ def build() -> dict:
     write("products", ["product_id", "label"], [[s, label[s]] for s in of("Style")])
     write("sites", ["site_id", "label"], [[s, label[s]] for s in of("Factory")])
     write("lots", ["site_id", "lot_id", "product_id", "produced_at", "inspection_required"],
-          [[site_of[lot], lot, style_of[lot], sup["produced_at"][lot], sup["inspection_required"][lot]] for lot in done])
+          [[site_of[lot], lot, style_of[lot], sup["produced_at"].get(lot), sup["inspection_required"][lot]]
+           for lot in done])
     steps = [s for s in of("ProcessStep") if one(s, "partOfLot") in done_set]
     write("steps", ["site_id", "lot_id", "step_id", "step_code", "started_at"],
           [[site_of[one(s, "partOfLot")], one(s, "partOfLot"), s, one(s, "stepType"), sup["step_started_at"][s]]
            for s in steps])
     insps = [i for i in of("QualityInspection") if one(i, "inspectsLot") in done_set]
     write("inspections", ["site_id", "lot_id", "inspection_id", "kind", "inspected_at"],
-          [[site_of[one(i, "inspectsLot")], one(i, "inspectsLot"), i, "FINAL", sup["inspected_at"][i]] for i in insps])
+          [[site_of[one(i, "inspectsLot")], one(i, "inspectsLot"), i,
+            "FINAL" if one(one(i, "inspectsLot"), "lotStatus") == "DONE" else "INLINE", sup["inspected_at"][i]]
+           for i in insps])
     defect_rows = [(i, d) for i in insps for d in ent[i].get("foundDefect", []) if d in typed]
     write("defects", ["site_id", "lot_id", "inspection_id", "observation_id", "defect_code"],
           [[site_of[one(i, "inspectsLot")], one(i, "inspectsLot"), i, d, one(d, "hasDefectType")]
@@ -154,8 +163,9 @@ def build() -> dict:
     write("production_orders", ["order_id", "product_id", "site_id", "quantity", "requested_on", "due_on", "status"],
           [[s, one(s, "producesStyle"), one(s, "assignedToFactory"), one(s, "orderQuantity"), one(s, "requestedDate"),
             one(s, "dueDate"), one(s, "orderStatus")] for s in of("ProductionOrder")])
-    write("lot_details", ["site_id", "lot_id", "order_id", "quantity", "started_on"],
-          [[site_of[lot], lot, order_of[lot], one(lot, "lotQuantity"), one(lot, "startedAt")] for lot in done])
+    write("lot_details", ["site_id", "lot_id", "order_id", "quantity", "started_on", "status"],
+          [[site_of[lot], lot, order_of[lot], one(lot, "lotQuantity"), one(lot, "startedAt"), one(lot, "lotStatus")]
+           for lot in done])
     write("defect_types", ["defect_type_id", "label", "category", "severity_weight"],
           [[s, label[s], one(s, "defectCategory"), one(s, "severityWeight")] for s in of("DefectType")])
     write("defect_details", ["site_id", "lot_id", "inspection_id", "observation_id", "severity", "quantity",
@@ -189,8 +199,8 @@ def build() -> dict:
                 "coverage_confirmed_from": "2023-01-01T00:00:00Z", "coverage_confirmed_until": "2027-12-31T23:59:59Z",
                 "sites": sorted(set(site_of.values())), "inspection_kinds": ["FINAL"]}
     (OUT / "coverage.json").write_text(json.dumps(coverage, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    report = {"untyped_subjects": sorted(set(ent) - typed), "done_lots": len(done),
-              "lots_not_completed": len([s for s in ent if cls[s] == "ProductionLot"]) - len(done),
+    report = {"untyped_subjects": sorted(set(ent) - typed), "lots": len(done),
+              "done_lots": len(sup["produced_at"]), "lots_not_completed": len(done) - len(sup["produced_at"]),
               "produced_range": [produced[0], produced[-1]]}
     (PKG / "source" / "conversion_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n",
                                                            encoding="utf-8")

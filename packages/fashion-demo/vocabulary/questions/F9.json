@@ -55,7 +55,7 @@
   },
   "dedup": "distinct_rows",
   "assumptions": [
-    "완료 로트의 검사에서 발견된 결함만 대상이다."
+    "모든 로트(완료·진행 중·보류)의 검사에서 발견된 결함이 대상이다."
   ],
   "empty_result": "현재 입력에 이 유형의 결함 없음",
   "undetermined_when": [

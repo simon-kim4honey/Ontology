@@ -1,7 +1,7 @@
 {
  "schema_version": "1",
  "dataset": "fashion-demo/base",
- "author": "draft:independent-script (업무 평가자 승인 대기)",
+ "author": "approved:simon-kim4honey 2026-12-03 (independent-script 계산, 업무 평가자 승인)",
  "source": "packages/fashion-demo/source 트리플 + build_samples 보강 규칙에서 독립 계산",
  "question_id": "F6",
  "case_id": "F6_STY-00001",
