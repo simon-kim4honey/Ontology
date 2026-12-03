@@ -14,6 +14,7 @@ _PLACEHOLDER = re.compile(r"^\$\{(asset|evidence):([^}]*)\}$")
 
 class OfflineFixtureProvider:
     name = "offline-fixture"
+    external = False
 
     def __init__(self, fixture_path: Path):
         self.fixture = json.loads(Path(fixture_path).read_text(encoding="utf-8"))

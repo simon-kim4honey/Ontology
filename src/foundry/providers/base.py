@@ -6,7 +6,7 @@
 from __future__ import annotations
 
 import hashlib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Protocol
 
 from foundry.domain.packages import CorePackage
@@ -30,8 +30,10 @@ def header_evidence_id(asset_id: str, header: str) -> str:
     return "ev-h-" + hashlib.sha256(f"{asset_id}\0{header}".encode("utf-8")).hexdigest()[:16]
 
 
-def build_request(core: CorePackage, mode: str, assets: list[ParsedTable]) -> tuple[dict, list[dict]]:
-    """(요청, 제공된 근거 목록). 근거는 열 단위(헤더·통계) 근거이며 레코드 값을 담지 않는다."""
+def build_request(core: CorePackage, mode: str, assets: list[ParsedTable],
+                  base_mapping: dict | None = None) -> tuple[dict, list[dict]]:
+    """(요청, 제공된 근거 목록). 근거는 열 단위(헤더·통계) 근거이며 레코드 값을 담지 않는다.
+    base_mapping: 이미 승인된 매핑. 헤더→필드 대응만 담아 모델이 매핑된 열을 다시 제안하지 않게 한다."""
     evidence: list[dict] = []
     req_assets = []
     for a in sorted(assets, key=lambda x: (x.logical_table, x.asset_id)):
@@ -56,6 +58,9 @@ def build_request(core: CorePackage, mode: str, assets: list[ParsedTable]) -> tu
             "properties": sorted(p["name"] for p in core.terms["object_properties"] + core.terms["datatype_properties"]),
         },
         "assets": req_assets,
+        "approved_mapping": [{"table": c["target"]["table"], "target": c["target"].get("field")
+                              or f"ext:{c['target']['extension_property']}", "header": c["input"]["header"]}
+                             for c in (base_mapping or {}).get("columns", [])],
     }
     return request, evidence
 
@@ -65,6 +70,7 @@ class ProviderOutcome:
     batch: CandidateBatch | None
     attempts: int
     errors: list[str]
+    usage: list[dict] = field(default_factory=list)  # 시도별 사용량(토큰·지연·요청 ID). 원문 없음
 
     @property
     def needs_manual_review(self) -> bool:
@@ -73,14 +79,24 @@ class ProviderOutcome:
 
 def request_candidates(provider: ProposalProvider, request: dict) -> ProviderOutcome:
     errors: list[str] = []
+    usage: list[dict] = []
+
+    def record() -> None:
+        u = getattr(provider, "last_usage", None)
+        if u:
+            usage.append(dict(u))
+
     for attempt in range(1, MAX_ATTEMPTS + 1):
         try:
             raw = provider.propose(request)
-        except Exception as e:  # noqa: BLE001 - 제공자 실패는 보류로 전환
-            errors.append(f"attempt {attempt}: provider_error {type(e).__name__}")
+        except Exception as e:  # noqa: BLE001 - 제공자 실패는 보류로 전환(원문은 남기지 않는다)
+            record()
+            code = str(e) if type(e).__name__ == "ProviderCallError" else type(e).__name__
+            errors.append(f"attempt {attempt}: provider_error {code}")
             continue
+        record()
         try:
-            return ProviderOutcome(parse_batch(raw), attempt, errors)
+            return ProviderOutcome(parse_batch(raw), attempt, errors, usage)
         except CandidateError as e:
             errors.append(f"attempt {attempt}: schema_error {e.errors[:5]}")
-    return ProviderOutcome(None, MAX_ATTEMPTS, errors)
+    return ProviderOutcome(None, MAX_ATTEMPTS, errors, usage)

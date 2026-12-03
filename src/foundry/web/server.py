@@ -19,7 +19,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from foundry.domain.packages import CorePackage, PackageError, load_index, load_industry
-from foundry.providers.offline import OfflineFixtureProvider
+from foundry.providers.models import ProviderCallError, ProviderConfig, make_provider
 from foundry.questions.runner import QuestionInputError
 from foundry.releases.bundle import BundleIntegrityError
 from foundry.releases.service import DEV_ACTOR, FoundryService, Invalid, NotFound, ServiceError, TooLarge
@@ -37,8 +37,9 @@ ID = r"([A-Za-z0-9][A-Za-z0-9._-]{0,127})"
 class App:
     """HTTP와 무관한 라우팅·검증. 테스트는 이 객체를 서버 없이도 쓸 수 있다."""
 
-    def __init__(self, service: FoundryService, actor: str = DEV_ACTOR):
+    def __init__(self, service: FoundryService, actor: str = DEV_ACTOR, provider: ProviderConfig | None = None):
         self.svc, self.core, self.actor = service, service.core, actor
+        self.provider = provider or ProviderConfig()  # 기본: 오프라인 픽스처(외부 호출 없음)
         self.lock = threading.Lock()  # 서비스(SQLite 연결)는 단일 스레드로 다룬다
         index = load_index()
         self.industries = {pid: load_industry(pid) for pid in index["industries"]}
@@ -144,10 +145,14 @@ class App:
             if set(body) - {"intent", "source_ids", "industry_package", "package_versions"}:
                 raise Invalid("propose에는 후보 리비전·확인 범위를 지정하지 않음")
             fixture = pkg.manifest.get("proposal_fixture")
-            if not fixture:
+            if self.provider.provider == "offline" and not fixture:
                 raise Invalid("이 패키지에는 오프라인 후보 픽스처가 없음")
-            return HTTPStatus.CREATED, self.svc.propose(m[0], body["source_ids"], OfflineFixtureProvider(
-                pkg.root / fixture))
+            try:
+                provider = make_provider(self.provider, pkg.root / fixture if fixture else None)
+            except ProviderCallError as e:
+                raise _Unavailable("후보 제공자를 쓸 수 없음", {"reason": str(e)}) from None
+            return HTTPStatus.CREATED, self.svc.propose(m[0], body["source_ids"], provider,
+                                                        base_mapping=pkg.mapping)
         if body["intent"] != "compile":
             raise Invalid("intent는 propose 또는 compile")
         revisions = []
@@ -227,6 +232,10 @@ class _MethodNotAllowed(ServiceError):
 
 class _Forbidden(ServiceError):
     status, code = 403, "forbidden"
+
+
+class _Unavailable(ServiceError):
+    status, code = 503, "provider_unavailable"
 
 
 def error_body(e: Exception, request_id: str) -> tuple[int, dict]:
@@ -326,10 +335,11 @@ def make_handler(app: App):
     return Handler
 
 
-def make_server(root: Path, core: CorePackage, host: str = "127.0.0.1", port: int = 8765) -> ThreadingHTTPServer:
+def make_server(root: Path, core: CorePackage, host: str = "127.0.0.1", port: int = 8765,
+                provider: ProviderConfig | None = None) -> ThreadingHTTPServer:
     if host not in LOOPBACK:
         raise ValueError("개발 인스턴스는 루프백에서만 연다(외부 공유 전 인증·권한 필요)")
-    app = App(FoundryService(root, core))
+    app = App(FoundryService(root, core), provider=provider)
     server = ThreadingHTTPServer((host, port), make_handler(app))
     server.app = app  # type: ignore[attr-defined]
     return server

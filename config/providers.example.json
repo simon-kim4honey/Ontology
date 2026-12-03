@@ -1,0 +1,9 @@
+{
+  "provider": "claude",
+  "model": "claude-opus-5-5",
+  "timeout_s": 120,
+  "max_tokens": 16000,
+  "effort": "medium",
+  "api_key_env": "ANTHROPIC_API_KEY",
+  "allow_customer_data": false
+}
