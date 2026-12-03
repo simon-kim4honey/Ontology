@@ -1,0 +1,21 @@
+# Q7. 이 자재 로트가 들어간 생산 로트는?
+# 바인딩: ?in_material_id, ?in_material_lot_id (xsd:string). 고정 템플릿.
+PREFIX mfg: <https://example.org/ontology-foundry/mfg#>
+
+SELECT DISTINCT ?site_id ?lot_id ?product_id ?material_lot ?consumption ?lot
+WHERE {
+  ?material a mfg:Material ;
+            mfg:materialId ?in_material_id .
+  ?material_lot a mfg:MaterialLot ;
+                mfg:materialLotId ?in_material_lot_id ;
+                mfg:ofMaterial ?material .
+  ?consumption a mfg:MaterialConsumption ;
+               mfg:consumesMaterialLot ?material_lot ;
+               mfg:forLot ?lot .
+  ?lot a mfg:ProductionLot ;
+       mfg:lotId ?lot_id ;
+       mfg:atSite ?site ;
+       mfg:producesProduct ?product .
+  ?site mfg:siteId ?site_id .
+  ?product mfg:productId ?product_id .
+}

@@ -46,7 +46,8 @@
         "description": {"type": "string"},
         "fields": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/field"}},
         "primary_key": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/name"}},
-        "foreign_keys": {"type": "array", "items": {"$ref": "#/$defs/foreign_key"}}
+        "foreign_keys": {"type": "array", "items": {"$ref": "#/$defs/foreign_key"}},
+        "optional": {"type": "boolean", "description": "true면 입력이 없어도 실행을 막지 않는다(그 표에 의존하는 질문만 보류). 없으면 false"}
       }
     },
     "field": {

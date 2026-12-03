@@ -1,0 +1,4 @@
+site_id,lot_id,consumption_id,material_id,material_lot_id
+A,001,C1,M-FAB,R-1001
+A,001,C2,M-THR,T-55
+A,002,C1,M-FAB,R-1001

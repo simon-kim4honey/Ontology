@@ -24,6 +24,25 @@
      "object_fields": [{"property": "forLot", "fields": ["site_id", "lot_id"], "ref_table": "lots"}]},
     {"table": "defects", "class": "DefectObservation", "iri_key": ["site_id", "lot_id", "inspection_id", "observation_id"],
      "datatype_fields": [{"field": "observation_id", "property": "observationId"}, {"field": "defect_code", "property": "defectCode"}],
-     "object_fields": [{"property": "observedIn", "fields": ["site_id", "lot_id", "inspection_id"], "ref_table": "inspections"}]}
+     "object_fields": [{"property": "observedIn", "fields": ["site_id", "lot_id", "inspection_id"], "ref_table": "inspections"}]},
+    {"table": "equipment", "class": "Equipment", "iri_key": ["site_id", "equipment_id"],
+     "datatype_fields": [{"field": "equipment_id", "property": "equipmentId"}, {"field": "label", "property": "label"}],
+     "object_fields": [{"property": "installedAt", "fields": ["site_id"], "ref_table": "sites"}]},
+    {"table": "materials", "class": "Material", "iri_key": ["material_id"],
+     "datatype_fields": [{"field": "material_id", "property": "materialId"}, {"field": "label", "property": "label"}],
+     "object_fields": []},
+    {"table": "material_lots", "class": "MaterialLot", "iri_key": ["material_id", "material_lot_id"],
+     "datatype_fields": [{"field": "material_lot_id", "property": "materialLotId"}],
+     "object_fields": [{"property": "ofMaterial", "fields": ["material_id"], "ref_table": "materials"}]},
+    {"table": "consumptions", "class": "MaterialConsumption", "iri_key": ["site_id", "lot_id", "consumption_id"],
+     "datatype_fields": [{"field": "consumption_id", "property": "consumptionId"}],
+     "object_fields": [{"property": "forLot", "fields": ["site_id", "lot_id"], "ref_table": "lots"},
+                       {"property": "consumesMaterialLot", "fields": ["material_id", "material_lot_id"], "ref_table": "material_lots"}]}
+  ],
+  "links": [
+    {"table": "step_equipment", "property": "usesEquipment",
+     "subject_table": "steps", "subject_fields": ["site_id", "lot_id", "step_id"],
+     "object_table": "equipment", "object_fields": ["site_id", "equipment_id"],
+     "note": "v0.2 연결 표: 클래스를 만들지 않고 공정 실행 → 설비 관계만 만든다. 사실 생성은 C2"}
   ]
 }

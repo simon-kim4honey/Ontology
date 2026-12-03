@@ -125,6 +125,22 @@ def _check_bindings(core: CorePackage) -> None:
                 errs.append(f"{b['table']}: {o['property']} ref mismatch")
             elif not set(o["fields"]) <= fields:
                 errs.append(f"{b['table']}: {o['property']} fields undefined")
+    for link in core.bindings.get("links", []):  # 연결 표: 클래스 없이 관계 하나만 만든다
+        table, p = core.table(link["table"]), core.property_def(link["property"])
+        subj, obj = core.binding(link["subject_table"]), core.binding(link["object_table"])
+        name = f"link {link['table']}"
+        if table is None or p is None or subj is None or obj is None or "range" not in p:
+            errs.append(f"{name}: undefined table/property/binding")
+            continue
+        fields = {f["name"] for f in table["fields"]}
+        if not (set(link["subject_fields"]) | set(link["object_fields"])) <= fields:
+            errs.append(f"{name}: fields undefined")
+        if len(link["subject_fields"]) != len(subj["iri_key"]) or len(link["object_fields"]) != len(obj["iri_key"]):
+            errs.append(f"{name}: key length mismatch")
+        if subj["class"] not in p["domain"] or obj["class"] != p["range"]:
+            errs.append(f"{name}: {link['property']} domain/range mismatch")
+        if core.binding(link["table"]) is not None:
+            errs.append(f"{name}: a table is either a class binding or a link")
     if errs:
         raise PackageError("; ".join(errs))
 

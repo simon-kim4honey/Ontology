@@ -51,7 +51,8 @@ SPEC_TABLES = {
 
 def test_tables_fields_and_composite_keys_match_spec(constraints):
     tables = {t["name"]: t for t in constraints["tables"]}
-    assert set(tables) == set(SPEC_TABLES)
+    # v0.1 표는 정확히 필수 표 집합이다. v0.2 선택 표는 tests/unit/test_c1_core_v02.py가 전체 일치를 검사한다.
+    assert {n for n, t in tables.items() if not t.get("optional")} == set(SPEC_TABLES)
     for name, (fields, pk) in SPEC_TABLES.items():
         assert [f["name"] for f in tables[name]["fields"]] == fields, name
         assert tables[name]["primary_key"] == pk, name
@@ -94,9 +95,11 @@ SPEC_TYPED = {"label", "stepCode", "startedAt", "kind", "inspectedAt", "defectCo
 
 
 def test_vocabulary_declares_spec_classes_and_relations(terms):
-    assert {c["name"] for c in terms["classes"]} == SPEC_CLASSES
+    # v0.1 정의가 그대로 보존되는지 검사한다. v0.2 추가분을 포함한 전체 일치는 test_c1_core_v02.py가 검사한다.
+    assert SPEC_CLASSES <= {c["name"] for c in terms["classes"]}
     rels = {p["name"]: (set(p["domain"]), p["range"]) for p in terms["object_properties"]}
-    assert rels == SPEC_RELATIONS
+    for name, (domain, rng) in SPEC_RELATIONS.items():
+        assert rels[name][1] == rng and domain <= rels[name][0], name
     declared = {p["name"] for p in terms["datatype_properties"] if p.get("review_status") == "spec_declared"}
     assert declared == SPEC_TYPED
 

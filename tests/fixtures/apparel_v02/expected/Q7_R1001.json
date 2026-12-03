@@ -1,0 +1,5 @@
+{"schema_version": "1", "dataset": "apparel-demo/v02", "author": "human:proposal-transcription", "source": "공통 코어 확장안 v0.2 §합성 데이터·독립 정답 계획 (사용자 승인 2026-12-02)", "question_id": "Q7", "case_id": "Q7_R1001",
+ "inputs": {"material_id": "M-FAB", "material_lot_id": "R-1001"},
+ "expected": {"status": "answered", "rows": [
+   {"site_id": "A", "lot_id": "001", "product_id": "P01"},
+   {"site_id": "A", "lot_id": "002", "product_id": "P01"}]}}

@@ -1,0 +1,80 @@
+{
+  "schema_version": "1",
+  "id": "Q5",
+  "question_ko": "이 로트는 각 공정을 어느 설비에서 거쳤나?",
+  "inputs": [
+    {
+      "name": "site_id",
+      "type": "code",
+      "required": true,
+      "sparql_var": "in_site_id"
+    },
+    {
+      "name": "lot_id",
+      "type": "code",
+      "required": true,
+      "sparql_var": "in_lot_id"
+    }
+  ],
+  "query_file": "Q5.rq",
+  "returns": {
+    "columns": [
+      {
+        "name": "step_id",
+        "type": "code"
+      },
+      {
+        "name": "step_code",
+        "type": "code"
+      },
+      {
+        "name": "started_at",
+        "type": "datetime_utc"
+      },
+      {
+        "name": "equipment_id",
+        "type": "code",
+        "nullable": true
+      },
+      {
+        "name": "equipment_label",
+        "type": "text",
+        "nullable": true
+      }
+    ],
+    "row_key": [
+      "step_id",
+      "equipment_id"
+    ]
+  },
+  "ordering": {
+    "ordered": true,
+    "by": [
+      "started_at",
+      "step_id",
+      "equipment_id"
+    ]
+  },
+  "dedup": "distinct_rows",
+  "assumptions": [
+    "설비 기록이 없는 공정도 행으로 내고 설비 열은 비운다. 이때 경고(equipment_unrecorded)를 단다(실행기 C2).",
+    "설비는 공정 실행과 같은 공장에 설치된 것만 연결한다(입력 외래키로 보장).",
+    "공정 하나에 설비가 여럿이면 설비마다 한 행."
+  ],
+  "empty_result": "현재 입력에 공정 실행 없음",
+  "undetermined_when": [
+    "입력 로트가 활성 릴리스에 없음"
+  ],
+  "expected_results": [
+    "tests/fixtures/apparel_v02/expected/Q5_A_001.json",
+    "tests/fixtures/apparel_v02/expected/Q5_A_002.json"
+  ],
+  "evidence_vars": [
+    "lot",
+    "run",
+    "equipment"
+  ],
+  "preconditions": [
+    "lot_exists"
+  ]
+}

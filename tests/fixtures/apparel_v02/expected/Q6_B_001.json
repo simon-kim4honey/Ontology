@@ -1,0 +1,3 @@
+{"schema_version": "1", "dataset": "apparel-demo/v02", "author": "human:proposal-transcription", "source": "공통 코어 확장안 v0.2 §합성 데이터·독립 정답 계획 (사용자 승인 2026-12-02)", "question_id": "Q6", "case_id": "Q6_B_001",
+ "inputs": {"site_id": "B", "lot_id": "001"},
+ "expected": {"status": "answered", "rows": [], "note": "현재 입력에 투입 기록 없음"}}
