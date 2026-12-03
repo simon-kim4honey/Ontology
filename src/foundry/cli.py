@@ -4,6 +4,7 @@
   python -m foundry generate --scenario scale --seed 1 --out DIR
   python -m foundry question RUN_DIR Q1 site_id=A lot_id=001
   python -m foundry evidence RUN_DIR EVIDENCE_ID
+  python -m foundry review-demo [--store out/store]   (T2: 후보 검토→확장 컴파일→영향→활성화·복구)
 """
 from __future__ import annotations
 
@@ -82,6 +83,49 @@ def cmd_evidence(args) -> int:
     return 0
 
 
+def cmd_review_demo(args) -> int:
+    """T2 관통 시연. 승인자는 개발 설정의 로컬 사용자이며, 승인 대상은 근거 있는 source_observed 후보뿐이다."""
+    from foundry.providers.offline import OfflineFixtureProvider
+    from foundry.releases.service import DEV_ACTOR, FoundryService
+
+    core, pkg = load_core(), load_industry(args.industry)
+    svc = FoundryService(Path(args.store), core)
+    pid = svc.create_project(f"{pkg.package_id} review demo", pkg.manifest["project_mode"])["id"]
+
+    def sources(sample: str) -> list[str]:
+        return [svc.add_source(pid, t, pkg.sample_key_namespace(sample), p.read_bytes(), pkg.manifest["origin"])["id"]
+                for t, p in sorted(pkg.sample_paths(sample).items())]
+
+    def compile_(sample: str, revs: list) -> dict:
+        s = pkg.manifest["samples"][sample]
+        return svc.compile(pid, sources(sample), pkg.mapping, revs, coverage=pkg.coverage(sample),
+                           regression_dataset=s.get("regression_dataset", f"{pkg.package_id}/{sample}"))
+
+    base = compile_("t0", [])
+    svc.activate(pid, base["release_id"], None, DEV_ACTOR, "기준 릴리스")
+    prov = OfflineFixtureProvider(pkg.root / pkg.manifest["proposal_fixture"])
+    proposed = svc.propose(pid, sources("t2"), prov)
+    review, revs = [], []
+    for prop_id in proposed["proposal_ids"]:
+        p = svc.get_proposal(pid, prop_id)
+        if p["state"] == "proposed" and p["basis"] == "source_observed" and p["payload"]["evidence_ids"]:
+            svc.decide(pid, prop_id, p["revision"], "approve", DEV_ACTOR, "review-demo 데모 승인")
+            revs.append((prop_id, p["revision"]))
+        review.append({"id": prop_id, "kind": p["kind"], "basis": p["basis"],
+                       "state": svc.get_proposal(pid, prop_id)["state"]})
+    ext = compile_("t2", revs)
+    release = svc.get_release(pid, ext["release_id"]) if ext["release_id"] else None
+    if ext["release_id"]:
+        svc.activate(pid, ext["release_id"], base["release_id"], DEV_ACTOR, "확장 배포")
+    _print({"store": str(svc.root), "project": pid, "base_release": base["release_id"], "proposals": review,
+            "extension_run": {k: ext[k] for k in ("run_id", "status", "release_id")},
+            "impact": release["impact"] if release else None,
+            "active_release": svc.get_project(pid)["active_release_id"],
+            "release_dir": str((svc.root / svc._release(pid, ext["release_id"])["manifest_ref"]).parent)
+            if ext["release_id"] else None})
+    return 0 if ext["status"] == "validated" else 2
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="foundry", description="온톨로지 파운드리 오프라인 명령")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -104,5 +148,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("run_dir")
     p.add_argument("evidence_id")
     p.set_defaults(fn=cmd_evidence)
+    p = sub.add_parser("review-demo")
+    p.add_argument("--industry", default="apparel-demo")
+    p.add_argument("--store", default="out/store")
+    p.set_defaults(fn=cmd_review_demo)
     args = ap.parse_args(argv)
     return args.fn(args)

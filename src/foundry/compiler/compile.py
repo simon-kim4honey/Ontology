@@ -11,12 +11,13 @@ from dataclasses import dataclass, field
 
 from rdflib import RDF, XSD, Graph, Literal, URIRef
 
-from foundry.compiler.emit import build_ontology, build_shapes, vocab
+from foundry.compiler.emit import build_ontology, build_shapes, ext_vocab, vocab
 from foundry.compiler.iri import entity_iri
 from foundry.domain.model import ALLOWED_ORIGIN, Issue, Project, SourceInput
 from foundry.domain.packages import CorePackage
 from foundry.ingest.csv_input import ParsedTable, parse_csv
-from foundry.mapping.apply import MappedRecord, apply_mapping, check_mapping, source_headers
+from foundry.mapping.apply import MappedRecord, apply_mapping, check_mapping, extension_headers, source_headers
+from foundry.mapping.extension import check_extension, extension_property, is_empty
 
 
 @dataclass
@@ -30,6 +31,7 @@ class CompileOutput:
     facts: Graph | None = None
     evidence: list[dict] = field(default_factory=list)
     coverage_report: dict = field(default_factory=lambda: {"omitted_values": []})
+    extension: dict | None = None
 
     @property
     def blocked(self) -> bool:
@@ -37,10 +39,14 @@ class CompileOutput:
 
 
 def compile_snapshot(project: Project, sources: list[SourceInput], mapping: dict, core: CorePackage,
-                     data_base: str) -> CompileOutput:
+                     data_base: str, extension: dict | None = None,
+                     approval_issues: list[Issue] | tuple = ()) -> CompileOutput:
+    """extension: 승인된 후보로 조립한 확장 어휘(foundry.mapping.extension.assemble).
+    approval_issues: 호출자가 확인한 후보 승인 문제(미승인·무근거 등). 있으면 그래프를 만들지 않는다."""
     issues: list[Issue] = []
+    extension = None if is_empty(extension) else extension
     # (1) 승인 상태와 프로젝트 유형
-    approval_issues = check_mapping(mapping, core)
+    approval_issues = list(approval_issues) + check_extension(core, extension) + check_mapping(mapping, core, extension)
     issues += approval_issues
     expected_origin = ALLOWED_ORIGIN[project.mode]
     assets: list[ParsedTable] = []
@@ -68,7 +74,7 @@ def compile_snapshot(project: Project, sources: list[SourceInput], mapping: dict
     total = sum(len(a.records) for a in assets)
     if total > limits["max_rows_per_run"]:
         issues.append(Issue("input", "ROW_LIMIT", f"{total} rows > {limits['max_rows_per_run']}"))
-    out = CompileOutput(project, mapping, assets, issues)
+    out = CompileOutput(project, mapping, assets, issues, extension=extension)
     if approval_issues:
         return _finish(out)
 
@@ -76,7 +82,7 @@ def compile_snapshot(project: Project, sources: list[SourceInput], mapping: dict
     mapped: dict[str, list[MappedRecord]] = {}
     keys: dict[tuple[str, str], dict[tuple, int]] = {}
     for a in assets:
-        recs, errs = apply_mapping(a, mapping, core)
+        recs, errs = apply_mapping(a, mapping, core, extension)
         issues += errs
         mapped[a.asset_id] = recs
         pk = core.table(a.logical_table)["primary_key"]
@@ -103,9 +109,10 @@ def compile_snapshot(project: Project, sources: list[SourceInput], mapping: dict
         return _finish(out)
 
     # (4)(5) 선언·셰이프·사실과 근거
-    out.ontology = build_ontology(core)
-    out.shapes = build_shapes(core)
-    out.facts, out.evidence, out.coverage_report = _build_facts(project, assets, mapped, mapping, core, data_base)
+    out.ontology = build_ontology(core, extension)
+    out.shapes = build_shapes(core, extension)
+    out.facts, out.evidence, out.coverage_report = _build_facts(project, assets, mapped, mapping, core, data_base,
+                                                                extension)
     return _finish(out)
 
 
@@ -130,10 +137,14 @@ def evidence_id(s: URIRef, p: URIRef, o, asset_sha: str, record_index: int) -> s
 
 
 def _build_facts(project: Project, assets: list[ParsedTable], mapped: dict[str, list[MappedRecord]],
-                 mapping: dict, core: CorePackage, data_base: str) -> tuple[Graph, list[dict], dict]:
+                 mapping: dict, core: CorePackage, data_base: str,
+                 extension: dict | None = None) -> tuple[Graph, list[dict], dict]:
     ns = vocab(core)
     g = Graph()
     g.bind(core.terms["prefix"], ns)
+    ens = ext_vocab(extension) if extension else None
+    if ens is not None:
+        g.bind(extension["prefix"], ens)
     evidence: list[dict] = []
     omitted: list[dict] = []
     mapping_ref = {"id": mapping["mapping_id"], "version": mapping["version"]}
@@ -143,6 +154,7 @@ def _build_facts(project: Project, assets: list[ParsedTable], mapped: dict[str, 
         if b is None:
             continue
         headers = source_headers(mapping, a.logical_table)
+        ext_headers = extension_headers(mapping, a.logical_table)
 
         def iri(table: str, key: list[str]) -> URIRef:
             return entity_iri(data_base, project.mode, project.project_id, a.key_namespace, table, key)
@@ -150,13 +162,14 @@ def _build_facts(project: Project, assets: list[ParsedTable], mapped: dict[str, 
         for r in mapped[a.asset_id]:
             subj = iri(a.logical_table, [r.values[k] for k in b["iri_key"]])
 
-            def add(p: URIRef, o, fields: list[str]) -> None:
+            def add(p: URIRef, o, fields: list[str], columns: list[str] | None = None) -> None:
                 g.add((subj, p, o))
                 evidence.append({
                     "id": evidence_id(subj, p, o, a.sha256, r.record_index),
                     "subject": str(subj), "predicate": str(p), "object": o.n3(),
                     "asset_id": a.asset_id, "content_sha256": a.sha256, "logical_table": a.logical_table,
-                    "locator": {"record_index": r.record_index, "columns": [headers[f] for f in fields]},
+                    "locator": {"record_index": r.record_index,
+                                "columns": columns if columns is not None else [headers[f] for f in fields]},
                     "basis": "source_observed", "mapping": mapping_ref,
                 })
 
@@ -175,6 +188,11 @@ def _build_facts(project: Project, assets: list[ParsedTable], mapped: dict[str, 
             for o in b["object_fields"]:
                 obj = iri(o["ref_table"], [r.values[f] for f in o["fields"]])
                 add(ns[o["property"]], obj, o["fields"])
+            for name, value in sorted(r.ext_values.items()):  # 승인된 확장 값 매핑과 원천 열에서만
+                if value is None:
+                    continue
+                pdef = extension_property(extension, name)
+                add(ens[name], _literal(value, pdef["datatype"]), [], [ext_headers[name]])
     evidence.sort(key=lambda e: (e["subject"], e["predicate"], e["object"], e["id"]))
     omitted.sort(key=lambda x: (x["subject"], x["property"]))
     return g, evidence, {"omitted_values": omitted}

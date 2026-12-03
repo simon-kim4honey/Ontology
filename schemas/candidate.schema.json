@@ -1,0 +1,541 @@
+{
+  "$defs": {
+    "AddClass": {
+      "additionalProperties": false,
+      "properties": {
+        "basis": {
+          "enum": [
+            "source_observed",
+            "reviewer_confirmed",
+            "hypothesis"
+          ],
+          "title": "Basis",
+          "type": "string"
+        },
+        "blocking_question": {
+          "anyOf": [
+            {
+              "maxLength": 1000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Blocking Question"
+        },
+        "evidence_ids": {
+          "items": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+            "type": "string"
+          },
+          "maxItems": 32,
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "kind": {
+          "const": "add_class",
+          "title": "Kind",
+          "type": "string"
+        },
+        "label_ko": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Label Ko",
+          "type": "string"
+        },
+        "name": {
+          "pattern": "^[A-Z][A-Za-z0-9]{0,63}$",
+          "title": "Name",
+          "type": "string"
+        },
+        "reason": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "subclass_of": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Z][A-Za-z0-9]{0,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Subclass Of"
+        }
+      },
+      "required": [
+        "schema_version",
+        "evidence_ids",
+        "basis",
+        "reason",
+        "blocking_question",
+        "kind",
+        "name",
+        "label_ko"
+      ],
+      "title": "AddClass",
+      "type": "object"
+    },
+    "AddProperty": {
+      "additionalProperties": false,
+      "properties": {
+        "basis": {
+          "enum": [
+            "source_observed",
+            "reviewer_confirmed",
+            "hypothesis"
+          ],
+          "title": "Basis",
+          "type": "string"
+        },
+        "blocking_question": {
+          "anyOf": [
+            {
+              "maxLength": 1000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Blocking Question"
+        },
+        "datatype": {
+          "anyOf": [
+            {
+              "enum": [
+                "xsd:string",
+                "xsd:boolean",
+                "xsd:dateTime"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Datatype"
+        },
+        "domain": {
+          "items": {
+            "pattern": "^[A-Z][A-Za-z0-9]{0,63}$",
+            "type": "string"
+          },
+          "maxItems": 16,
+          "minItems": 1,
+          "title": "Domain",
+          "type": "array"
+        },
+        "evidence_ids": {
+          "items": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+            "type": "string"
+          },
+          "maxItems": 32,
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "kind": {
+          "const": "add_property",
+          "title": "Kind",
+          "type": "string"
+        },
+        "label_ko": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Label Ko",
+          "type": "string"
+        },
+        "name": {
+          "pattern": "^[a-z][A-Za-z0-9]{0,63}$",
+          "title": "Name",
+          "type": "string"
+        },
+        "range": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Z][A-Za-z0-9]{0,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Range"
+        },
+        "reason": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1",
+          "title": "Schema Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "evidence_ids",
+        "basis",
+        "reason",
+        "blocking_question",
+        "kind",
+        "name",
+        "label_ko",
+        "domain"
+      ],
+      "title": "AddProperty",
+      "type": "object"
+    },
+    "AddShape": {
+      "additionalProperties": false,
+      "properties": {
+        "basis": {
+          "enum": [
+            "source_observed",
+            "reviewer_confirmed",
+            "hypothesis"
+          ],
+          "title": "Basis",
+          "type": "string"
+        },
+        "blocking_question": {
+          "anyOf": [
+            {
+              "maxLength": 1000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Blocking Question"
+        },
+        "datatype": {
+          "anyOf": [
+            {
+              "enum": [
+                "xsd:string",
+                "xsd:boolean",
+                "xsd:dateTime"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Datatype"
+        },
+        "evidence_ids": {
+          "items": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+            "type": "string"
+          },
+          "maxItems": 32,
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "kind": {
+          "const": "add_shape",
+          "title": "Kind",
+          "type": "string"
+        },
+        "max_count": {
+          "anyOf": [
+            {
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Max Count"
+        },
+        "min_count": {
+          "maximum": 1000,
+          "minimum": 0,
+          "title": "Min Count",
+          "type": "integer"
+        },
+        "node_class": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Z][A-Za-z0-9]{0,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Node Class"
+        },
+        "property": {
+          "pattern": "^[a-z][A-Za-z0-9]{0,63}$",
+          "title": "Property",
+          "type": "string"
+        },
+        "reason": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "target_class": {
+          "pattern": "^[A-Z][A-Za-z0-9]{0,63}$",
+          "title": "Target Class",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "evidence_ids",
+        "basis",
+        "reason",
+        "blocking_question",
+        "kind",
+        "target_class",
+        "property",
+        "min_count",
+        "max_count"
+      ],
+      "title": "AddShape",
+      "type": "object"
+    },
+    "ColumnMapping": {
+      "additionalProperties": false,
+      "properties": {
+        "basis": {
+          "enum": [
+            "source_observed",
+            "reviewer_confirmed",
+            "hypothesis"
+          ],
+          "title": "Basis",
+          "type": "string"
+        },
+        "blocking_question": {
+          "anyOf": [
+            {
+              "maxLength": 1000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Blocking Question"
+        },
+        "enum_table": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]{0,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Enum Table"
+        },
+        "evidence_ids": {
+          "items": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+            "type": "string"
+          },
+          "maxItems": 32,
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "input": {
+          "$ref": "#/$defs/SourceInputRef"
+        },
+        "kind": {
+          "const": "column_mapping",
+          "title": "Kind",
+          "type": "string"
+        },
+        "reason": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CoreTarget"
+            },
+            {
+              "$ref": "#/$defs/ExtensionTarget"
+            }
+          ],
+          "title": "Target"
+        },
+        "transform": {
+          "enum": [
+            "identity",
+            "trim",
+            "parse_iso_datetime",
+            "enum_lookup"
+          ],
+          "title": "Transform",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "evidence_ids",
+        "basis",
+        "reason",
+        "blocking_question",
+        "kind",
+        "target",
+        "input",
+        "transform"
+      ],
+      "title": "ColumnMapping",
+      "type": "object"
+    },
+    "CoreTarget": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Field",
+          "type": "string"
+        },
+        "table": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Table",
+          "type": "string"
+        }
+      },
+      "required": [
+        "table",
+        "field"
+      ],
+      "title": "CoreTarget",
+      "type": "object"
+    },
+    "ExtensionTarget": {
+      "additionalProperties": false,
+      "properties": {
+        "extension_property": {
+          "pattern": "^[a-z][A-Za-z0-9]{0,63}$",
+          "title": "Extension Property",
+          "type": "string"
+        },
+        "table": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Table",
+          "type": "string"
+        }
+      },
+      "required": [
+        "table",
+        "extension_property"
+      ],
+      "title": "ExtensionTarget",
+      "type": "object"
+    },
+    "SourceInputRef": {
+      "additionalProperties": false,
+      "properties": {
+        "asset_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "header": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Header",
+          "type": "string"
+        }
+      },
+      "required": [
+        "asset_id",
+        "header"
+      ],
+      "title": "SourceInputRef",
+      "type": "object"
+    }
+  },
+  "$id": "https://ontology-foundry.local/schemas/candidate.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "candidates": {
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "add_class": "#/$defs/AddClass",
+            "add_property": "#/$defs/AddProperty",
+            "add_shape": "#/$defs/AddShape",
+            "column_mapping": "#/$defs/ColumnMapping"
+          },
+          "propertyName": "kind"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/ColumnMapping"
+          },
+          {
+            "$ref": "#/$defs/AddClass"
+          },
+          {
+            "$ref": "#/$defs/AddProperty"
+          },
+          {
+            "$ref": "#/$defs/AddShape"
+          }
+        ]
+      },
+      "maxItems": 500,
+      "title": "Candidates",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "1",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "candidates"
+  ],
+  "title": "CandidateBatch",
+  "type": "object"
+}
