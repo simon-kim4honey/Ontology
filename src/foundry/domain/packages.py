@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from foundry.domain.paths import PACKAGES_DIR
@@ -38,6 +38,10 @@ class CorePackage:
     precondition_texts: dict[str, str]
     content_sha256: str
     questions_sha256: str
+    # D3 업종 어휘 계층: 업종 패키지가 선언한 이름 → 그 업종 네임스페이스. 없으면 공통 네임스페이스
+    term_ns: dict = field(default_factory=dict)
+    namespaces: dict = field(default_factory=dict)   # 접두어 → 네임스페이스(공통 포함)
+    vocabularies: tuple = ()                          # (패키지 ID, 버전, 내용 해시)
 
     @property
     def package_id(self) -> str:
@@ -50,6 +54,9 @@ class CorePackage:
     @property
     def namespace(self) -> str:
         return self.terms["namespace"]
+
+    def ns_of(self, name: str) -> str:
+        return self.term_ns.get(name, self.namespace)
 
     def table(self, name: str) -> dict | None:
         return next((t for t in self.constraints["tables"] if t["name"] == name), None)
@@ -64,7 +71,10 @@ class CorePackage:
         return None
 
 
-def load_core(root: Path | None = None) -> CorePackage:
+def load_core(root: Path | None = None, *, industry_vocabularies: bool | None = None) -> CorePackage:
+    """공통 코어를 읽는다. 기본 위치에서 읽으면 index에 나열된 업종 패키지의 업종 어휘 계층(D3)을 합성한다.
+    업종 어휘는 업종 네임스페이스에만 있고, 공통 어휘의 이름(클래스·속성·표·질문)을 다시 정의하면 거부한다."""
+    compose = root is None if industry_vocabularies is None else industry_vocabularies
     root = root or PACKAGES_DIR / "manufacturing-core"
     manifest = _load(root / "manifest.json")
     files = manifest["files"]
@@ -90,8 +100,73 @@ def load_core(root: Path | None = None) -> CorePackage:
         content_sha256=content_hash(root, _all_files(root)),
         questions_sha256=content_hash(root, [p for p in _all_files(root) if p.startswith("questions/")]),
     )
+    core = replace(core, namespaces={terms["prefix"]: terms["namespace"]})
+    if compose:
+        for pid in load_index()["industries"]:
+            mroot = PACKAGES_DIR / pid
+            manifest = _load(mroot / "manifest.json")
+            if manifest.get("vocabulary"):
+                core = compose_vocabulary(core, mroot, manifest)
     _check_bindings(core)
     return core
+
+
+def compose_vocabulary(core: CorePackage, root: Path, manifest: dict) -> CorePackage:
+    """업종 어휘 계층을 공통 코어에 더한다. 공통 이름을 재정의하거나 같은 네임스페이스를 쓰면 PackageError."""
+    files = manifest["vocabulary"]
+    terms = _load(root / files["terms"])
+    constraints = _load(root / files["constraints"])
+    bindings = _load(root / files["bindings"])
+    errors = (schema_errors(terms, "vocabulary.schema.json")
+              + schema_errors(constraints, "input-contract.schema.json")
+              + schema_errors(bindings, "bindings.schema.json"))
+    pid = manifest["package_id"]
+    if terms["namespace"] in core.namespaces.values() or terms["prefix"] in core.namespaces:
+        errors.append(f"{pid}: 업종 어휘는 별도 네임스페이스·접두어를 써야 함")
+    existing = {c["name"] for c in core.terms["classes"]} | {
+        p["name"] for p in core.terms["object_properties"] + core.terms["datatype_properties"]}
+    new_terms = [c["name"] for c in terms["classes"]] + [
+        p["name"] for p in terms["object_properties"] + terms["datatype_properties"]]
+    clash = sorted(set(new_terms) & existing)
+    tables = {t["name"] for t in core.constraints["tables"]}
+    clash += sorted({t["name"] for t in constraints["tables"]} & tables)
+    questions, texts = dict(core.questions), dict(core.query_texts)
+    for rel in files.get("questions", []):
+        contract = _load(root / rel)
+        errors += [f"{rel}: {e}" for e in schema_errors(contract, "question-contract.schema.json")]
+        if contract["id"] in questions:
+            clash.append(contract["id"])
+        questions[contract["id"]] = contract
+        texts[contract["id"]] = (root / rel).parent.joinpath(contract["query_file"]).read_text(encoding="utf-8")
+    pre = dict(core.precondition_texts)
+    for name, rel in files.get("question_preconditions", {}).items():
+        if name in pre:
+            clash.append(name)
+        pre[name] = (root / rel).read_text(encoding="utf-8")
+    if clash:
+        errors.append(f"{pid}: 업종 어휘가 공통 어휘를 재정의함 {sorted(set(clash))}")
+    core_classes = {c["name"] for c in core.terms["classes"]}
+    forced = sorted(p["name"] for p in terms["object_properties"] + terms["datatype_properties"]
+                    if set(p["domain"]) & core_classes and p["cardinality"]["min"] > 0)
+    if forced:  # 공통 개체에 업종 속성을 필수로 걸면 다른 업종 데이터가 검증에 실패한다
+        errors.append(f"{pid}: 공통 클래스에 더하는 업종 속성은 선택(min 0)이어야 함 {forced}")
+    if errors:
+        raise PackageError("; ".join(errors))
+    merged_terms = dict(core.terms)
+    for key in ("classes", "object_properties", "datatype_properties"):
+        merged_terms[key] = core.terms[key] + terms[key]
+    merged_constraints = dict(core.constraints, tables=core.constraints["tables"] + constraints["tables"])
+    merged_bindings = dict(core.bindings, tables=core.bindings["tables"] + bindings["tables"],
+                           links=core.bindings.get("links", []) + bindings.get("links", []))
+    vocab_files = [p for p in _all_files(root) if p.startswith(files.get("root", "vocabulary/"))]
+    vocab_hash = content_hash(root, vocab_files)
+    h = hashlib.sha256((core.content_sha256 + pid + vocab_hash).encode()).hexdigest()
+    return replace(core, terms=merged_terms, constraints=merged_constraints, bindings=merged_bindings,
+                   questions=questions, query_texts=texts, precondition_texts=pre, content_sha256=h,
+                   questions_sha256=hashlib.sha256((core.questions_sha256 + vocab_hash).encode()).hexdigest(),
+                   term_ns={**core.term_ns, **{n: terms["namespace"] for n in new_terms}},
+                   namespaces={**core.namespaces, terms["prefix"]: terms["namespace"]},
+                   vocabularies=core.vocabularies + ((pid, manifest["version"], vocab_hash),))
 
 
 def _all_files(root: Path) -> list[str]:
@@ -112,6 +187,14 @@ def _check_bindings(core: CorePackage) -> None:
             errs.append(f"{b['table']}: class {b['class']} undefined")
         if b["iri_key"] != table["primary_key"]:
             errs.append(f"{b['table']}: iri_key must equal primary key")
+        if "describes" in b:  # 업종 속성 표: 대상 표의 개체와 같은 IRI, 대상 행이 반드시 있어야 함(외래키)
+            target = core.binding(b["describes"])
+            if target is None or "describes" in target or target["class"] != b["class"] or \
+                    len(target["iri_key"]) != len(b["iri_key"]):
+                errs.append(f"{b['table']}: describes {b['describes']} mismatch")
+            elif not any(fk["ref_table"] == b["describes"] and fk["fields"] == b["iri_key"]
+                         for fk in table["foreign_keys"]):
+                errs.append(f"{b['table']}: describes needs a foreign key on iri_key to {b['describes']}")
         for d in b["datatype_fields"]:
             p = core.property_def(d["property"])
             if d["field"] not in fields or p is None or "datatype" not in p or b["class"] not in p["domain"]:

@@ -4,6 +4,7 @@
   "default_demo": "apparel-demo",
   "industries": [
     "apparel-demo",
-    "defense-demo"
+    "defense-demo",
+    "fashion-demo"
   ]
 }

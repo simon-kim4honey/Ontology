@@ -215,9 +215,9 @@
       ],
       "datatype": "xsd:dateTime",
       "review_status": "spec_declared",
-      "note": "lots.produced_at을 UTC로 정규화",
+      "note": "lots.produced_at을 UTC로 정규화. C3(사용자 승인 2026-12-03): 미완료 로트는 값이 없음(완료 시각 없음 = 아직 완료되지 않음). Q4·DF4는 완료 로트만 대상",
       "cardinality": {
-        "min": 1,
+        "min": 0,
         "max": 1
       }
     },

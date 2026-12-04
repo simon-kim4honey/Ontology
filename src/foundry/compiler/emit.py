@@ -6,11 +6,37 @@ from rdflib.namespace import OWL, SH
 
 from foundry.domain.packages import CorePackage
 
-XSD_MAP = {"xsd:string": XSD.string, "xsd:boolean": XSD.boolean, "xsd:dateTime": XSD.dateTime}
+XSD_MAP = {"xsd:string": XSD.string, "xsd:boolean": XSD.boolean, "xsd:dateTime": XSD.dateTime,
+           "xsd:integer": XSD.integer, "xsd:decimal": XSD.decimal, "xsd:date": XSD.date}
+SKOS_EXACT = URIRef("http://www.w3.org/2004/02/skos/core#exactMatch")
 
 
-def vocab(core: CorePackage) -> Namespace:
-    return Namespace(core.namespace)
+class TermSpace:
+    """이름 → IRI. 공통 어휘는 공통 네임스페이스, 업종 어휘 계층(D3)의 이름은 그 업종 네임스페이스로 푼다.
+    이름은 합성 시 겹치지 않음이 보장된다(packages.compose_vocabulary)."""
+
+    def __init__(self, core: CorePackage):
+        self._core = core
+
+    def __getitem__(self, name: str) -> URIRef:
+        return URIRef(self._core.ns_of(name) + name)
+
+    def __getattr__(self, name: str) -> URIRef:
+        if name.startswith("_"):
+            raise AttributeError(name)
+        return self[name]
+
+    def __str__(self) -> str:
+        return self._core.namespace
+
+
+def vocab(core: CorePackage) -> TermSpace:
+    return TermSpace(core)
+
+
+def bind_vocab(g: Graph, core: CorePackage) -> None:
+    for prefix, ns in core.namespaces.items():
+        g.bind(prefix, Namespace(ns))
 
 
 def shapes_namespace(core: CorePackage) -> Namespace:
@@ -36,10 +62,24 @@ def class_resolver(core: CorePackage, ext: dict | None):
 def build_ontology(core: CorePackage, ext: dict | None = None) -> Graph:
     ns = vocab(core)
     g = Graph()
-    g.bind(core.terms["prefix"], ns)
+    bind_vocab(g, core)
     onto = URIRef(core.namespace.rstrip("#/"))
     g.add((onto, RDF.type, OWL.Ontology))
     g.add((onto, OWL.versionInfo, Literal(core.version)))
+    industry_onto = {}
+    for ns_iri in sorted(set(core.term_ns.values())):
+        node = URIRef(ns_iri.rstrip("#/"))
+        g.add((node, RDF.type, OWL.Ontology))
+        g.add((node, OWL.imports, onto))
+        industry_onto[ns_iri] = node
+    for item in core.terms["classes"] + core.terms["object_properties"] + core.terms["datatype_properties"]:
+        node = ns[item["name"]]
+        if item["name"] in core.term_ns:
+            g.add((node, RDFS.isDefinedBy, industry_onto[core.term_ns[item["name"]]]))
+        if item.get("source_iri"):  # 고객이 준 원래 스키마 IRI(같은 뜻으로 사람이 확인한 것만)
+            g.add((node, SKOS_EXACT, URIRef(item["source_iri"])))
+        if item.get("label_ko") and item not in core.terms["classes"]:
+            g.add((node, RDFS.label, Literal(item["label_ko"], lang="ko")))
     for c in core.terms["classes"]:
         g.add((ns[c["name"]], RDF.type, OWL.Class))
         g.add((ns[c["name"]], RDFS.label, Literal(c["label_ko"], lang="ko")))
@@ -87,7 +127,7 @@ def build_shapes(core: CorePackage, ext: dict | None = None) -> Graph:
     ns, shn = vocab(core), shapes_namespace(core)
     g = Graph()
     g.bind("sh", SH)
-    g.bind(core.terms["prefix"], ns)
+    bind_vocab(g, core)
     g.bind("shape", shn)
     props = core.terms["object_properties"] + core.terms["datatype_properties"]
     for c in core.terms["classes"]:

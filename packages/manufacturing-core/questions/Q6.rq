@@ -4,17 +4,20 @@ PREFIX mfg: <https://example.org/ontology-foundry/mfg#>
 
 SELECT DISTINCT ?material_id ?material_lot_id ?lot ?consumption ?material_lot
 WHERE {
-  ?site a mfg:Site ;
-        mfg:siteId ?in_site_id .
-  ?lot a mfg:ProductionLot ;
-       mfg:lotId ?in_lot_id ;
-       mfg:atSite ?site .
-  ?consumption a mfg:MaterialConsumption ;
-               mfg:forLot ?lot ;
-               mfg:consumesMaterialLot ?material_lot .
-  ?material_lot a mfg:MaterialLot ;
-                mfg:materialLotId ?material_lot_id ;
-                mfg:ofMaterial ?material .
-  ?material a mfg:Material ;
-            mfg:materialId ?material_id .
+  # 로트를 먼저 찾은 뒤 투입 기록을 따라간다. 투입·자재 로트·자재의 클래스는 검증(SHACL sh:class)이 이미 보장하므로
+  # 독립된 rdf:type 패턴을 두지 않는다(큰 그래프에서 클래스끼리 곱해지는 조인을 막음, 결과는 같다)
+  {
+    ?site a mfg:Site ;
+          mfg:siteId ?in_site_id .
+    ?lot a mfg:ProductionLot ;
+         mfg:lotId ?in_lot_id ;
+         mfg:atSite ?site .
+  }
+  {
+    ?consumption mfg:forLot ?lot ;
+                 mfg:consumesMaterialLot ?material_lot .
+    ?material_lot mfg:materialLotId ?material_lot_id ;
+                  mfg:ofMaterial ?material .
+    ?material mfg:materialId ?material_id .
+  }
 }

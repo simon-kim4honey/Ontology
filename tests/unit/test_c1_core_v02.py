@@ -106,7 +106,7 @@ def test_bindings_cover_v02_tables_and_link():
                        ("consumptions", "MaterialConsumption")):
         assert core.binding(table)["class"] == cls
     assert core.binding("step_equipment") is None
-    [link] = [lk for lk in core.bindings["links"] if lk["table"] != "assemblies"]  # v0.3 장착 연결은 test_d2_core_v03
+    [link] = [lk for lk in core.bindings["links"] if lk["table"] == "step_equipment"]  # v0.3·업종 연결은 각 티켓 테스트
     assert (link["table"], link["property"], link["subject_table"], link["object_table"]) == \
            ("step_equipment", "usesEquipment", "steps", "equipment")
 

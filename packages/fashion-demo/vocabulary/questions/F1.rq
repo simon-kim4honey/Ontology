@@ -1,0 +1,23 @@
+# F1. 이 SKU는 어떤 스타일·컬러·사이즈·주원단·원단 협력사로 구성되나?
+# 고정 템플릿. 패션 업종 어휘(fash:)와 공통 어휘(mfg:)를 함께 쓴다.
+PREFIX mfg: <https://example.org/ontology-foundry/mfg#>
+PREFIX fash: <https://example.org/ontology-foundry/fashion#>
+
+SELECT DISTINCT ?product_id ?style_label ?colorway_id ?size_id ?fabric_id ?fabric_label ?supplier_id ?sku ?style ?fabric ?supplier
+WHERE {
+  ?sku a fash:Sku ;
+       fash:skuId ?in_sku_id ;
+       fash:variantOf ?style ;
+       fash:hasColorway ?colorway ;
+       fash:hasSize ?size .
+  ?colorway fash:colorwayId ?colorway_id .
+  ?size fash:sizeId ?size_id .
+  ?style mfg:productId ?product_id ;
+         mfg:label ?style_label .
+  OPTIONAL {
+    ?style fash:mainFabric ?fabric .
+    ?fabric mfg:materialId ?fabric_id ;
+            mfg:label ?fabric_label .
+    OPTIONAL { ?fabric fash:suppliedBy ?supplier . ?supplier fash:supplierId ?supplier_id . }
+  }
+}

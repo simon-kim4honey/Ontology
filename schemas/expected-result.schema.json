@@ -7,7 +7,7 @@
   "required": ["schema_version", "question_id", "case_id", "dataset", "author", "source", "inputs", "expected"],
   "properties": {
     "schema_version": {"const": "1"},
-    "question_id": {"type": "string", "pattern": "^(Q|DF)[0-9]+$"},
+    "question_id": {"type": "string", "pattern": "^(Q|DF|F)[0-9]+$"},
     "case_id": {"type": "string", "pattern": "^[A-Za-z0-9_-]+$"},
     "dataset": {"type": "string"},
     "author": {"type": "string"},

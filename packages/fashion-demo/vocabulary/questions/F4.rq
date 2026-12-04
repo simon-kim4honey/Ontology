@@ -1,0 +1,16 @@
+# F4. 가용 재고가 안전 재고보다 적은 SKU와 물류센터는?
+# 고정 템플릿. 패션 업종 어휘(fash:)와 공통 어휘(mfg:)를 함께 쓴다.
+PREFIX mfg: <https://example.org/ontology-foundry/mfg#>
+PREFIX fash: <https://example.org/ontology-foundry/fashion#>
+
+SELECT DISTINCT ?sku_id ?warehouse_id ?available ?safety_stock ?item
+WHERE {
+  ?item a fash:InventoryItem ;
+        fash:stockOf ?sku ;
+        fash:storedAt ?warehouse ;
+        fash:availableQuantity ?available ;
+        fash:safetyStock ?safety_stock .
+  FILTER(?available < ?safety_stock)
+  ?sku fash:skuId ?sku_id .
+  ?warehouse fash:warehouseId ?warehouse_id .
+}

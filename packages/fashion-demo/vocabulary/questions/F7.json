@@ -1,0 +1,68 @@
+{
+  "schema_version": "1",
+  "id": "F7",
+  "question_ko": "이 인증을 가진 협력사와 그 협력사가 공급하는 원단은?",
+  "inputs": [
+    {
+      "name": "cert_id",
+      "type": "code",
+      "required": true,
+      "sparql_var": "in_cert_id"
+    }
+  ],
+  "query_file": "F7.rq",
+  "returns": {
+    "columns": [
+      {
+        "name": "supplier_id",
+        "type": "code"
+      },
+      {
+        "name": "supplier_kind",
+        "type": "enum",
+        "enum_values": [
+          "FACTORY",
+          "MILL",
+          "TRIM"
+        ]
+      },
+      {
+        "name": "material_id",
+        "type": "code",
+        "nullable": true
+      }
+    ],
+    "row_key": [
+      "supplier_id",
+      "material_id"
+    ]
+  },
+  "ordering": {
+    "ordered": false,
+    "by": []
+  },
+  "dedup": "distinct_rows",
+  "assumptions": [
+    "인증 유효기간은 따지지 않는다(인증 보유 기록 그대로).",
+    "원단을 공급하지 않는 협력사(봉제공장 등)는 원단 열을 비운다."
+  ],
+  "empty_result": "현재 입력에 이 인증을 가진 협력사 없음",
+  "undetermined_when": [
+    "입력 인증이 활성 릴리스에 없음",
+    "릴리스에 필요한 업종 표가 입력되지 않음"
+  ],
+  "expected_results": [],
+  "evidence_vars": [
+    "cert",
+    "supplier",
+    "material"
+  ],
+  "preconditions": [
+    "cert_exists"
+  ],
+  "requires_tables": [
+    "certifications",
+    "supplier_certifications",
+    "suppliers"
+  ]
+}

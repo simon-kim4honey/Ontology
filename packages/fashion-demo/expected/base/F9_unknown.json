@@ -1,0 +1,16 @@
+{
+ "schema_version": "1",
+ "dataset": "fashion-demo/base",
+ "author": "approved:simon-kim4honey 2026-12-03 (independent-script 계산, 업무 평가자 승인)",
+ "source": "packages/fashion-demo/source 트리플 + build_samples 보강 규칙에서 독립 계산",
+ "question_id": "F9",
+ "case_id": "F9_unknown",
+ "inputs": {
+  "defect_type_id": "DFT-XXX-99"
+ },
+ "expected": {
+  "status": "undetermined",
+  "rows": [],
+  "note": "없는 결함 유형"
+ }
+}

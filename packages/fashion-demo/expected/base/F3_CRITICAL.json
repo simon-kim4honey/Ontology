@@ -1,0 +1,273 @@
+{
+ "schema_version": "1",
+ "dataset": "fashion-demo/base",
+ "author": "approved:simon-kim4honey 2026-12-03 (independent-script 계산, 업무 평가자 승인)",
+ "source": "packages/fashion-demo/source 트리플 + build_samples 보강 규칙에서 독립 계산",
+ "question_id": "F3",
+ "case_id": "F3_CRITICAL",
+ "inputs": {
+  "severity": "CRITICAL"
+ },
+ "expected": {
+  "status": "answered",
+  "rows": [
+   {
+    "site_id": "FAC-027",
+    "lot_id": "LOT-0002-3",
+    "product_id": "STY-00199",
+    "observation_id": "DFC-T-0002-3-00113",
+    "defect_type_id": "DFT-SEW-06",
+    "quantity": "5"
+   },
+   {
+    "site_id": "FAC-040",
+    "lot_id": "LOT-0021-1",
+    "product_id": "STY-00007",
+    "observation_id": "DFC-T-0021-1-00104",
+    "defect_type_id": "DFT-MEA-04",
+    "quantity": "2"
+   },
+   {
+    "site_id": "FAC-012",
+    "lot_id": "LOT-0046-1",
+    "product_id": "STY-00404",
+    "observation_id": "DFC-T-0046-1-00119",
+    "defect_type_id": "DFT-TRM-05",
+    "quantity": "2"
+   },
+   {
+    "site_id": "FAC-012",
+    "lot_id": "LOT-0046-2",
+    "product_id": "STY-00404",
+    "observation_id": "DFC-T-0046-2-00251",
+    "defect_type_id": "DFT-FAB-07",
+    "quantity": "3"
+   },
+   {
+    "site_id": "FAC-015",
+    "lot_id": "LOT-0051-2",
+    "product_id": "STY-00197",
+    "observation_id": "DFC-T-0051-2-00059",
+    "defect_type_id": "DFT-PRT-01",
+    "quantity": "10"
+   },
+   {
+    "site_id": "FAC-014",
+    "lot_id": "LOT-0058-2",
+    "product_id": "STY-00193",
+    "observation_id": "DFC-T-0058-2-00203",
+    "defect_type_id": "DFT-SEW-04",
+    "quantity": "2"
+   },
+   {
+    "site_id": "FAC-015",
+    "lot_id": "LOT-0062-2",
+    "product_id": "STY-00239",
+    "observation_id": "DFC-T-0062-2-00294",
+    "defect_type_id": "DFT-FAB-03",
+    "quantity": "5"
+   },
+   {
+    "site_id": "FAC-014",
+    "lot_id": "LOT-0063-1",
+    "product_id": "STY-00385",
+    "observation_id": "DFC-T-0063-1-00174",
+    "defect_type_id": "DFT-SEW-02",
+    "quantity": "2"
+   },
+   {
+    "site_id": "FAC-028",
+    "lot_id": "LOT-0064-2",
+    "product_id": "STY-00023",
+    "observation_id": "DFC-T-0064-2-00254",
+    "defect_type_id": "DFT-FAB-03",
+    "quantity": "9"
+   },
+   {
+    "site_id": "FAC-002",
+    "lot_id": "LOT-0073-1",
+    "product_id": "STY-00492",
+    "observation_id": "DFC-T-0073-1-00163",
+    "defect_type_id": "DFT-FAB-06",
+    "quantity": "3"
+   },
+   {
+    "site_id": "FAC-042",
+    "lot_id": "LOT-0074-1",
+    "product_id": "STY-00322",
+    "observation_id": "DFC-T-0074-1-00222",
+    "defect_type_id": "DFT-SEW-03",
+    "quantity": "5"
+   },
+   {
+    "site_id": "FAC-025",
+    "lot_id": "LOT-0086-1",
+    "product_id": "STY-00269",
+    "observation_id": "DFC-T-0086-1-00140",
+    "defect_type_id": "DFT-SEW-05",
+    "quantity": "10"
+   },
+   {
+    "site_id": "FAC-044",
+    "lot_id": "LOT-0104-2",
+    "product_id": "STY-00120",
+    "observation_id": "DFC-T-0104-2-00070",
+    "defect_type_id": "DFT-PKG-01",
+    "quantity": "6"
+   },
+   {
+    "site_id": "FAC-034",
+    "lot_id": "LOT-0122-2",
+    "product_id": "STY-00283",
+    "observation_id": "DFC-T-0122-2-00183",
+    "defect_type_id": "DFT-FAB-03",
+    "quantity": "5"
+   },
+   {
+    "site_id": "FAC-034",
+    "lot_id": "LOT-0122-3",
+    "product_id": "STY-00283",
+    "observation_id": "DFC-T-0122-3-00191",
+    "defect_type_id": "DFT-TRM-01",
+    "quantity": "6"
+   },
+   {
+    "site_id": "FAC-006",
+    "lot_id": "LOT-0123-1",
+    "product_id": "STY-00072",
+    "observation_id": "DFC-T-0123-1-00301",
+    "defect_type_id": "DFT-FAB-06",
+    "quantity": "2"
+   },
+   {
+    "site_id": "FAC-040",
+    "lot_id": "LOT-0140-1",
+    "product_id": "STY-00253",
+    "observation_id": "DFC-T-0140-1-00081",
+    "defect_type_id": "DFT-FAB-01",
+    "quantity": "6"
+   },
+   {
+    "site_id": "FAC-009",
+    "lot_id": "LOT-0148-2",
+    "product_id": "STY-00295",
+    "observation_id": "DFC-T-0148-2-00245",
+    "defect_type_id": "DFT-FAB-08",
+    "quantity": "7"
+   },
+   {
+    "site_id": "FAC-013",
+    "lot_id": "LOT-0159-2",
+    "product_id": "STY-00072",
+    "observation_id": "DFC-T-0159-2-00058",
+    "defect_type_id": "DFT-SEW-04",
+    "quantity": "6"
+   },
+   {
+    "site_id": "FAC-027",
+    "lot_id": "LOT-0160-2",
+    "product_id": "STY-00478",
+    "observation_id": "DFC-T-0160-2-00240",
+    "defect_type_id": "DFT-SEW-01",
+    "quantity": "5"
+   },
+   {
+    "site_id": "FAC-001",
+    "lot_id": "LOT-0161-1",
+    "product_id": "STY-00479",
+    "observation_id": "DFC-T-0161-1-00005",
+    "defect_type_id": "DFT-PRT-01",
+    "quantity": "8"
+   },
+   {
+    "site_id": "FAC-024",
+    "lot_id": "LOT-0175-1",
+    "product_id": "STY-00255",
+    "observation_id": "DFC-T-0175-1-00006",
+    "defect_type_id": "DFT-TRM-05",
+    "quantity": "8"
+   },
+   {
+    "site_id": "FAC-038",
+    "lot_id": "LOT-0176-1",
+    "product_id": "STY-00223",
+    "observation_id": "DFC-T-0176-1-00080",
+    "defect_type_id": "DFT-SEW-03",
+    "quantity": "10"
+   },
+   {
+    "site_id": "FAC-007",
+    "lot_id": "LOT-0177-3",
+    "product_id": "STY-00139",
+    "observation_id": "DFC-T-0177-3-00298",
+    "defect_type_id": "DFT-SEW-08",
+    "quantity": "8"
+   },
+   {
+    "site_id": "FAC-017",
+    "lot_id": "LOT-0192-1",
+    "product_id": "STY-00026",
+    "observation_id": "DFC-T-0192-1-00037",
+    "defect_type_id": "DFT-FAB-02",
+    "quantity": "6"
+   },
+   {
+    "site_id": "FAC-005",
+    "lot_id": "LOT-0194-3",
+    "product_id": "STY-00028",
+    "observation_id": "DFC-T-0194-3-00311",
+    "defect_type_id": "DFT-FAB-07",
+    "quantity": "4"
+   },
+   {
+    "site_id": "FAC-030",
+    "lot_id": "LOT-0195-3",
+    "product_id": "STY-00125",
+    "observation_id": "DFC-T-0195-3-00016",
+    "defect_type_id": "DFT-MEA-04",
+    "quantity": "12"
+   },
+   {
+    "site_id": "FAC-018",
+    "lot_id": "LOT-0197-1",
+    "product_id": "STY-00207",
+    "observation_id": "DFC-T-0197-1-00216",
+    "defect_type_id": "DFT-PRT-01",
+    "quantity": "7"
+   },
+   {
+    "site_id": "FAC-033",
+    "lot_id": "LOT-0200-1",
+    "product_id": "STY-00443",
+    "observation_id": "DFC-T-0200-1-00144",
+    "defect_type_id": "DFT-TRM-01",
+    "quantity": "10"
+   },
+   {
+    "site_id": "FAC-025",
+    "lot_id": "LOT-0216-1",
+    "product_id": "STY-00034",
+    "observation_id": "DFC-T-0216-1-00088",
+    "defect_type_id": "DFT-SEW-01",
+    "quantity": "11"
+   },
+   {
+    "site_id": "FAC-029",
+    "lot_id": "LOT-0239-3",
+    "product_id": "STY-00152",
+    "observation_id": "DFC-T-0239-3-00155",
+    "defect_type_id": "DFT-TRM-03",
+    "quantity": "10"
+   },
+   {
+    "site_id": "FAC-039",
+    "lot_id": "LOT-0241-2",
+    "product_id": "STY-00107",
+    "observation_id": "DFC-T-0241-2-00151",
+    "defect_type_id": "DFT-MEA-01",
+    "quantity": "2"
+   }
+  ],
+  "note": "검사에서 발견된 해당 심각도 결함(모든 로트)"
+ }
+}

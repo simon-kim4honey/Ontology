@@ -1,0 +1,22 @@
+# F9. 이 결함 유형은 어느 로트·스타일에서 얼마나 났나?
+# 고정 템플릿. 패션 업종 어휘(fash:)와 공통 어휘(mfg:)를 함께 쓴다.
+PREFIX mfg: <https://example.org/ontology-foundry/mfg#>
+PREFIX fash: <https://example.org/ontology-foundry/fashion#>
+
+SELECT DISTINCT ?site_id ?lot_id ?product_id ?observation_id ?severity ?quantity ?type ?defect ?lot
+WHERE {
+  ?type a fash:DefectType ;
+        fash:defectTypeId ?in_defect_type_id .
+  ?defect a mfg:DefectObservation ;
+          fash:defectType ?type ;
+          fash:severity ?severity ;
+          fash:defectQuantity ?quantity ;
+          mfg:observationId ?observation_id ;
+          mfg:observedIn ?inspection .
+  ?inspection mfg:forLot ?lot .
+  ?lot mfg:lotId ?lot_id ;
+       mfg:atSite ?site ;
+       mfg:producesProduct ?product .
+  ?site mfg:siteId ?site_id .
+  ?product mfg:productId ?product_id .
+}

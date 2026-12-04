@@ -1,0 +1,172 @@
+﻿record_type,name,korean_label,domain_or_parent,range_or_datatype,usage_count,description_ko
+class,Brand,브랜드,,owl:Class,12,자사 또는 전개 브랜드. 컬렉션·스타일의 기획 주체
+class,Collection,컬렉션,,owl:Class,18,시즌 단위로 묶인 상품 기획 단위
+class,Category,카테고리,,owl:Class,0,상품 분류 체계의 상위 개념
+class,CategoryL1,대분류,Category,owl:Class,6,"카테고리 1depth (APPAREL, OUTERWEAR 등)"
+class,CategoryL2,중분류,Category,owl:Class,24,"카테고리 2depth (SHIRTS, KNITWEAR 등)"
+class,CategoryL3,소분류,Category,owl:Class,72,카테고리 3depth (BASIC SHIRT 등 실제 스타일군)
+class,Style,스타일,,owl:Class,500,디자인 단위. SKU의 상위 개념이며 테크팩·BOM을 가짐
+class,SKU,SKU,,owl:Class,1200,컬러·사이즈 조합의 재고관리 단위
+class,Colorway,컬러웨이,,owl:Class,12,스타일에 적용되는 색상
+class,Size,사이즈,,owl:Class,15,사이즈 체계(WOMEN/MEN/UNISEX)
+class,Fabric,원단,,owl:Class,60,봉제 투입 원단. 섬유 조성·조직·평량 정보 보유
+class,Fiber,섬유,,owl:Class,15,원단을 구성하는 소재 섬유
+class,Trim,부자재,,owl:Class,12,단추·지퍼·라벨 등 봉제 부자재
+class,BOMItem,BOM 항목,,owl:Class,500,스타일 1건에 투입되는 소재 단위
+class,Supplier,협력사,,owl:Class,0,생산·소재 공급 파트너의 상위 개념
+class,Factory,봉제공장,Supplier,owl:Class,45,완제품 봉제·조립을 수행하는 1차 협력사
+class,MaterialMill,원단공장,Supplier,owl:Class,30,원단 생산·염가공을 수행하는 2차 협력사
+class,TrimSupplier,부자재 협력사,Supplier,owl:Class,15,부자재를 공급하는 협력사
+class,ProductionOrder,생산오더,,owl:Class,250,스타일 단위 생산 지시
+class,ProductionLot,생산로트,,owl:Class,476,생산오더를 분할한 실제 투입 로트
+class,Process,공정,,owl:Class,11,재단·봉제·염색·검사 등 제조 공정 유형
+class,ProcessStep,공정단계,,owl:Class,380,로트에 실제로 수행된 공정 실행 기록
+class,Machine,설비,,owl:Class,12,봉제기·재단기 등 생산 설비
+class,ProductionLine,생산라인,,owl:Class,105,공장 내 생산라인
+class,QualityInspection,품질검사,,owl:Class,380,로트 단위 품질검사 결과
+class,Defect,결함,,owl:Class,315,검사에서 발견된 결함 발생 건
+class,DefectType,결함유형,,owl:Class,30,봉제·원단·색상 등 결함 분류 코드
+class,InventoryItem,재고항목,,owl:Class,440,SKU × 물류센터 재고 스냅샷
+class,Warehouse,물류센터,,owl:Class,24,재고 보관 거점
+class,SalesOrder,판매오더,,owl:Class,250,채널을 통해 발생한 판매 주문
+class,Shipment,출하,,owl:Class,230,판매오더에 대한 물리적 출하
+class,Channel,판매채널,,owl:Class,10,온라인몰·백화점·아울렛 등 판매 경로
+class,Region,지역,,owl:Class,8,판매·생산·물류 지역
+class,SustainabilityFootprint,환경발자국,,owl:Class,280,스타일 1개당 용수·탄소·에너지 사용량
+class,Certification,인증,,owl:Class,16,GOTS·GRS·OEKO-TEX 등 지속가능성 인증
+class,TechPack,테크팩,,owl:Class,500,봉제 사양서. 스타일당 버전 관리
+class,Sample,샘플,,owl:Class,250,개발 단계 샘플 요청·평가 기록
+class,CareInstruction,관리지침,,owl:Class,8,세탁·건조·다림질 관리 코드
+class,CustomerSegment,고객세그먼트,,owl:Class,10,연령·성별·가격대 기준 목표 고객
+property,rdf:type,유형,,class:owl:Class,6560,개체가 속한 클래스
+property,rdfs:subClassOf,상위클래스,owl:Class,class:owl:Class,6,클래스 계층 관계
+property,rdfs:label,레이블,,datatype:xsd:string,7205,사람이 읽는 이름(다국어)
+property,dcterms:identifier,식별자,,datatype:xsd:string,309,업무 시스템 식별 코드
+property,skos:broader,상위카테고리,Category,object:Category,96,카테고리 분류 상하 관계
+property,hasCategory,카테고리,Style,object:CategoryL3,500,스타일이 속한 소분류
+property,belongsToCollection,컬렉션,Style,object:Collection,500,소속 시즌 컬렉션
+property,designedBy,기획브랜드,Style,object:Brand,500,스타일을 기획한 브랜드
+property,hasFabric,주원단,Style,object:Fabric,500,스타일의 대표 원단
+property,hasFit,핏,Style,datatype:xsd:string,500,SLIM/REGULAR/OVERSIZED 등
+property,hasGender,성별,Style,datatype:xsd:string,500,WOMEN/MEN/UNISEX
+property,hasSeason,시즌,Style,datatype:xsd:string,18,SS/FW 등 시즌 코드
+property,hasPrice,정상가,Style,datatype:xsd:decimal,500,KRW 기준 정상 판매가
+property,targetsSegment,타깃세그먼트,,object:CustomerSegment,512,목표 고객군
+property,requiresProcess,필수공정,Style,object:Process,1000,해당 스타일 생산에 필요한 공정
+property,hasCareInstruction,관리지침,Style,object:CareInstruction,500,권장 세탁·관리 방법
+property,hasTechPack,테크팩,Style,object:TechPack,500,스타일의 봉제 사양서
+property,hasSample,샘플,Style,object:Sample,250,개발 샘플
+property,launchedIn,출시일,Collection,datatype:xsd:date,18,컬렉션 최초 출시일
+property,plannedBy,기획브랜드,Collection,object:Brand,18,컬렉션 기획 브랜드
+property,variantOf,상위스타일,SKU,object:Style,1200,SKU가 파생된 스타일
+property,hasColorway,컬러,SKU,object:Colorway,1200,SKU 색상
+property,hasSize,사이즈,SKU,object:Size,1200,SKU 사이즈
+property,hasSKUCode,SKU코드,SKU,datatype:xsd:string,1200,바코드 연계 SKU 코드
+property,hasHexCode,색상코드,Colorway,datatype:xsd:string,12,HEX 색상값
+property,colorFamily,색상계열,Colorway,datatype:xsd:string,12,NEUTRAL/WARM/COOL 등
+property,sizeSystem,사이즈체계,Size,datatype:xsd:string,15,KR/US/EU
+property,sortOrder,정렬순서,Size,datatype:xsd:integer,15,사이즈 표시 순서
+property,composedOfFiber,구성섬유,Fabric,object:Fiber,60,원단을 구성하는 섬유
+property,fiberRatioPercent,섬유비율,Fabric,datatype:xsd:decimal,60,대표 섬유 함량(%)
+property,hasGSM,평량,Fabric,datatype:xsd:integer,60,단위면적당 중량(g/m2)
+property,hasWeave,조직,Fabric,datatype:xsd:string,60,POPLIN/TWILL/JERSEY 등
+property,hasWidthCm,폭,Fabric,datatype:xsd:decimal,60,원단 폭(cm)
+property,hasFinish,가공,Fabric,datatype:xsd:string,60,염색·후가공 방식
+property,hasMOQ,최소발주량,Fabric,datatype:xsd:integer,60,원단 최소 발주 수량(m)
+property,hasLeadTimeDays,리드타임,Fabric,datatype:xsd:integer,60,발주~입고 소요일
+property,isRecycled,재생원료여부,Fiber,datatype:xsd:boolean,15,재생 섬유 여부
+property,fiberOrigin,원산,Fiber,datatype:xsd:string,15,PLANT/ANIMAL/SYNTHETIC
+property,partOfStyle,소속스타일,BOMItem,object:Style,500,BOM이 속한 스타일
+property,usesMaterial,투입소재,BOMItem,object:Fabric,384,BOM 투입 원단
+property,usesTrim,투입부자재,BOMItem,object:Trim,116,BOM 투입 부자재
+property,quantity,소요량,BOMItem,datatype:xsd:decimal,500,스타일 1개당 소요량
+property,uom,단위,BOMItem,datatype:xsd:string,500,M/EA/KG 등
+property,isCritical,핵심자재여부,BOMItem,datatype:xsd:boolean,500,리드타임 영향 핵심 자재 여부
+property,hasTier,공급단계,Supplier,datatype:xsd:integer,90,1차/2차 협력사 구분
+property,locatedIn,소재지,,object:Region,219,협력사 소재 국가·지역
+property,supportsProcess,보유공정,Supplier,object:Process,270,수행 가능한 공정
+property,certifiedBy,보유인증,Supplier,object:Certification,150,협력사 보유 인증
+property,hasMonthlyCapacity,월생산능력,Supplier,datatype:xsd:integer,90,월 생산 가능 수량(벌)
+property,hasAuditScore,감사점수,Supplier,datatype:xsd:decimal,90,내부 감사 점수(100점)
+property,hasLeadTimeDaysSupplier,생산리드타임,Supplier,datatype:xsd:integer,90,발주~납품 소요일
+property,suppliesFabric,공급원단,MaterialMill,object:Fabric,90,원단공장이 공급하는 원단
+property,suppliedBy,공급협력사,Fabric,object:Supplier,60,원단을 공급하는 협력사
+property,producesStyle,생산스타일,ProductionOrder,object:Style,250,오더가 생산하는 스타일
+property,assignedToFactory,담당공장,ProductionOrder,object:Factory,250,오더를 수행하는 봉제공장
+property,orderQuantity,오더수량,ProductionOrder,datatype:xsd:integer,250,생산 지시 수량
+property,requestedDate,요청일,ProductionOrder,datatype:xsd:date,250,생산 착수 요청일
+property,dueDate,납기일,ProductionOrder,datatype:xsd:date,250,완제품 납기일
+property,orderStatus,오더상태,ProductionOrder,datatype:xsd:string,250,PLANNED/IN_PROGRESS/CLOSED
+property,hasLot,생산로트,ProductionOrder,object:ProductionLot,476,오더의 분할 로트
+property,partOfOrder,상위오더,ProductionLot,object:ProductionOrder,476,로트가 속한 오더
+property,lotQuantity,로트수량,ProductionLot,datatype:xsd:integer,476,로트 투입 수량
+property,producedOnLine,생산라인,ProductionLot,object:ProductionLine,476,로트를 생산한 라인
+property,lotStatus,로트상태,ProductionLot,datatype:xsd:string,476,WIP/DONE/HOLD
+property,startedAt,착수일,ProductionLot,datatype:xsd:date,476,로트 생산 착수일
+property,partOfLot,소속로트,ProcessStep,object:ProductionLot,380,공정이 속한 로트
+property,stepType,공정유형,ProcessStep,object:Process,380,수행된 공정 유형
+property,sequenceNumber,공정순서,ProcessStep,datatype:xsd:integer,380,로트 내 공정 순번
+property,usesMachine,사용설비,ProcessStep,object:Machine,380,공정에 투입된 설비
+property,cycleTimeSec,사이클타임,ProcessStep,datatype:xsd:decimal,380,1개 처리 소요 초
+property,defectRate,공정불량률,ProcessStep,datatype:xsd:decimal,380,해당 공정 불량률(%)
+property,standardMinuteValue,표준작업시간,Process,datatype:xsd:decimal,11,표준 작업 시간(SMV)
+property,hasCapacityPerDay,일생산능력,ProductionLine,datatype:xsd:integer,105,라인 일 생산 가능 수량
+property,machineType,설비유형,Machine,datatype:xsd:string,12,OVERLOCK/FLATLOCK 등
+property,machineCapacityPerHour,시간당능력,Machine,datatype:xsd:integer,12,설비 시간당 처리 수량
+property,inspectsLot,검사로트,QualityInspection,object:ProductionLot,380,검사 대상 로트
+property,inspectedQuantity,검사수량,QualityInspection,datatype:xsd:integer,380,샘플링 검사 수량
+property,passedQuantity,합격수량,QualityInspection,datatype:xsd:integer,380,검사 합격 수량
+property,defectQuantity,불량수량,QualityInspection,datatype:xsd:integer,380,검사 불량 수량
+property,inspectionDate,검사일,QualityInspection,datatype:xsd:date,380,품질검사 실시일
+property,inspectionGrade,검사등급,QualityInspection,datatype:xsd:string,380,A/B/C 등급
+property,foundDefect,발견결함,QualityInspection,object:Defect,315,검사에서 발견된 결함
+property,hasDefectType,결함유형,Defect,object:DefectType,315,결함 분류
+property,severity,심각도,Defect,datatype:xsd:string,315,CRITICAL/MAJOR/MINOR
+property,defectQty,결함수량,Defect,datatype:xsd:integer,315,결함 발생 수량
+property,rootCause,근본원인,Defect,datatype:xsd:string,315,추정 근본 원인 코드
+property,detectedAtStep,발견공정,Defect,object:Process,315,결함이 발견된 공정
+property,defectOnStyle,발생스타일,Defect,object:Style,315,결함이 발생한 스타일
+property,hasDefectCode,결함코드,DefectType,datatype:xsd:string,30,결함 유형 코드
+property,defectCategory,결함분류,DefectType,datatype:xsd:string,30,SEWING/FABRIC/COLOR 등
+property,severityWeight,심각도가중치,DefectType,datatype:xsd:decimal,30,품질지수 산정 가중치
+property,stockOfSKU,재고SKU,InventoryItem,object:SKU,440,재고 대상 SKU
+property,storedAt,보관창고,InventoryItem,object:Warehouse,440,재고 보관 물류센터
+property,onHandQuantity,보유재고,InventoryItem,datatype:xsd:integer,440,현재 보유 수량
+property,availableQuantity,가용재고,InventoryItem,datatype:xsd:integer,440,판매 가능 수량
+property,safetyStock,안전재고,InventoryItem,datatype:xsd:integer,440,안전재고 기준
+property,lastCountedOn,실사일,InventoryItem,datatype:xsd:date,440,최근 재고 실사일
+property,warehouseType,창고유형,Warehouse,datatype:xsd:string,24,HUB/REGIONAL/3PL
+property,warehouseCapacity,보관능력,Warehouse,datatype:xsd:integer,24,보관 가능 수량
+property,orderOfSKU,판매SKU,SalesOrder,object:SKU,250,판매오더 대상 SKU
+property,soldVia,판매채널,SalesOrder,object:Channel,250,주문이 발생한 채널
+property,salesQuantity,판매수량,SalesOrder,datatype:xsd:integer,250,주문 수량
+property,orderedOn,주문일,SalesOrder,datatype:xsd:date,250,주문 발생일
+property,salesStatus,주문상태,SalesOrder,datatype:xsd:string,250,CONFIRMED/SHIPPED/CANCELLED
+property,shipsTo,도착지,Shipment,object:Region,230,출하 도착 지역
+property,fulfillsOrder,출하오더,Shipment,object:SalesOrder,230,출하가 처리하는 판매오더
+property,shipsFrom,출하창고,Shipment,object:Warehouse,230,출하 물류센터
+property,shippedOn,출하일,Shipment,datatype:xsd:date,230,실제 출하일
+property,carrier,운송사,Shipment,datatype:xsd:string,230,택배·포워더
+property,channelType,채널유형,Channel,datatype:xsd:string,10,ONLINE/OFFLINE/MARKETPLACE
+property,regionCode,지역코드,Region,datatype:xsd:string,8,ISO 국가/지역 코드
+property,footprintOfStyle,대상스타일,SustainabilityFootprint,object:Style,280,환경발자국 산정 대상
+property,waterLitersPerUnit,용수사용량,SustainabilityFootprint,datatype:xsd:decimal,280,제품 1개당 용수(L)
+property,co2KgPerUnit,탄소배출량,SustainabilityFootprint,datatype:xsd:decimal,280,제품 1개당 CO2(kg)
+property,energyKwhPerUnit,에너지사용량,SustainabilityFootprint,datatype:xsd:decimal,280,제품 1개당 전력(kWh)
+property,recycledContentPercent,재생원료비율,SustainabilityFootprint,datatype:xsd:decimal,280,재생 소재 함량(%)
+property,calculatedOn,산정일,SustainabilityFootprint,datatype:xsd:date,280,발자국 산정 기준일
+property,issuedBy,발급기관,Certification,datatype:xsd:string,16,인증 발급 기관
+property,validUntil,유효기간,Certification,datatype:xsd:date,16,인증 만료일
+property,certScope,인증범위,Certification,datatype:xsd:string,16,PRODUCT/PROCESS/ORGANIZATION
+property,techPackOfStyle,대상스타일,TechPack,object:Style,500,테크팩 대상 스타일
+property,techPackVersion,테크팩버전,TechPack,datatype:xsd:string,500,사양서 버전
+property,techPackStatus,테크팩상태,TechPack,datatype:xsd:string,500,DRAFT/APPROVED/REVISED
+property,sampleOfStyle,대상스타일,Sample,object:Style,250,샘플 대상 스타일
+property,sampleRound,샘플차수,Sample,datatype:xsd:integer,250,1차/2차 샘플 라운드
+property,sampleStatus,샘플상태,Sample,datatype:xsd:string,250,PENDING/APPROVED/REJECTED
+property,careCode,관리코드,CareInstruction,datatype:xsd:string,8,세탁 관리 코드
+property,careText,관리문구,CareInstruction,datatype:xsd:string,8,권장 관리 문구
+property,ageBand,연령대,CustomerSegment,datatype:xsd:string,10,10s/20s/30s 등
+property,priceTier,가격대,CustomerSegment,datatype:xsd:string,10,VALUE/MID/PREMIUM
+property,brandFoundedYear,설립연도,Brand,datatype:xsd:integer,12,브랜드 설립 연도
+property,brandPositioning,포지셔닝,Brand,datatype:xsd:string,12,브랜드 포지셔닝 설명

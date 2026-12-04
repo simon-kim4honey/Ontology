@@ -71,7 +71,7 @@
       "required": ["name", "type", "required"],
       "properties": {
         "name": {"$ref": "#/$defs/name"},
-        "type": {"enum": ["code", "text", "datetime_offset", "enum"]},
+        "type": {"enum": ["code", "text", "datetime_offset", "enum", "integer", "decimal", "date"]},
         "required": {"type": "boolean"},
         "enum_values": {"type": "array", "items": {"type": "string"}, "minItems": 1}
       },

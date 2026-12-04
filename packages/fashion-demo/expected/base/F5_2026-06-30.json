@@ -1,0 +1,689 @@
+{
+ "schema_version": "1",
+ "dataset": "fashion-demo/base",
+ "author": "approved:simon-kim4honey 2026-12-03 (independent-script 계산, 업무 평가자 승인)",
+ "source": "packages/fashion-demo/source 트리플 + build_samples 보강 규칙에서 독립 계산",
+ "question_id": "F5",
+ "case_id": "F5_2026-06-30",
+ "inputs": {
+  "as_of": "2026-06-30"
+ },
+ "expected": {
+  "status": "answered",
+  "rows": [
+   {
+    "order_id": "PO-0002",
+    "product_id": "STY-00199",
+    "site_id": "FAC-027",
+    "due_on": "2026-03-22",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0006",
+    "product_id": "STY-00043",
+    "site_id": "FAC-034",
+    "due_on": "2026-06-16",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0007",
+    "product_id": "STY-00401",
+    "site_id": "FAC-034",
+    "due_on": "2026-03-03",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0008",
+    "product_id": "STY-00107",
+    "site_id": "FAC-042",
+    "due_on": "2025-09-07",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0010",
+    "product_id": "STY-00033",
+    "site_id": "FAC-022",
+    "due_on": "2025-08-24",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0016",
+    "product_id": "STY-00075",
+    "site_id": "FAC-034",
+    "due_on": "2025-08-12",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0018",
+    "product_id": "STY-00456",
+    "site_id": "FAC-004",
+    "due_on": "2025-07-21",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0020",
+    "product_id": "STY-00039",
+    "site_id": "FAC-001",
+    "due_on": "2026-04-17",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0025",
+    "product_id": "STY-00228",
+    "site_id": "FAC-042",
+    "due_on": "2025-06-13",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0030",
+    "product_id": "STY-00178",
+    "site_id": "FAC-021",
+    "due_on": "2025-09-27",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0033",
+    "product_id": "STY-00117",
+    "site_id": "FAC-028",
+    "due_on": "2025-04-13",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0036",
+    "product_id": "STY-00056",
+    "site_id": "FAC-032",
+    "due_on": "2026-01-17",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0037",
+    "product_id": "STY-00115",
+    "site_id": "FAC-012",
+    "due_on": "2025-07-25",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0038",
+    "product_id": "STY-00077",
+    "site_id": "FAC-027",
+    "due_on": "2026-02-05",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0039",
+    "product_id": "STY-00342",
+    "site_id": "FAC-017",
+    "due_on": "2025-10-13",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0041",
+    "product_id": "STY-00150",
+    "site_id": "FAC-015",
+    "due_on": "2025-09-11",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0042",
+    "product_id": "STY-00294",
+    "site_id": "FAC-007",
+    "due_on": "2025-07-02",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0046",
+    "product_id": "STY-00404",
+    "site_id": "FAC-012",
+    "due_on": "2026-06-21",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0051",
+    "product_id": "STY-00197",
+    "site_id": "FAC-015",
+    "due_on": "2026-04-21",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0052",
+    "product_id": "STY-00095",
+    "site_id": "FAC-039",
+    "due_on": "2025-12-14",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0055",
+    "product_id": "STY-00192",
+    "site_id": "FAC-045",
+    "due_on": "2025-06-05",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0057",
+    "product_id": "STY-00048",
+    "site_id": "FAC-039",
+    "due_on": "2025-08-10",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0061",
+    "product_id": "STY-00151",
+    "site_id": "FAC-025",
+    "due_on": "2026-05-24",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0063",
+    "product_id": "STY-00385",
+    "site_id": "FAC-014",
+    "due_on": "2025-04-08",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0067",
+    "product_id": "STY-00354",
+    "site_id": "FAC-033",
+    "due_on": "2025-05-05",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0072",
+    "product_id": "STY-00054",
+    "site_id": "FAC-022",
+    "due_on": "2026-03-18",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0077",
+    "product_id": "STY-00283",
+    "site_id": "FAC-008",
+    "due_on": "2025-08-30",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0078",
+    "product_id": "STY-00321",
+    "site_id": "FAC-009",
+    "due_on": "2026-04-24",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0083",
+    "product_id": "STY-00178",
+    "site_id": "FAC-023",
+    "due_on": "2025-06-22",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0084",
+    "product_id": "STY-00029",
+    "site_id": "FAC-044",
+    "due_on": "2026-03-07",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0086",
+    "product_id": "STY-00269",
+    "site_id": "FAC-025",
+    "due_on": "2026-06-14",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0088",
+    "product_id": "STY-00247",
+    "site_id": "FAC-001",
+    "due_on": "2026-02-05",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0089",
+    "product_id": "STY-00417",
+    "site_id": "FAC-038",
+    "due_on": "2026-05-28",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0090",
+    "product_id": "STY-00381",
+    "site_id": "FAC-041",
+    "due_on": "2026-03-18",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0092",
+    "product_id": "STY-00283",
+    "site_id": "FAC-015",
+    "due_on": "2025-04-18",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0095",
+    "product_id": "STY-00343",
+    "site_id": "FAC-014",
+    "due_on": "2026-03-20",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0096",
+    "product_id": "STY-00499",
+    "site_id": "FAC-043",
+    "due_on": "2026-01-02",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0097",
+    "product_id": "STY-00141",
+    "site_id": "FAC-003",
+    "due_on": "2025-07-02",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0102",
+    "product_id": "STY-00116",
+    "site_id": "FAC-003",
+    "due_on": "2026-01-19",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0103",
+    "product_id": "STY-00308",
+    "site_id": "FAC-025",
+    "due_on": "2025-03-01",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0104",
+    "product_id": "STY-00120",
+    "site_id": "FAC-044",
+    "due_on": "2025-11-08",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0106",
+    "product_id": "STY-00046",
+    "site_id": "FAC-012",
+    "due_on": "2026-02-01",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0109",
+    "product_id": "STY-00473",
+    "site_id": "FAC-038",
+    "due_on": "2025-09-27",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0111",
+    "product_id": "STY-00033",
+    "site_id": "FAC-010",
+    "due_on": "2025-11-17",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0112",
+    "product_id": "STY-00436",
+    "site_id": "FAC-010",
+    "due_on": "2025-08-16",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0114",
+    "product_id": "STY-00338",
+    "site_id": "FAC-045",
+    "due_on": "2025-06-07",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0116",
+    "product_id": "STY-00008",
+    "site_id": "FAC-012",
+    "due_on": "2025-06-03",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0119",
+    "product_id": "STY-00050",
+    "site_id": "FAC-026",
+    "due_on": "2025-11-11",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0121",
+    "product_id": "STY-00379",
+    "site_id": "FAC-039",
+    "due_on": "2026-03-29",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0123",
+    "product_id": "STY-00072",
+    "site_id": "FAC-006",
+    "due_on": "2025-03-18",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0124",
+    "product_id": "STY-00241",
+    "site_id": "FAC-030",
+    "due_on": "2025-05-11",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0125",
+    "product_id": "STY-00297",
+    "site_id": "FAC-012",
+    "due_on": "2026-05-29",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0126",
+    "product_id": "STY-00226",
+    "site_id": "FAC-033",
+    "due_on": "2026-03-06",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0127",
+    "product_id": "STY-00097",
+    "site_id": "FAC-042",
+    "due_on": "2026-01-16",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0128",
+    "product_id": "STY-00372",
+    "site_id": "FAC-024",
+    "due_on": "2026-01-27",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0131",
+    "product_id": "STY-00181",
+    "site_id": "FAC-002",
+    "due_on": "2025-06-05",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0134",
+    "product_id": "STY-00029",
+    "site_id": "FAC-017",
+    "due_on": "2026-04-28",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0135",
+    "product_id": "STY-00382",
+    "site_id": "FAC-043",
+    "due_on": "2025-09-22",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0137",
+    "product_id": "STY-00080",
+    "site_id": "FAC-016",
+    "due_on": "2026-06-16",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0138",
+    "product_id": "STY-00366",
+    "site_id": "FAC-019",
+    "due_on": "2025-10-09",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0144",
+    "product_id": "STY-00098",
+    "site_id": "FAC-031",
+    "due_on": "2025-12-18",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0147",
+    "product_id": "STY-00450",
+    "site_id": "FAC-036",
+    "due_on": "2026-01-14",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0155",
+    "product_id": "STY-00105",
+    "site_id": "FAC-033",
+    "due_on": "2026-03-05",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0158",
+    "product_id": "STY-00002",
+    "site_id": "FAC-034",
+    "due_on": "2026-01-24",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0164",
+    "product_id": "STY-00287",
+    "site_id": "FAC-015",
+    "due_on": "2026-05-21",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0166",
+    "product_id": "STY-00278",
+    "site_id": "FAC-002",
+    "due_on": "2025-10-12",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0169",
+    "product_id": "STY-00477",
+    "site_id": "FAC-001",
+    "due_on": "2025-09-02",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0175",
+    "product_id": "STY-00255",
+    "site_id": "FAC-024",
+    "due_on": "2025-11-11",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0176",
+    "product_id": "STY-00223",
+    "site_id": "FAC-038",
+    "due_on": "2025-12-15",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0177",
+    "product_id": "STY-00139",
+    "site_id": "FAC-007",
+    "due_on": "2025-02-20",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0182",
+    "product_id": "STY-00258",
+    "site_id": "FAC-009",
+    "due_on": "2025-06-20",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0185",
+    "product_id": "STY-00145",
+    "site_id": "FAC-012",
+    "due_on": "2025-03-16",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0187",
+    "product_id": "STY-00151",
+    "site_id": "FAC-014",
+    "due_on": "2026-04-12",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0188",
+    "product_id": "STY-00095",
+    "site_id": "FAC-004",
+    "due_on": "2026-05-26",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0190",
+    "product_id": "STY-00424",
+    "site_id": "FAC-004",
+    "due_on": "2026-06-23",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0191",
+    "product_id": "STY-00149",
+    "site_id": "FAC-020",
+    "due_on": "2025-10-31",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0194",
+    "product_id": "STY-00028",
+    "site_id": "FAC-005",
+    "due_on": "2026-02-07",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0200",
+    "product_id": "STY-00443",
+    "site_id": "FAC-033",
+    "due_on": "2025-09-03",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0201",
+    "product_id": "STY-00371",
+    "site_id": "FAC-003",
+    "due_on": "2026-01-20",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0205",
+    "product_id": "STY-00110",
+    "site_id": "FAC-011",
+    "due_on": "2025-12-16",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0206",
+    "product_id": "STY-00316",
+    "site_id": "FAC-022",
+    "due_on": "2026-05-26",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0208",
+    "product_id": "STY-00237",
+    "site_id": "FAC-004",
+    "due_on": "2025-09-30",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0209",
+    "product_id": "STY-00433",
+    "site_id": "FAC-027",
+    "due_on": "2025-11-16",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0210",
+    "product_id": "STY-00134",
+    "site_id": "FAC-028",
+    "due_on": "2025-04-19",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0213",
+    "product_id": "STY-00202",
+    "site_id": "FAC-040",
+    "due_on": "2026-06-24",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0214",
+    "product_id": "STY-00491",
+    "site_id": "FAC-036",
+    "due_on": "2026-02-26",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0218",
+    "product_id": "STY-00364",
+    "site_id": "FAC-029",
+    "due_on": "2025-09-01",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0220",
+    "product_id": "STY-00461",
+    "site_id": "FAC-043",
+    "due_on": "2025-04-27",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0221",
+    "product_id": "STY-00111",
+    "site_id": "FAC-040",
+    "due_on": "2026-06-01",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0226",
+    "product_id": "STY-00204",
+    "site_id": "FAC-029",
+    "due_on": "2025-11-28",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0227",
+    "product_id": "STY-00076",
+    "site_id": "FAC-035",
+    "due_on": "2025-05-14",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0228",
+    "product_id": "STY-00373",
+    "site_id": "FAC-014",
+    "due_on": "2025-09-18",
+    "order_status": "PLANNED"
+   },
+   {
+    "order_id": "PO-0229",
+    "product_id": "STY-00317",
+    "site_id": "FAC-027",
+    "due_on": "2025-09-26",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0235",
+    "product_id": "STY-00158",
+    "site_id": "FAC-016",
+    "due_on": "2025-04-13",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0243",
+    "product_id": "STY-00492",
+    "site_id": "FAC-009",
+    "due_on": "2026-04-14",
+    "order_status": "IN_PROGRESS"
+   },
+   {
+    "order_id": "PO-0246",
+    "product_id": "STY-00443",
+    "site_id": "FAC-017",
+    "due_on": "2025-12-30",
+    "order_status": "PLANNED"
+   }
+  ],
+  "note": "납기 < 기준일, CLOSED 아님"
+ }
+}

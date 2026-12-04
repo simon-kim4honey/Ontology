@@ -75,7 +75,8 @@ def test_unapproved_or_mismatched_mapping_is_rejected(core, pkg):
     m["approval"]["state"] = "proposed"
     assert [i.code for i in check_mapping(m, core)] == ["MAPPING_NOT_APPROVED"]
     m = json.loads(json.dumps(pkg.mapping))
-    m["columns"] = [c for c in m["columns"] if c["target"] != {"table": "lots", "field": "produced_at"}]
+    # C3 이후 produced_at은 선택이라 필수 열 예시로 product_id를 쓴다
+    m["columns"] = [c for c in m["columns"] if c["target"] != {"table": "lots", "field": "product_id"}]
     assert "MISSING_REQUIRED_MAPPING" in [i.code for i in check_mapping(m, core)]
     m = json.loads(json.dumps(pkg.mapping))
     m["columns"][0]["extra"] = 1

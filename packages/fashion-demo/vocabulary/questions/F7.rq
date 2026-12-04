@@ -1,0 +1,14 @@
+# F7. 이 인증을 가진 협력사와 그 협력사가 공급하는 원단은?
+# 고정 템플릿. 패션 업종 어휘(fash:)와 공통 어휘(mfg:)를 함께 쓴다.
+PREFIX mfg: <https://example.org/ontology-foundry/mfg#>
+PREFIX fash: <https://example.org/ontology-foundry/fashion#>
+
+SELECT DISTINCT ?supplier_id ?supplier_kind ?material_id ?cert ?supplier ?material
+WHERE {
+  ?cert a fash:Certification ;
+        fash:certId ?in_cert_id .
+  ?supplier fash:hasCertification ?cert ;
+            fash:supplierId ?supplier_id ;
+            fash:supplierKind ?supplier_kind .
+  OPTIONAL { ?material fash:suppliedBy ?supplier ; mfg:materialId ?material_id . }
+}

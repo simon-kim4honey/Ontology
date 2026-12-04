@@ -9,6 +9,7 @@
 import csv
 import io
 import json
+import re
 import shutil
 import subprocess
 import threading
@@ -99,7 +100,8 @@ def test_industry_flow_over_http_passes_all_questions(server, industry):
     assert run["status"] == "validated" and run["release_id"], run["issues"]
     rel_dir = (srv.app.svc.root / srv.app.svc._release(p, run["release_id"])["manifest_ref"]).parent
     questions = json.loads((rel_dir / "validation.json").read_text(encoding="utf-8"))["questions"]
-    want = {f"Q{i}" for i in range(1, 8)} | ({f"DF{i}" for i in range(1, 5)} if industry == "defense-demo" else set())
+    files = load_industry(industry).expectation_files(load_industry(industry).manifest["default_sample"])
+    want = {json.loads(f.read_text(encoding="utf-8"))["question_id"] for f in files} or {f"Q{i}" for i in range(1, 8)}
     assert {q["question_id"] for q in questions} == want
     assert all(q["passed"] for q in questions), [q for q in questions if not q["passed"]]
     assert c.ok("GET", f"/projects/{p}/runs/{run['run_id']}")["release_id"] == run["release_id"]
@@ -292,7 +294,8 @@ def _industry_markers() -> set[str]:
                 for row in csv.reader(io.StringIO(path.read_text(encoding="utf-8-sig"))):
                     for v in row:
                         v = v.strip()
-                        if len(v) >= 4 and not v[:4].isdigit() and v not in core_text and not v.islower():
+                        if len(v) >= 4 and not v[:4].isdigit() and v not in core_text and not v.islower() \
+                                and not re.fullmatch(r"-?[0-9.]+", v):  # 숫자 값은 업종 표시가 아니다
                             markers.add(v)
     return markers
 
@@ -304,7 +307,8 @@ def test_no_industry_specific_values_in_source_code():
     for path in (ROOT / "src").rglob("*"):
         if path.suffix in {".py", ".js", ".html", ".css"}:
             text = path.read_text(encoding="utf-8")
-            hits += [(path.relative_to(ROOT).as_posix(), m) for m in markers if m in text]
+            hits += [(path.relative_to(ROOT).as_posix(), m) for m in markers if m in text
+                     and re.search(rf"(?<![A-Za-z0-9_]){re.escape(m)}(?![A-Za-z0-9_])", text)]  # 낱말 단위로 찾는다
     assert not hits, hits
 
 
@@ -322,7 +326,7 @@ def test_defense_package_uses_mapping_features_and_human_draft_expectations():
     assert len(cases) == len(files) == 27
     for f in files:
         exp = json.loads(f.read_text(encoding="utf-8"))
-        assert exp["dataset"] == "defense-demo/base" and exp["author"].startswith("draft:")  # 업무 승인 대기 표시
+        assert exp["dataset"] == "defense-demo/base" and exp["author"].startswith("approved:")  # 2026-12-03 사용자 승인
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="Node 없음")

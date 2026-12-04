@@ -1,0 +1,23 @@
+{
+ "schema_version": "1",
+ "dataset": "fashion-demo/base",
+ "author": "approved:simon-kim4honey 2026-12-03 (independent-script 계산, 업무 평가자 승인)",
+ "source": "packages/fashion-demo/source 트리플 + build_samples 보강 규칙에서 독립 계산",
+ "question_id": "Q2",
+ "case_id": "Q2_LOT-0017-1",
+ "inputs": {
+  "site_id": "FAC-001",
+  "lot_id": "LOT-0017-1"
+ },
+ "expected": {
+  "status": "answered",
+  "rows": [
+   {
+    "step_id": "PST-T-0017-1-10",
+    "step_code": "PRC-CUTTING",
+    "started_at": "2025-08-15T06:32:00Z"
+   }
+  ],
+  "note": "보강 공정 시각(KST)을 UTC로"
+ }
+}

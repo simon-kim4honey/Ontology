@@ -1,0 +1,16 @@
+size_id,label,size_system,sort_order
+SZ-M100,100 (KR),KR,3
+SZ-M105,105 (KR),KR,4
+SZ-M110,110 (KR),KR,5
+SZ-M90,90 (KR),KR,1
+SZ-M95,95 (KR),KR,2
+SZ-UL,L (US),US,4
+SZ-UM,M (US),US,3
+SZ-US,S (US),US,2
+SZ-UXL,XL (US),US,5
+SZ-UXS,XS (US),US,1
+SZ-W44,44 (KR),KR,1
+SZ-W55,55 (KR),KR,2
+SZ-W66,66 (KR),KR,3
+SZ-W77,77 (KR),KR,4
+SZ-W88,88 (KR),KR,5

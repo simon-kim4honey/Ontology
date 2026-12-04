@@ -1,0 +1,53 @@
+{
+  "schema_version": "1",
+  "id": "F4",
+  "question_ko": "가용 재고가 안전 재고보다 적은 SKU와 물류센터는?",
+  "inputs": [],
+  "query_file": "F4.rq",
+  "returns": {
+    "columns": [
+      {
+        "name": "sku_id",
+        "type": "code"
+      },
+      {
+        "name": "warehouse_id",
+        "type": "code"
+      },
+      {
+        "name": "available",
+        "type": "integer"
+      },
+      {
+        "name": "safety_stock",
+        "type": "integer"
+      }
+    ],
+    "row_key": [
+      "sku_id",
+      "warehouse_id"
+    ]
+  },
+  "ordering": {
+    "ordered": false,
+    "by": []
+  },
+  "dedup": "distinct_rows",
+  "assumptions": [
+    "재고 스냅샷(실사일 기준)의 가용 재고와 안전 재고를 비교한다. 실사일 이후 변동은 반영하지 않는다."
+  ],
+  "empty_result": "안전 재고보다 적은 SKU 없음",
+  "undetermined_when": [
+    "릴리스에 필요한 업종 표가 입력되지 않음"
+  ],
+  "expected_results": [],
+  "evidence_vars": [
+    "item"
+  ],
+  "preconditions": [],
+  "requires_tables": [
+    "inventory",
+    "skus",
+    "warehouses"
+  ]
+}

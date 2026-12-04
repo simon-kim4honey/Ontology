@@ -1,0 +1,86 @@
+{
+  "schema_version": "1",
+  "package_id": "fashion-demo",
+  "version": "0.1.0-dev",
+  "kind": "industry_demo",
+  "project_mode": "demo",
+  "origin": "synthetic",
+  "depends_on": {
+    "manufacturing-core": "0.3.0-dev"
+  },
+  "disclaimer": "기능 검증용 가상 데이터(사용자 제공 패션 AX 합성 데이터 + 보강). 실제 고객 자료가 아니다.",
+  "default_sample": "base",
+  "samples": {
+    "base": {
+      "note": "패션 AX 합성 데이터 5만 트리플을 원천 표로 변환. 로트 476개 모두 옮김(완료 229개만 생산 완료 시각, C3). 보강 규칙은 데모 전용 사용자 승인(2026-12-03). 원본 스키마는 source/에 있다.",
+      "key_namespace": "fashion-demo-base",
+      "tables": {
+        "bom_items": "samples/base/bom_items.csv",
+        "brands": "samples/base/brands.csv",
+        "categories": "samples/base/categories.csv",
+        "certifications": "samples/base/certifications.csv",
+        "collections": "samples/base/collections.csv",
+        "colorways": "samples/base/colorways.csv",
+        "consumptions": "samples/base/consumptions.csv",
+        "defect_details": "samples/base/defect_details.csv",
+        "defect_types": "samples/base/defect_types.csv",
+        "defects": "samples/base/defects.csv",
+        "fabric_details": "samples/base/fabric_details.csv",
+        "footprints": "samples/base/footprints.csv",
+        "inspections": "samples/base/inspections.csv",
+        "inventory": "samples/base/inventory.csv",
+        "lot_details": "samples/base/lot_details.csv",
+        "lots": "samples/base/lots.csv",
+        "machines": "samples/base/machines.csv",
+        "material_lots": "samples/base/material_lots.csv",
+        "materials": "samples/base/materials.csv",
+        "production_orders": "samples/base/production_orders.csv",
+        "products": "samples/base/products.csv",
+        "sites": "samples/base/sites.csv",
+        "sizes": "samples/base/sizes.csv",
+        "skus": "samples/base/skus.csv",
+        "step_machines": "samples/base/step_machines.csv",
+        "steps": "samples/base/steps.csv",
+        "style_details": "samples/base/style_details.csv",
+        "supplier_certifications": "samples/base/supplier_certifications.csv",
+        "suppliers": "samples/base/suppliers.csv",
+        "warehouses": "samples/base/warehouses.csv"
+      },
+      "coverage": "samples/base/coverage.json",
+      "regression_datasets": [
+        "fashion-demo/base"
+      ],
+      "expected_dir": "expected/base"
+    }
+  },
+  "content_sha256": null,
+  "mapping": "mappings/fashion-demo.json",
+  "vocabulary": {
+    "root": "vocabulary/",
+    "terms": "vocabulary/terms.json",
+    "constraints": "vocabulary/constraints.json",
+    "bindings": "vocabulary/bindings.json",
+    "questions": [
+      "vocabulary/questions/F1.json",
+      "vocabulary/questions/F2.json",
+      "vocabulary/questions/F3.json",
+      "vocabulary/questions/F4.json",
+      "vocabulary/questions/F5.json",
+      "vocabulary/questions/F6.json",
+      "vocabulary/questions/F7.json",
+      "vocabulary/questions/F8.json",
+      "vocabulary/questions/F9.json"
+    ],
+    "question_preconditions": {
+      "sku_exists": "vocabulary/questions/_sku_exists.rq",
+      "material_exists": "vocabulary/questions/_material_exists.rq",
+      "product_exists": "vocabulary/questions/_product_exists.rq",
+      "cert_exists": "vocabulary/questions/_cert_exists.rq",
+      "defect_type_exists": "vocabulary/questions/_defect_type_exists.rq"
+    }
+  },
+  "review_demo": {
+    "base_sample": "base",
+    "extension_sample": "base"
+  }
+}

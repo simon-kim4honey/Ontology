@@ -1,0 +1,69 @@
+{
+  "schema_version": "1",
+  "id": "F6",
+  "question_ko": "이 스타일 1벌에 들어가는 소재(BOM)는?",
+  "inputs": [
+    {
+      "name": "product_id",
+      "type": "code",
+      "required": true,
+      "sparql_var": "in_product_id"
+    }
+  ],
+  "query_file": "F6.rq",
+  "returns": {
+    "columns": [
+      {
+        "name": "bom_id",
+        "type": "code"
+      },
+      {
+        "name": "material_id",
+        "type": "code"
+      },
+      {
+        "name": "quantity",
+        "type": "decimal"
+      },
+      {
+        "name": "uom",
+        "type": "code"
+      },
+      {
+        "name": "is_critical",
+        "type": "enum",
+        "enum_values": [
+          "true",
+          "false"
+        ]
+      }
+    ],
+    "row_key": [
+      "bom_id"
+    ]
+  },
+  "ordering": {
+    "ordered": false,
+    "by": []
+  },
+  "dedup": "distinct_rows",
+  "assumptions": [
+    "스타일 1개당 소요량이다(생산 수량을 곱하지 않음)."
+  ],
+  "empty_result": "현재 입력에 이 스타일의 BOM 기록 없음",
+  "undetermined_when": [
+    "입력 스타일이 활성 릴리스에 없음",
+    "릴리스에 필요한 업종 표가 입력되지 않음"
+  ],
+  "expected_results": [],
+  "evidence_vars": [
+    "style",
+    "bom"
+  ],
+  "preconditions": [
+    "product_exists"
+  ],
+  "requires_tables": [
+    "bom_items"
+  ]
+}

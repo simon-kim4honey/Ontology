@@ -32,7 +32,7 @@
         {"name": "site_id", "type": "code", "required": true},
         {"name": "lot_id", "type": "code", "required": true},
         {"name": "product_id", "type": "code", "required": true},
-        {"name": "produced_at", "type": "datetime_offset", "required": true},
+        {"name": "produced_at", "type": "datetime_offset", "required": false},
         {"name": "inspection_required", "type": "enum", "required": true, "enum_values": ["true", "false", "unknown"]}
       ],
       "primary_key": ["site_id", "lot_id"],

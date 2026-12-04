@@ -1,0 +1,26 @@
+{
+ "schema_version": "1",
+ "dataset": "fashion-demo/base",
+ "author": "approved:simon-kim4honey 2026-12-03 (independent-script 계산, 업무 평가자 승인)",
+ "source": "packages/fashion-demo/source 트리플 + build_samples 보강 규칙에서 독립 계산",
+ "question_id": "F1",
+ "case_id": "F1_SKU-00002-11",
+ "inputs": {
+  "sku_id": "SKU-00002-11"
+ },
+ "expected": {
+  "status": "answered",
+  "rows": [
+   {
+    "product_id": "STY-00002",
+    "style_label": "크롭 슬림 원피스",
+    "colorway_id": "CLR-SAND",
+    "size_id": "SZ-UXS",
+    "fabric_id": "FAB-044",
+    "fabric_label": "TENCEL LYOCELL WAFFLE 120GSM",
+    "supplier_id": "MIL-010"
+   }
+  ],
+  "note": "SKU → 스타일 → 주원단 → 공급 협력사"
+ }
+}

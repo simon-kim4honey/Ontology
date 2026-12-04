@@ -1,0 +1,70 @@
+{
+  "schema_version": "1",
+  "id": "F3",
+  "question_ko": "이 심각도(CRITICAL·MAJOR·MINOR)의 결함은 어느 로트·스타일에서 났나?",
+  "inputs": [
+    {
+      "name": "severity",
+      "type": "code",
+      "required": true,
+      "sparql_var": "in_severity"
+    }
+  ],
+  "query_file": "F3.rq",
+  "returns": {
+    "columns": [
+      {
+        "name": "site_id",
+        "type": "code"
+      },
+      {
+        "name": "lot_id",
+        "type": "code"
+      },
+      {
+        "name": "product_id",
+        "type": "code"
+      },
+      {
+        "name": "observation_id",
+        "type": "code"
+      },
+      {
+        "name": "defect_type_id",
+        "type": "code"
+      },
+      {
+        "name": "quantity",
+        "type": "integer"
+      }
+    ],
+    "row_key": [
+      "site_id",
+      "lot_id",
+      "observation_id"
+    ]
+  },
+  "ordering": {
+    "ordered": false,
+    "by": []
+  },
+  "dedup": "distinct_rows",
+  "assumptions": [
+    "모든 로트(완료·진행 중·보류)의 검사에서 발견된 결함이 대상이다.",
+    "심각도 값은 대문자 코드로 입력한다."
+  ],
+  "empty_result": "현재 입력에 이 심각도의 결함 없음",
+  "undetermined_when": [
+    "릴리스에 필요한 업종 표가 입력되지 않음"
+  ],
+  "expected_results": [],
+  "evidence_vars": [
+    "defect",
+    "lot"
+  ],
+  "preconditions": [],
+  "requires_tables": [
+    "defect_details",
+    "defect_types"
+  ]
+}

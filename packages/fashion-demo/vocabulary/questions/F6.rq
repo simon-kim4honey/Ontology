@@ -1,0 +1,17 @@
+# F6. 이 스타일 1벌에 들어가는 소재(BOM)는?
+# 고정 템플릿. 패션 업종 어휘(fash:)와 공통 어휘(mfg:)를 함께 쓴다.
+PREFIX mfg: <https://example.org/ontology-foundry/mfg#>
+PREFIX fash: <https://example.org/ontology-foundry/fashion#>
+
+SELECT DISTINCT ?bom_id ?material_id ?quantity ?uom ?is_critical ?style ?bom
+WHERE {
+  ?style mfg:productId ?in_product_id .
+  ?bom a fash:BomItem ;
+       fash:bomOf ?style ;
+       fash:bomId ?bom_id ;
+       fash:bomMaterial ?material ;
+       fash:bomQuantity ?quantity ;
+       fash:unitOfMeasure ?uom ;
+       fash:isCritical ?is_critical .
+  ?material mfg:materialId ?material_id .
+}

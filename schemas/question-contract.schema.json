@@ -24,7 +24,7 @@
     },
     "id": {
       "type": "string",
-      "pattern": "^(Q|DF)[0-9]+$"
+      "pattern": "^(Q|DF|F)[0-9]+$"
     },
     "question_ko": {
       "type": "string",
@@ -48,7 +48,8 @@
           "type": {
             "enum": [
               "code",
-              "datetime_offset"
+              "datetime_offset",
+              "date"
             ]
           },
           "required": {
@@ -93,7 +94,10 @@
                   "code",
                   "text",
                   "datetime_utc",
-                  "enum"
+                  "enum",
+                  "integer",
+                  "decimal",
+                  "date"
                 ]
               },
               "enum_values": {
@@ -174,12 +178,9 @@
     "preconditions": {
       "type": "array",
       "items": {
-        "enum": [
-          "lot_exists",
-          "coverage_confirmed",
-          "material_lot_exists",
-          "unit_exists"
-        ]
+        "type": "string",
+        "pattern": "^(coverage_confirmed|[a-z][a-z0-9_]*_exists)$",
+        "description": "coverage_confirmed 또는 <대상>_exists(패키지 question_preconditions의 ASK 질의)"
       }
     },
     "requires_tables": {

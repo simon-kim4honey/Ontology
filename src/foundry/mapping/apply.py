@@ -2,7 +2,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+import re
+from datetime import date, datetime, timezone
 
 from foundry.domain.model import Issue
 from foundry.domain.packages import CorePackage
@@ -87,6 +88,26 @@ def _check_extension_column(col: dict, mapping: dict, core: CorePackage, extensi
     return out
 
 
+_INT = re.compile(r"-?[0-9]+")
+_DEC = re.compile(r"-?[0-9]+(\.[0-9]+)?")
+
+
+def _format_problem(ftype: str, value: str) -> str | None:
+    """D3: 숫자·날짜 열 형식 검사(입력 층). 고치지 않고 막는다."""
+    if ftype == "integer" and not _INT.fullmatch(value):
+        return "INVALID_NUMBER"
+    if ftype == "decimal" and not _DEC.fullmatch(value):
+        return "INVALID_NUMBER"
+    if ftype == "date":
+        try:
+            date.fromisoformat(value)
+        except ValueError:
+            return "INVALID_DATE"
+        if len(value) != 10:
+            return "INVALID_DATE"
+    return None
+
+
 def normalize_datetime(raw: str) -> str | None:
     """오프셋이 있는 ISO 시각만 받아 UTC 'Z' 표기로 정규화. 시간대를 추측하지 않는다."""
     try:
@@ -163,6 +184,11 @@ def apply_mapping(parsed: ParsedTable, mapping: dict, core: CorePackage,
                     ok = False
                     continue
                 value = norm
+            problem = _format_problem(fdef["type"], value)
+            if problem:
+                issues.append(issue(problem, f"{fdef['type']} 형식 아님 {value!r}", record_index=i, column=header))
+                ok = False
+                continue
             if fdef["type"] == "enum" and value not in fdef["enum_values"]:
                 issues.append(issue("INVALID_ENUM", f"{value!r} not in {fdef['enum_values']}",
                                     record_index=i, column=header))

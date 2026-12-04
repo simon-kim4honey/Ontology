@@ -1,0 +1,29 @@
+# F2. 이 원단을 쓰는 스타일과 그 생산오더·담당 봉제공장은?
+# 고정 템플릿. 패션 업종 어휘(fash:)와 공통 어휘(mfg:)를 함께 쓴다.
+PREFIX mfg: <https://example.org/ontology-foundry/mfg#>
+PREFIX fash: <https://example.org/ontology-foundry/fashion#>
+
+SELECT DISTINCT ?product_id ?usage ?order_id ?site_id ?order_status ?material ?style ?order
+WHERE {
+  ?material a mfg:Material ;
+            mfg:materialId ?in_material_id .
+  {
+    ?style fash:mainFabric ?material .
+    BIND("main_fabric" AS ?usage)
+  }
+  UNION
+  {
+    ?bom fash:bomMaterial ?material ;
+         fash:bomOf ?style .
+    BIND("bom" AS ?usage)
+  }
+  ?style mfg:productId ?product_id .
+  OPTIONAL {
+    ?order a fash:ProductionOrder ;
+           fash:orderedProduct ?style ;
+           fash:orderId ?order_id ;
+           fash:orderStatus ?order_status ;
+           fash:assignedSite ?site .
+    ?site mfg:siteId ?site_id .
+  }
+}

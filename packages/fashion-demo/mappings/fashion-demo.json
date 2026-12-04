@@ -1,0 +1,1437 @@
+{
+  "schema_version": "1",
+  "mapping_id": "fashion-demo",
+  "version": "1",
+  "package_versions": {
+    "manufacturing-core": "0.3.0-dev",
+    "fashion-demo": "0.1.0-dev"
+  },
+  "approval": {
+    "state": "approved",
+    "approved_by": "demo-fixture",
+    "decision_ref": "D3 패션 데모(사용자 제공 합성 데이터 + 보강, 데모 전용 승인 2026-12-03). 변환기(tools/build_samples.py)가 논리 필드 이름으로 표를 만든다"
+  },
+  "enum_tables": {},
+  "columns": [
+    {
+      "target": {
+        "table": "bom_items",
+        "field": "bom_id"
+      },
+      "input": {
+        "header": "bom_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "bom_items",
+        "field": "product_id"
+      },
+      "input": {
+        "header": "product_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "bom_items",
+        "field": "material_id"
+      },
+      "input": {
+        "header": "material_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "bom_items",
+        "field": "quantity"
+      },
+      "input": {
+        "header": "quantity"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "bom_items",
+        "field": "uom"
+      },
+      "input": {
+        "header": "uom"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "bom_items",
+        "field": "is_critical"
+      },
+      "input": {
+        "header": "is_critical"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "brands",
+        "field": "brand_id"
+      },
+      "input": {
+        "header": "brand_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "brands",
+        "field": "label"
+      },
+      "input": {
+        "header": "label"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "categories",
+        "field": "category_id"
+      },
+      "input": {
+        "header": "category_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "categories",
+        "field": "label"
+      },
+      "input": {
+        "header": "label"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "categories",
+        "field": "level"
+      },
+      "input": {
+        "header": "level"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "categories",
+        "field": "parent_id"
+      },
+      "input": {
+        "header": "parent_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "certifications",
+        "field": "cert_id"
+      },
+      "input": {
+        "header": "cert_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "certifications",
+        "field": "label"
+      },
+      "input": {
+        "header": "label"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "certifications",
+        "field": "issued_by"
+      },
+      "input": {
+        "header": "issued_by"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "certifications",
+        "field": "valid_until"
+      },
+      "input": {
+        "header": "valid_until"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "certifications",
+        "field": "scope"
+      },
+      "input": {
+        "header": "scope"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "collections",
+        "field": "collection_id"
+      },
+      "input": {
+        "header": "collection_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "collections",
+        "field": "label"
+      },
+      "input": {
+        "header": "label"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "collections",
+        "field": "season"
+      },
+      "input": {
+        "header": "season"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "collections",
+        "field": "launched_on"
+      },
+      "input": {
+        "header": "launched_on"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "collections",
+        "field": "brand_id"
+      },
+      "input": {
+        "header": "brand_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "colorways",
+        "field": "colorway_id"
+      },
+      "input": {
+        "header": "colorway_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "colorways",
+        "field": "label"
+      },
+      "input": {
+        "header": "label"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "colorways",
+        "field": "hex_code"
+      },
+      "input": {
+        "header": "hex_code"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "colorways",
+        "field": "color_family"
+      },
+      "input": {
+        "header": "color_family"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "consumptions",
+        "field": "site_id"
+      },
+      "input": {
+        "header": "site_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "consumptions",
+        "field": "lot_id"
+      },
+      "input": {
+        "header": "lot_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "consumptions",
+        "field": "consumption_id"
+      },
+      "input": {
+        "header": "consumption_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "consumptions",
+        "field": "material_id"
+      },
+      "input": {
+        "header": "material_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "consumptions",
+        "field": "material_lot_id"
+      },
+      "input": {
+        "header": "material_lot_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "defect_details",
+        "field": "site_id"
+      },
+      "input": {
+        "header": "site_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "defect_details",
+        "field": "lot_id"
+      },
+      "input": {
+        "header": "lot_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "defect_details",
+        "field": "inspection_id"
+      },
+      "input": {
+        "header": "inspection_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "defect_details",
+        "field": "observation_id"
+      },
+      "input": {
+        "header": "observation_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "defect_details",
+        "field": "severity"
+      },
+      "input": {
+        "header": "severity"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "defect_details",
+        "field": "quantity"
+      },
+      "input": {
+        "header": "quantity"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "defect_details",
+        "field": "root_cause"
+      },
+      "input": {
+        "header": "root_cause"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "defect_details",
+        "field": "defect_type_id"
+      },
+      "input": {
+        "header": "defect_type_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "defect_details",
+        "field": "detected_process"
+      },
+      "input": {
+        "header": "detected_process"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "defect_types",
+        "field": "defect_type_id"
+      },
+      "input": {
+        "header": "defect_type_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "defect_types",
+        "field": "label"
+      },
+      "input": {
+        "header": "label"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "defect_types",
+        "field": "category"
+      },
+      "input": {
+        "header": "category"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "defect_types",
+        "field": "severity_weight"
+      },
+      "input": {
+        "header": "severity_weight"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "defects",
+        "field": "site_id"
+      },
+      "input": {
+        "header": "site_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "defects",
+        "field": "lot_id"
+      },
+      "input": {
+        "header": "lot_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "defects",
+        "field": "inspection_id"
+      },
+      "input": {
+        "header": "inspection_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "defects",
+        "field": "observation_id"
+      },
+      "input": {
+        "header": "observation_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "defects",
+        "field": "defect_code"
+      },
+      "input": {
+        "header": "defect_code"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "fabric_details",
+        "field": "material_id"
+      },
+      "input": {
+        "header": "material_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "fabric_details",
+        "field": "weave"
+      },
+      "input": {
+        "header": "weave"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "fabric_details",
+        "field": "gsm"
+      },
+      "input": {
+        "header": "gsm"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "fabric_details",
+        "field": "finish"
+      },
+      "input": {
+        "header": "finish"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "fabric_details",
+        "field": "lead_time_days"
+      },
+      "input": {
+        "header": "lead_time_days"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "fabric_details",
+        "field": "supplier_id"
+      },
+      "input": {
+        "header": "supplier_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "footprints",
+        "field": "footprint_id"
+      },
+      "input": {
+        "header": "footprint_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "footprints",
+        "field": "product_id"
+      },
+      "input": {
+        "header": "product_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "footprints",
+        "field": "co2_kg"
+      },
+      "input": {
+        "header": "co2_kg"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "footprints",
+        "field": "water_l"
+      },
+      "input": {
+        "header": "water_l"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "footprints",
+        "field": "energy_kwh"
+      },
+      "input": {
+        "header": "energy_kwh"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "footprints",
+        "field": "recycled_pct"
+      },
+      "input": {
+        "header": "recycled_pct"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "footprints",
+        "field": "calculated_on"
+      },
+      "input": {
+        "header": "calculated_on"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "inspections",
+        "field": "site_id"
+      },
+      "input": {
+        "header": "site_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "inspections",
+        "field": "lot_id"
+      },
+      "input": {
+        "header": "lot_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "inspections",
+        "field": "inspection_id"
+      },
+      "input": {
+        "header": "inspection_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "inspections",
+        "field": "kind"
+      },
+      "input": {
+        "header": "kind"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "inspections",
+        "field": "inspected_at"
+      },
+      "input": {
+        "header": "inspected_at"
+      },
+      "transform": "parse_iso_datetime"
+    },
+    {
+      "target": {
+        "table": "inventory",
+        "field": "inventory_id"
+      },
+      "input": {
+        "header": "inventory_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "inventory",
+        "field": "sku_id"
+      },
+      "input": {
+        "header": "sku_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "inventory",
+        "field": "warehouse_id"
+      },
+      "input": {
+        "header": "warehouse_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "inventory",
+        "field": "on_hand"
+      },
+      "input": {
+        "header": "on_hand"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "inventory",
+        "field": "available"
+      },
+      "input": {
+        "header": "available"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "inventory",
+        "field": "safety_stock"
+      },
+      "input": {
+        "header": "safety_stock"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "inventory",
+        "field": "counted_on"
+      },
+      "input": {
+        "header": "counted_on"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "lot_details",
+        "field": "site_id"
+      },
+      "input": {
+        "header": "site_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "lot_details",
+        "field": "lot_id"
+      },
+      "input": {
+        "header": "lot_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "lot_details",
+        "field": "order_id"
+      },
+      "input": {
+        "header": "order_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "lot_details",
+        "field": "quantity"
+      },
+      "input": {
+        "header": "quantity"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "lot_details",
+        "field": "started_on"
+      },
+      "input": {
+        "header": "started_on"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "lots",
+        "field": "site_id"
+      },
+      "input": {
+        "header": "site_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "lots",
+        "field": "lot_id"
+      },
+      "input": {
+        "header": "lot_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "lots",
+        "field": "product_id"
+      },
+      "input": {
+        "header": "product_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "lots",
+        "field": "produced_at"
+      },
+      "input": {
+        "header": "produced_at"
+      },
+      "transform": "parse_iso_datetime"
+    },
+    {
+      "target": {
+        "table": "lots",
+        "field": "inspection_required"
+      },
+      "input": {
+        "header": "inspection_required"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "machines",
+        "field": "machine_id"
+      },
+      "input": {
+        "header": "machine_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "machines",
+        "field": "label"
+      },
+      "input": {
+        "header": "label"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "machines",
+        "field": "machine_type"
+      },
+      "input": {
+        "header": "machine_type"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "machines",
+        "field": "capacity_per_hour"
+      },
+      "input": {
+        "header": "capacity_per_hour"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "material_lots",
+        "field": "material_id"
+      },
+      "input": {
+        "header": "material_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "material_lots",
+        "field": "material_lot_id"
+      },
+      "input": {
+        "header": "material_lot_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "materials",
+        "field": "material_id"
+      },
+      "input": {
+        "header": "material_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "materials",
+        "field": "label"
+      },
+      "input": {
+        "header": "label"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "production_orders",
+        "field": "order_id"
+      },
+      "input": {
+        "header": "order_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "production_orders",
+        "field": "product_id"
+      },
+      "input": {
+        "header": "product_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "production_orders",
+        "field": "site_id"
+      },
+      "input": {
+        "header": "site_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "production_orders",
+        "field": "quantity"
+      },
+      "input": {
+        "header": "quantity"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "production_orders",
+        "field": "requested_on"
+      },
+      "input": {
+        "header": "requested_on"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "production_orders",
+        "field": "due_on"
+      },
+      "input": {
+        "header": "due_on"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "production_orders",
+        "field": "status"
+      },
+      "input": {
+        "header": "status"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "products",
+        "field": "product_id"
+      },
+      "input": {
+        "header": "product_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "products",
+        "field": "label"
+      },
+      "input": {
+        "header": "label"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "sites",
+        "field": "site_id"
+      },
+      "input": {
+        "header": "site_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "sites",
+        "field": "label"
+      },
+      "input": {
+        "header": "label"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "sizes",
+        "field": "size_id"
+      },
+      "input": {
+        "header": "size_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "sizes",
+        "field": "label"
+      },
+      "input": {
+        "header": "label"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "sizes",
+        "field": "size_system"
+      },
+      "input": {
+        "header": "size_system"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "sizes",
+        "field": "sort_order"
+      },
+      "input": {
+        "header": "sort_order"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "skus",
+        "field": "sku_id"
+      },
+      "input": {
+        "header": "sku_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "skus",
+        "field": "product_id"
+      },
+      "input": {
+        "header": "product_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "skus",
+        "field": "colorway_id"
+      },
+      "input": {
+        "header": "colorway_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "skus",
+        "field": "size_id"
+      },
+      "input": {
+        "header": "size_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "skus",
+        "field": "sku_code"
+      },
+      "input": {
+        "header": "sku_code"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "step_machines",
+        "field": "site_id"
+      },
+      "input": {
+        "header": "site_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "step_machines",
+        "field": "lot_id"
+      },
+      "input": {
+        "header": "lot_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "step_machines",
+        "field": "step_id"
+      },
+      "input": {
+        "header": "step_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "step_machines",
+        "field": "machine_id"
+      },
+      "input": {
+        "header": "machine_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "steps",
+        "field": "site_id"
+      },
+      "input": {
+        "header": "site_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "steps",
+        "field": "lot_id"
+      },
+      "input": {
+        "header": "lot_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "steps",
+        "field": "step_id"
+      },
+      "input": {
+        "header": "step_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "steps",
+        "field": "step_code"
+      },
+      "input": {
+        "header": "step_code"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "steps",
+        "field": "started_at"
+      },
+      "input": {
+        "header": "started_at"
+      },
+      "transform": "parse_iso_datetime"
+    },
+    {
+      "target": {
+        "table": "style_details",
+        "field": "product_id"
+      },
+      "input": {
+        "header": "product_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "style_details",
+        "field": "fit"
+      },
+      "input": {
+        "header": "fit"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "style_details",
+        "field": "gender"
+      },
+      "input": {
+        "header": "gender"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "style_details",
+        "field": "price_krw"
+      },
+      "input": {
+        "header": "price_krw"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "style_details",
+        "field": "category_id"
+      },
+      "input": {
+        "header": "category_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "style_details",
+        "field": "collection_id"
+      },
+      "input": {
+        "header": "collection_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "style_details",
+        "field": "brand_id"
+      },
+      "input": {
+        "header": "brand_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "style_details",
+        "field": "main_fabric_id"
+      },
+      "input": {
+        "header": "main_fabric_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "supplier_certifications",
+        "field": "supplier_id"
+      },
+      "input": {
+        "header": "supplier_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "supplier_certifications",
+        "field": "cert_id"
+      },
+      "input": {
+        "header": "cert_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "suppliers",
+        "field": "supplier_id"
+      },
+      "input": {
+        "header": "supplier_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "suppliers",
+        "field": "label"
+      },
+      "input": {
+        "header": "label"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "suppliers",
+        "field": "supplier_kind"
+      },
+      "input": {
+        "header": "supplier_kind"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "suppliers",
+        "field": "tier"
+      },
+      "input": {
+        "header": "tier"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "suppliers",
+        "field": "audit_score"
+      },
+      "input": {
+        "header": "audit_score"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "suppliers",
+        "field": "region_id"
+      },
+      "input": {
+        "header": "region_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "warehouses",
+        "field": "warehouse_id"
+      },
+      "input": {
+        "header": "warehouse_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "warehouses",
+        "field": "label"
+      },
+      "input": {
+        "header": "label"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "warehouses",
+        "field": "warehouse_type"
+      },
+      "input": {
+        "header": "warehouse_type"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "warehouses",
+        "field": "region_id"
+      },
+      "input": {
+        "header": "region_id"
+      },
+      "transform": "identity"
+    },
+    {
+      "target": {
+        "table": "lot_details",
+        "field": "status"
+      },
+      "input": {
+        "header": "status"
+      },
+      "transform": "identity"
+    }
+  ]
+}

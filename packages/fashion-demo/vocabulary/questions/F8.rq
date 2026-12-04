@@ -1,0 +1,16 @@
+# F8. 이 스타일 1벌의 환경발자국(탄소·용수·에너지)은?
+# 고정 템플릿. 패션 업종 어휘(fash:)와 공통 어휘(mfg:)를 함께 쓴다.
+PREFIX mfg: <https://example.org/ontology-foundry/mfg#>
+PREFIX fash: <https://example.org/ontology-foundry/fashion#>
+
+SELECT DISTINCT ?co2_kg ?water_l ?energy_kwh ?recycled_pct ?calculated_on ?style ?footprint
+WHERE {
+  ?style mfg:productId ?in_product_id .
+  ?footprint a fash:Footprint ;
+             fash:footprintOf ?style ;
+             fash:co2KgPerUnit ?co2_kg ;
+             fash:waterLitersPerUnit ?water_l ;
+             fash:energyKwhPerUnit ?energy_kwh ;
+             fash:recycledPercent ?recycled_pct ;
+             fash:calculatedOn ?calculated_on .
+}

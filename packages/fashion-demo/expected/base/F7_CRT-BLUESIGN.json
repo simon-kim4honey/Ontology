@@ -1,0 +1,87 @@
+{
+ "schema_version": "1",
+ "dataset": "fashion-demo/base",
+ "author": "approved:simon-kim4honey 2026-12-03 (independent-script 계산, 업무 평가자 승인)",
+ "source": "packages/fashion-demo/source 트리플 + build_samples 보강 규칙에서 독립 계산",
+ "question_id": "F7",
+ "case_id": "F7_CRT-BLUESIGN",
+ "inputs": {
+  "cert_id": "CRT-BLUESIGN"
+ },
+ "expected": {
+  "status": "answered",
+  "rows": [
+   {
+    "supplier_id": "FAC-006",
+    "supplier_kind": "FACTORY",
+    "material_id": null
+   },
+   {
+    "supplier_id": "FAC-040",
+    "supplier_kind": "FACTORY",
+    "material_id": null
+   },
+   {
+    "supplier_id": "MIL-013",
+    "supplier_kind": "MILL",
+    "material_id": "FAB-012"
+   },
+   {
+    "supplier_id": "MIL-013",
+    "supplier_kind": "MILL",
+    "material_id": "FAB-013"
+   },
+   {
+    "supplier_id": "MIL-013",
+    "supplier_kind": "MILL",
+    "material_id": "FAB-020"
+   },
+   {
+    "supplier_id": "MIL-014",
+    "supplier_kind": "MILL",
+    "material_id": "FAB-007"
+   },
+   {
+    "supplier_id": "MIL-014",
+    "supplier_kind": "MILL",
+    "material_id": "FAB-031"
+   },
+   {
+    "supplier_id": "MIL-025",
+    "supplier_kind": "MILL",
+    "material_id": "FAB-038"
+   },
+   {
+    "supplier_id": "MIL-025",
+    "supplier_kind": "MILL",
+    "material_id": "FAB-053"
+   },
+   {
+    "supplier_id": "MIL-025",
+    "supplier_kind": "MILL",
+    "material_id": "FAB-058"
+   },
+   {
+    "supplier_id": "MIL-027",
+    "supplier_kind": "MILL",
+    "material_id": "FAB-024"
+   },
+   {
+    "supplier_id": "MIL-027",
+    "supplier_kind": "MILL",
+    "material_id": "FAB-051"
+   },
+   {
+    "supplier_id": "TRS-003",
+    "supplier_kind": "TRIM",
+    "material_id": null
+   },
+   {
+    "supplier_id": "TRS-014",
+    "supplier_kind": "TRIM",
+    "material_id": null
+   }
+  ],
+  "note": "인증 보유 협력사 × 공급 원단"
+ }
+}

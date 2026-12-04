@@ -1,0 +1,21 @@
+# F3. 이 심각도(CRITICAL·MAJOR·MINOR)의 결함은 어느 로트·스타일에서 났나?
+# 고정 템플릿. 패션 업종 어휘(fash:)와 공통 어휘(mfg:)를 함께 쓴다.
+PREFIX mfg: <https://example.org/ontology-foundry/mfg#>
+PREFIX fash: <https://example.org/ontology-foundry/fashion#>
+
+SELECT DISTINCT ?site_id ?lot_id ?product_id ?observation_id ?defect_type_id ?quantity ?defect ?lot
+WHERE {
+  ?defect a mfg:DefectObservation ;
+          fash:severity ?in_severity ;
+          mfg:observationId ?observation_id ;
+          fash:defectQuantity ?quantity ;
+          fash:defectType ?type ;
+          mfg:observedIn ?inspection .
+  ?type fash:defectTypeId ?defect_type_id .
+  ?inspection mfg:forLot ?lot .
+  ?lot mfg:lotId ?lot_id ;
+       mfg:atSite ?site ;
+       mfg:producesProduct ?product .
+  ?site mfg:siteId ?site_id .
+  ?product mfg:productId ?product_id .
+}

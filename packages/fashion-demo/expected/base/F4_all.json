@@ -1,0 +1,321 @@
+{
+ "schema_version": "1",
+ "dataset": "fashion-demo/base",
+ "author": "approved:simon-kim4honey 2026-12-03 (independent-script 계산, 업무 평가자 승인)",
+ "source": "packages/fashion-demo/source 트리플 + build_samples 보강 규칙에서 독립 계산",
+ "question_id": "F4",
+ "case_id": "F4_all",
+ "inputs": {},
+ "expected": {
+  "status": "answered",
+  "rows": [
+   {
+    "sku_id": "SKU-00096-23",
+    "warehouse_id": "WHS-ICH01-3",
+    "available": "26",
+    "safety_stock": "150"
+   },
+   {
+    "sku_id": "SKU-00371-14",
+    "warehouse_id": "WHS-HCM01-2",
+    "available": "0",
+    "safety_stock": "200"
+   },
+   {
+    "sku_id": "SKU-00437-13",
+    "warehouse_id": "WHS-ICH01-3",
+    "available": "0",
+    "safety_stock": "100"
+   },
+   {
+    "sku_id": "SKU-00172-11",
+    "warehouse_id": "WHS-JKT01-2",
+    "available": "85",
+    "safety_stock": "200"
+   },
+   {
+    "sku_id": "SKU-00311-22",
+    "warehouse_id": "WHS-JKT01",
+    "available": "115",
+    "safety_stock": "300"
+   },
+   {
+    "sku_id": "SKU-00272-23",
+    "warehouse_id": "WHS-YNG01",
+    "available": "16",
+    "safety_stock": "100"
+   },
+   {
+    "sku_id": "SKU-00222-13",
+    "warehouse_id": "WHS-DHK01-2",
+    "available": "88",
+    "safety_stock": "150"
+   },
+   {
+    "sku_id": "SKU-00237-15",
+    "warehouse_id": "WHS-DHK01",
+    "available": "0",
+    "safety_stock": "100"
+   },
+   {
+    "sku_id": "SKU-00178-24",
+    "warehouse_id": "WHS-DHK01",
+    "available": "137",
+    "safety_stock": "150"
+   },
+   {
+    "sku_id": "SKU-00147-23",
+    "warehouse_id": "WHS-DHK01-3",
+    "available": "0",
+    "safety_stock": "50"
+   },
+   {
+    "sku_id": "SKU-00494-11",
+    "warehouse_id": "WHS-YNG01",
+    "available": "77",
+    "safety_stock": "300"
+   },
+   {
+    "sku_id": "SKU-00065-33",
+    "warehouse_id": "WHS-HAN01",
+    "available": "0",
+    "safety_stock": "300"
+   },
+   {
+    "sku_id": "SKU-00462-12",
+    "warehouse_id": "WHS-JKT01-3",
+    "available": "133",
+    "safety_stock": "150"
+   },
+   {
+    "sku_id": "SKU-00159-11",
+    "warehouse_id": "WHS-HAN01-3",
+    "available": "36",
+    "safety_stock": "300"
+   },
+   {
+    "sku_id": "SKU-00066-25",
+    "warehouse_id": "WHS-HCM01-3",
+    "available": "56",
+    "safety_stock": "300"
+   },
+   {
+    "sku_id": "SKU-00214-33",
+    "warehouse_id": "WHS-HAN01-2",
+    "available": "0",
+    "safety_stock": "200"
+   },
+   {
+    "sku_id": "SKU-00172-12",
+    "warehouse_id": "WHS-ICH01",
+    "available": "37",
+    "safety_stock": "300"
+   },
+   {
+    "sku_id": "SKU-00037-12",
+    "warehouse_id": "WHS-ICH01",
+    "available": "30",
+    "safety_stock": "150"
+   },
+   {
+    "sku_id": "SKU-00092-12",
+    "warehouse_id": "WHS-JKT01",
+    "available": "0",
+    "safety_stock": "200"
+   },
+   {
+    "sku_id": "SKU-00378-13",
+    "warehouse_id": "WHS-BUS01",
+    "available": "69",
+    "safety_stock": "100"
+   },
+   {
+    "sku_id": "SKU-00160-12",
+    "warehouse_id": "WHS-GMP01-3",
+    "available": "154",
+    "safety_stock": "200"
+   },
+   {
+    "sku_id": "SKU-00498-23",
+    "warehouse_id": "WHS-GMP01-2",
+    "available": "164",
+    "safety_stock": "200"
+   },
+   {
+    "sku_id": "SKU-00115-13",
+    "warehouse_id": "WHS-DHK01-3",
+    "available": "142",
+    "safety_stock": "300"
+   },
+   {
+    "sku_id": "SKU-00067-13",
+    "warehouse_id": "WHS-ICH01-3",
+    "available": "56",
+    "safety_stock": "200"
+   },
+   {
+    "sku_id": "SKU-00336-11",
+    "warehouse_id": "WHS-HAN01-2",
+    "available": "132",
+    "safety_stock": "200"
+   },
+   {
+    "sku_id": "SKU-00252-23",
+    "warehouse_id": "WHS-JKT01",
+    "available": "129",
+    "safety_stock": "200"
+   },
+   {
+    "sku_id": "SKU-00030-24",
+    "warehouse_id": "WHS-BUS01",
+    "available": "11",
+    "safety_stock": "50"
+   },
+   {
+    "sku_id": "SKU-00278-14",
+    "warehouse_id": "WHS-HCM01",
+    "available": "153",
+    "safety_stock": "200"
+   },
+   {
+    "sku_id": "SKU-00289-22",
+    "warehouse_id": "WHS-GMP01-2",
+    "available": "55",
+    "safety_stock": "300"
+   },
+   {
+    "sku_id": "SKU-00464-23",
+    "warehouse_id": "WHS-BUS01-3",
+    "available": "85",
+    "safety_stock": "200"
+   },
+   {
+    "sku_id": "SKU-00064-22",
+    "warehouse_id": "WHS-HCM01-2",
+    "available": "0",
+    "safety_stock": "150"
+   },
+   {
+    "sku_id": "SKU-00126-21",
+    "warehouse_id": "WHS-JKT01-3",
+    "available": "127",
+    "safety_stock": "200"
+   },
+   {
+    "sku_id": "SKU-00498-12",
+    "warehouse_id": "WHS-HAN01",
+    "available": "21",
+    "safety_stock": "150"
+   },
+   {
+    "sku_id": "SKU-00194-25",
+    "warehouse_id": "WHS-BUS01",
+    "available": "0",
+    "safety_stock": "200"
+   },
+   {
+    "sku_id": "SKU-00233-33",
+    "warehouse_id": "WHS-BUS01-2",
+    "available": "17",
+    "safety_stock": "300"
+   },
+   {
+    "sku_id": "SKU-00175-12",
+    "warehouse_id": "WHS-HAN01-3",
+    "available": "68",
+    "safety_stock": "200"
+   },
+   {
+    "sku_id": "SKU-00469-21",
+    "warehouse_id": "WHS-HCM01-3",
+    "available": "232",
+    "safety_stock": "300"
+   },
+   {
+    "sku_id": "SKU-00316-11",
+    "warehouse_id": "WHS-BUS01",
+    "available": "0",
+    "safety_stock": "300"
+   },
+   {
+    "sku_id": "SKU-00176-14",
+    "warehouse_id": "WHS-YNG01",
+    "available": "27",
+    "safety_stock": "300"
+   },
+   {
+    "sku_id": "SKU-00130-35",
+    "warehouse_id": "WHS-HCM01",
+    "available": "0",
+    "safety_stock": "150"
+   },
+   {
+    "sku_id": "SKU-00064-13",
+    "warehouse_id": "WHS-GMP01-2",
+    "available": "0",
+    "safety_stock": "200"
+   },
+   {
+    "sku_id": "SKU-00462-11",
+    "warehouse_id": "WHS-DHK01-3",
+    "available": "299",
+    "safety_stock": "300"
+   },
+   {
+    "sku_id": "SKU-00423-15",
+    "warehouse_id": "WHS-JKT01-2",
+    "available": "0",
+    "safety_stock": "50"
+   },
+   {
+    "sku_id": "SKU-00072-11",
+    "warehouse_id": "WHS-HCM01",
+    "available": "0",
+    "safety_stock": "200"
+   },
+   {
+    "sku_id": "SKU-00326-33",
+    "warehouse_id": "WHS-GMP01-2",
+    "available": "10",
+    "safety_stock": "150"
+   },
+   {
+    "sku_id": "SKU-00237-34",
+    "warehouse_id": "WHS-YNG01-2",
+    "available": "241",
+    "safety_stock": "300"
+   },
+   {
+    "sku_id": "SKU-00487-12",
+    "warehouse_id": "WHS-GMP01",
+    "available": "0",
+    "safety_stock": "200"
+   },
+   {
+    "sku_id": "SKU-00355-13",
+    "warehouse_id": "WHS-GMP01",
+    "available": "0",
+    "safety_stock": "200"
+   },
+   {
+    "sku_id": "SKU-00287-14",
+    "warehouse_id": "WHS-HCM01",
+    "available": "93",
+    "safety_stock": "150"
+   },
+   {
+    "sku_id": "SKU-00252-13",
+    "warehouse_id": "WHS-DHK01-2",
+    "available": "0",
+    "safety_stock": "100"
+   },
+   {
+    "sku_id": "SKU-00450-23",
+    "warehouse_id": "WHS-ICH01-3",
+    "available": "0",
+    "safety_stock": "300"
+   }
+  ],
+  "note": "가용 재고 < 안전 재고"
+ }
+}

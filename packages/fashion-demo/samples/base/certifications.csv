@@ -1,0 +1,17 @@
+cert_id,label,issued_by,valid_until,scope
+CRT-BLUESIGN,bluesign - 친환경 공정 인증,Control Union,2027-08-14,PROCESS
+CRT-BSCI,BSCI - 사회감사,TUV,2027-08-15,ORGANIZATION
+CRT-C2C,Cradle to Cradle - 순환설계,Intertek,2027-10-13,PRODUCT
+CRT-FSC,FSC - 산림인증,Control Union,2026-04-21,PRODUCT
+CRT-GOTS,GOTS - Global Organic Textile Standard,Control Union,2026-10-31,PRODUCT
+CRT-GRS,GRS - Global Recycled Standard,Control Union,2027-04-30,PRODUCT
+CRT-HIGG,Higg FEM - 환경영향 측정,SGS,2028-01-02,PROCESS
+CRT-ISO14001,ISO 14001 - 환경경영,Control Union,2028-07-16,ORGANIZATION
+CRT-ISO9001,ISO 9001 - 품질경영,Control Union,2026-03-14,ORGANIZATION
+CRT-OCS,OCS - Organic Content Standard,Intertek,2028-12-18,PRODUCT
+CRT-OEKO100,OEKO-TEX STANDARD 100 - 유해물질 시험,Control Union,2028-06-13,PRODUCT
+CRT-RCS,RCS - Recycled Claim Standard,TUV,2028-04-01,PRODUCT
+CRT-RWS,RWS - Responsible Wool Standard,SGS,2027-03-08,PRODUCT
+CRT-SA8000,SA8000 - 사회책임,Intertek,2028-04-16,ORGANIZATION
+CRT-SEDEX,Sedex SMETA - 윤리무역감사,TUV,2028-08-21,ORGANIZATION
+CRT-WRAP,WRAP - 의류생산社会责任,SGS,2028-02-27,ORGANIZATION

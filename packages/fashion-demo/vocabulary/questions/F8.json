@@ -1,0 +1,65 @@
+{
+  "schema_version": "1",
+  "id": "F8",
+  "question_ko": "이 스타일 1벌의 환경발자국(탄소·용수·에너지)은?",
+  "inputs": [
+    {
+      "name": "product_id",
+      "type": "code",
+      "required": true,
+      "sparql_var": "in_product_id"
+    }
+  ],
+  "query_file": "F8.rq",
+  "returns": {
+    "columns": [
+      {
+        "name": "co2_kg",
+        "type": "decimal"
+      },
+      {
+        "name": "water_l",
+        "type": "decimal"
+      },
+      {
+        "name": "energy_kwh",
+        "type": "decimal"
+      },
+      {
+        "name": "recycled_pct",
+        "type": "decimal"
+      },
+      {
+        "name": "calculated_on",
+        "type": "date"
+      }
+    ],
+    "row_key": [
+      "calculated_on"
+    ]
+  },
+  "ordering": {
+    "ordered": false,
+    "by": []
+  },
+  "dedup": "distinct_rows",
+  "assumptions": [
+    "산정 기록이 여러 개면 산정일마다 한 행이다."
+  ],
+  "empty_result": "현재 입력에 이 스타일의 환경발자국 산정 기록 없음",
+  "undetermined_when": [
+    "입력 스타일이 활성 릴리스에 없음",
+    "릴리스에 필요한 업종 표가 입력되지 않음"
+  ],
+  "expected_results": [],
+  "evidence_vars": [
+    "style",
+    "footprint"
+  ],
+  "preconditions": [
+    "product_exists"
+  ],
+  "requires_tables": [
+    "footprints"
+  ]
+}
