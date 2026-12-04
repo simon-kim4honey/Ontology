@@ -372,9 +372,11 @@ async function loadTrace() {
     fill($("trace-focus"), []);
     $("trace-note").textContent = "아직 배포된 버전이 없어요. 3단계에서 배포하면 그림을 볼 수 있어요.";
     $("export-obsidian").disabled = true;
+    $("export-neo4j").disabled = true;
     return;
   }
   $("export-obsidian").disabled = false;
+  $("export-neo4j").disabled = false;
   const list = await api("GET", `/projects/${state.project.id}/trace`);
   const keep = $("trace-focus").value;
   fill($("trace-focus"), list.focus.map((f) => [f.iri, f.title]), keep);
@@ -444,6 +446,24 @@ function showNode(t, n) {
       el("button", { class: "link", onclick: () => guard(() => showEvidence(t.release_id, id, "trace-evidence")) }, id)))));
 }
 
+async function downloadZip(path, filename, message) {
+  const res = await fetch(path, { headers: { "X-Foundry-Client": "ui" } });
+  if (!res.ok) {
+    const data = await res.json();
+    throw new Error(say("errors", data.code, data.message));
+  }
+  const url = URL.createObjectURL(await res.blob());
+  const a = el("a", { href: url, download: filename });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  toast(message);
+}
+
+async function exportNeo4j() {
+  await downloadZip(`/projects/${state.project.id}/export/neo4j`,
+    `${state.project.id}-${state.project.active_release_id}-neo4j.zip`, "Neo4j 파일을 받았어요. README를 보고 적재해 주세요");
+}
+
 async function exportObsidian() {
   const res = await fetch(`/projects/${state.project.id}/export/obsidian`, { headers: { "X-Foundry-Client": "ui" } });
   if (!res.ok) {
@@ -496,6 +516,7 @@ async function init() {
   $("query-form").addEventListener("submit", (ev) => { ev.preventDefault(); guard(runQuestion); });
   $("trace-focus").addEventListener("change", () => guard(() => drawTrace($("trace-focus").value)));
   $("export-obsidian").addEventListener("click", () => guard(exportObsidian));
+  $("export-neo4j").addEventListener("click", () => guard(exportNeo4j));
 }
 
 guard(init);
