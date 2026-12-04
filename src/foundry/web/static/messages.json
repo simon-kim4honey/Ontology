@@ -40,6 +40,8 @@
     "TRANSFORM_TYPE_MISMATCH": {"title": "값 종류와 변환 방법이 맞지 않아요", "action": "시각 필드는 시각 변환, 나머지는 다른 변환을 골라 주세요."},
     "UNDEFINED_ENUM_TABLE": {"title": "없는 값 변환표를 가리켜요", "action": "변환표를 먼저 승인해 주세요."},
     "MISSING_REQUIRED_MAPPING": {"title": "꼭 필요한 필드의 매핑이 없어요", "action": "빠진 필드에 원천 열을 연결해 주세요."},
+    "EXCLUDED_COLUMN_MAPPED": {"title": "매핑한 열을 제외 목록에도 넣었어요", "action": "그 열은 매핑과 제외 중 하나만 골라 주세요."},
+    "DUPLICATE_EXCLUDED_COLUMN": {"title": "같은 열을 제외 목록에 두 번 넣었어요", "action": "제외 목록에서 하나만 남겨 주세요."},
     "UNMAPPED_TABLE": {"title": "매핑이 없는 표를 올렸어요", "action": "이 표의 열 매핑을 먼저 승인해 주세요."},
     "PROPOSAL_NOT_FOUND": {"title": "후보를 찾을 수 없어요", "action": "후보 목록을 새로 불러와 주세요."},
     "PROPOSAL_STALE_REVISION": {"title": "후보가 그사이 수정됐어요", "action": "최신 내용을 확인하고 다시 승인해 주세요."},

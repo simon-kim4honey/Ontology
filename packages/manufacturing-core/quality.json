@@ -1,0 +1,13 @@
+{
+  "schema_version": "1",
+  "threshold": 90,
+  "on_below": "warn",
+  "weights": {
+    "columns": 30,
+    "rows": 20,
+    "questions": 20,
+    "values": 15,
+    "vocabulary": 15
+  },
+  "note": "M1 품질 점수 설정(사용자 승인 2026-12-04: 기준 90점, 미달 시 경고만, 배점 열30·행20·질문20·값15·어휘15)"
+}
