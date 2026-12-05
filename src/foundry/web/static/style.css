@@ -22,7 +22,9 @@ body { margin: 0; background: var(--bg); color: var(--fg);
 .muted { color: var(--muted); font-weight: 400; font-size: 14px; }
 .center { text-align: center; }
 header.top { background: var(--card); padding: 16px 24px 0; border-bottom: 1px solid var(--line); }
-.brand { font-size: 18px; font-weight: 700; margin-bottom: 12px; }
+.brand { font-size: 18px; font-weight: 700; margin-right: auto; }
+.brand-row { padding-bottom: 4px; }
+.field.compact { flex-direction: row; align-items: center; gap: 8px; }
 .bar, .inline, .row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
 .row { justify-content: space-between; }
 .field { display: inline-flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
@@ -98,3 +100,55 @@ dd { margin: 0; overflow-wrap: anywhere; }
 .meter > span { display: block; height: 100%; background: var(--accent); }
 .findings { margin: 0; padding-left: 20px; font-size: 14px; }
 @media (max-width: 560px) { .score-row { grid-template-columns: 1fr; gap: 4px; } }
+
+/* U2: 탭 두 개 + 더보기 */
+.steps { justify-content: space-between; align-items: flex-end; overflow: visible; }
+.tabs { display: flex; gap: 4px; }
+.tabs button { font-size: 16px; padding: 10px 16px; }
+.more { position: relative; }
+.steps .more-button { border-bottom: 3px solid transparent; }
+.steps .more-button.current { color: var(--fg); font-weight: 700; border-bottom-color: var(--accent); }
+#more-menu { position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; background: var(--card); min-width: 220px;
+             border: 1px solid var(--line); border-radius: 12px; padding: 6px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.12); }
+#more-menu button { display: block; width: 100%; text-align: left; border: 0; border-radius: 8px; background: none;
+                    padding: 10px 12px; color: var(--fg); border-bottom: 0; }
+#more-menu button:hover, #more-menu button.current { background: var(--accent-weak); color: var(--accent); }
+.drop { display: flex; flex-direction: column; gap: 4px; align-items: center; justify-content: center; text-align: center;
+        border: 2px dashed var(--line); border-radius: 14px; padding: 24px 16px; margin: 4px 0 12px; }
+.drop.over { border-color: var(--accent); background: var(--accent-weak); }
+.result-actions { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 12px; }
+.result-actions input { min-width: 220px; flex: 1; }
+button.small { padding: 4px 10px; font-size: 13px; }
+/* 그래프 탭 */
+.graph-tools { position: relative; display: flex; gap: 12px; }
+.field.grow { flex: 1; }
+.results { position: absolute; left: 0; right: 0; top: 100%; z-index: 15; background: var(--card); border-radius: 12px;
+           box-shadow: 0 8px 24px rgb(0 0 0 / 0.12); max-height: 320px; overflow-y: auto; }
+.results:empty { display: none; }
+.results .hit { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line);
+                border-radius: 0; background: none; }
+.results p { padding: 10px 12px; margin: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0; font-size: 13px; }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.legend-item input { padding: 0; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+#graph-start { margin: 0 0 8px; }
+.graph-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--gap); }
+.graph-canvas { background: var(--card); border-radius: var(--radius); height: 62vh; min-height: 380px; position: relative;
+                overflow: hidden; }
+.node-panel { background: var(--card); border-radius: var(--radius); padding: 16px; max-height: 62vh; overflow-y: auto; }
+.node-panel h4 { font-size: 14px; margin: 14px 0 4px; }
+.node-panel table { font-size: 14px; }
+.node-panel table { display: table; }
+.node-panel th, .node-panel td { padding: 6px 8px; font-size: 14px; white-space: normal; overflow-wrap: anywhere; }
+.node-panel .links { padding-left: 18px; margin: 0; font-size: 14px; }
+.node-panel .card { padding: 12px; margin-top: 12px; background: var(--bg); }
+main { max-width: 1180px; }
+@media (max-width: 760px) {
+  header.top { padding: 12px 16px 0; }
+  main { padding: 8px 16px 64px; }
+  .graph-wrap { grid-template-columns: 1fr; }
+  .graph-canvas { height: 52vh; min-height: 300px; }
+  .node-panel { max-height: none; }
+}
+.nowrap { white-space: nowrap !important; }

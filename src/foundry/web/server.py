@@ -126,6 +126,11 @@ class App:
             ("GET", rf"/projects/{ID}/export/obsidian", self.obsidian_export),
             ("GET", rf"/projects/{ID}/export/neo4j", self.neo4j_export),
             ("GET", rf"/projects/{ID}/export/protege", self.protege_export),
+            ("GET", rf"/projects/{ID}/releases/{ID}/rdf", self.release_rdf),
+            ("GET", rf"/projects/{ID}/graph", self.graph),
+            ("GET", rf"/projects/{ID}/graph/neighborhood", self.graph_neighborhood),
+            ("GET", rf"/projects/{ID}/graph/search", self.graph_search),
+            ("GET", rf"/projects/{ID}/graph/node", self.graph_node),
         ]
 
     # --- 공통 검증 ---------------------------------------------------------------
@@ -291,6 +296,37 @@ class App:
         if q:
             raise Invalid("알 수 없는 쿼리 매개변수", {"params": sorted(q)})
         _, data = self.svc.neo4j_export(m[0], self.actor)
+        return HTTPStatus.OK, ("application/zip", data)
+
+    # --- U2 그래프 탭·RDF 받기 ---------------------------------------------------------------
+    @staticmethod
+    def one_param(q: dict, name: str) -> str:
+        unknown = set(q) - {name}
+        if unknown:
+            raise Invalid("알 수 없는 쿼리 매개변수", {"params": sorted(unknown)})
+        values = q.get(name, [])
+        if len(values) != 1 or not values[0] or len(values[0]) > 2000:
+            raise Invalid(f"쿼리 매개변수 {name} 하나가 필요해요")
+        return values[0]
+
+    def graph(self, m, q, b):
+        if q:
+            raise Invalid("알 수 없는 쿼리 매개변수", {"params": sorted(q)})
+        return self.svc.graph_summary(m[0])
+
+    def graph_neighborhood(self, m, q, b):
+        return self.svc.graph_neighborhood(m[0], self.one_param(q, "focus"))
+
+    def graph_search(self, m, q, b):
+        return self.svc.graph_search(m[0], self.one_param(q, "q"))
+
+    def graph_node(self, m, q, b):
+        return self.svc.graph_node(m[0], self.one_param(q, "iri"))
+
+    def release_rdf(self, m, q, b):
+        if q:
+            raise Invalid("알 수 없는 쿼리 매개변수", {"params": sorted(q)})
+        _, data = self.svc.release_rdf(m[0], m[1], self.actor)
         return HTTPStatus.OK, ("application/zip", data)
 
     def protege_export(self, m, q, b):

@@ -120,5 +120,6 @@
     "judgement": "판정", "equipment_id": "설비", "equipment_label": "설비 이름", "material_id": "자재 코드",
     "material_lot_id": "자재 로트", "as_of": "기준 시각"
   },
-  "values": {"judgement": {"uninspected": "미검사", "held_policy_unknown": "정책 미확정(보류)"}}
+  "values": {"judgement": {"uninspected": "미검사", "held_policy_unknown": "정책 미확정(보류)"}},
+  "properties": {"label": "이름", "producedAt": "생산 완료 시각", "inspectionRequired": "검사 필요", "stepCode": "공정", "startedAt": "시작 시각", "kind": "검사 종류", "inspectedAt": "검사 시각", "defectCode": "불량 코드", "productId": "품목 코드", "siteId": "공장", "lotId": "로트", "stepId": "공정 순번", "inspectionId": "검사 번호", "observationId": "관측 번호", "equipmentId": "설비", "materialId": "자재 코드", "materialLotId": "자재 로트", "consumptionId": "투입 번호", "serialNo": "일련번호"}
 }

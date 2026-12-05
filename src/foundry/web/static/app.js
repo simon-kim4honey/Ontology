@@ -24,6 +24,8 @@ const say = (group, key, fallback) => (state.msg && state.msg[group] && state.ms
 const issueText = (code) => (state.msg && state.msg.issues[code]) || { title: code, action: "" };
 const colName = (name) => say("columns", name, name);
 const cellText = (col, v) => (v === null || v === undefined ? "—" : say("values", col, null)?.[v] || v);
+// 한글 이름(label_ko)이 없는 공통 값 속성(예: producedAt)은 화면 문구(messages.json properties)로 보여 준다
+const propLabel = (name) => say("properties", name, name);
 const GRAPH_NAMES = { "ontology.ttl": "어휘 선언", "shapes.ttl": "검증 규칙", "facts.ttl": "사실" };
 
 function toast(message, bad = false) {
@@ -85,9 +87,18 @@ async function loadProjects(selectId) {
 }
 
 function markSteps() {
-  const done = { upload: state.sources.length > 0, review: state.releases.length > 0,
-    releases: Boolean(state.project && state.project.active_release_id), query: false, graph: false };
-  for (const b of document.querySelectorAll(".steps button")) b.classList.toggle("done", done[b.dataset.tab]);
+  const n = state.sources.length;
+  $("source-count").textContent = n ? `이 프로젝트에 올린 표 ${n}개` : "아직 올린 표가 없어요";
+  renderCheck();
+}
+
+// '확인이 필요해요': 결정이 필요한 AI 후보가 있을 때만 보인다
+function renderCheck() {
+  const pending = state.proposals.filter((p) => p.state === "proposed" || p.state === "needs_answer");
+  $("check").replaceChildren(...(pending.length ? [el("div", { class: "card warn-box", "data-section": "check" },
+    el("h3", {}, `확인이 필요해요 ${pending.length}건`),
+    el("p", {}, "처음 보는 열이 있어요. AI 후보를 승인하거나 거절해 주세요. 승인하기 전까지는 RDF에 들어가지 않아요."),
+    el("button", { class: "ghost", onclick: () => selectTab("review") }, "후보 확인하러 가기"))] : []));
 }
 
 async function refreshAll() {
@@ -134,6 +145,22 @@ function origin() { return projectMode() === "demo" ? "synthetic" : "observed"; 
 async function upload(table_, ns, data) {
   const q = new URLSearchParams({ logical_table: table_, key_namespace: ns, origin: origin() });
   return api("POST", `/projects/${state.project.id}/sources?${q}`, undefined, data);
+}
+
+// 데모 프로젝트가 없으면(또는 고객 프로젝트를 고른 상태면) 데모 프로젝트를 새로 만든다
+async function ensureDemoProject() {
+  const ns = sample() ? sample().key_namespace : null;
+  const mixed = state.sources.some((x) => x.key_namespace !== ns);  // 다른 업종 데이터가 있으면 섞지 않고 새로
+  if (state.project && state.project.mode === "demo" && !mixed) return;
+  const p = await api("POST", "/projects", { name: `${pkg().id} 데모`, mode: "demo" });
+  await loadProjects(p.id); await refreshAll();
+  toast(`데모 프로젝트 '${p.name}'을 만들었어요`);
+}
+
+async function quickDemo() {
+  await ensureDemoProject();
+  await loadSample();
+  await compileRun();
 }
 
 async function loadSample() {
@@ -201,6 +228,7 @@ async function loadProposals() {
       el("td", {}, say("basis", p.basis), el("br"), el("span", { class: "muted" }, `근거 ${p.payload.evidence_ids.length}건`)),
       el("td", { class: cls }, say("proposal_state", p.state)), el("td", {}, why), actions);
   }));
+  renderCheck();
 }
 
 async function decide(p, action) {
@@ -227,7 +255,7 @@ async function compileRun() {
   const ok = out.status === "validated";
   const box = el("div", { class: `card result ${ok ? "ok-box" : "bad-box"}` },
     el("h3", {}, el("strong", { class: ok ? "ok" : "bad", "data-status": out.status }, say("run_status", out.status))),
-    el("p", {}, out.release_id ? `배포 대기 버전 ${out.release_id}이 만들어졌어요. 3단계에서 바뀐 점을 확인하고 배포해 주세요.`
+    el("p", {}, out.release_id ? `${out.release_id} 버전을 만들었어요. RDF를 받거나, 이유를 적고 배포하면 그래프에서 볼 수 있어요.`
       : "버전이 만들어지지 않았어요. 아래 문제를 고친 뒤 다시 검증해 주세요."));
   for (const i of out.issues) {
     const t = issueText(i.code);
@@ -238,9 +266,35 @@ async function compileRun() {
   }
   const note = skippedNote();
   if (note) box.append(el("p", { class: "notice warn-box", "data-section": "skipped" }, note));
-  if (out.quality) box.append(qualityCard(out.quality, null));
-  $("run-result").replaceChildren(box);
-  await loadReleases(); markSteps();
+  if (out.stats) box.append(el("p", { "data-section": "stats" }, `사실 ${out.stats.facts.toLocaleString()}개 · 개체 ${out.stats.entities.toLocaleString()}개`));
+  if (out.release_id) box.append(resultActions(out.release_id));
+  if (!ok && out.issues.some((i) => ["UNMAPPED_TABLE", "MISSING_SOURCE_COLUMN", "MISSING_REQUIRED_MAPPING"].includes(i.code)))
+    box.append(el("p", {}, "매핑이 없는 열이나 표가 있어요. ",
+      el("button", { class: "link", onclick: () => selectTab("review") }, "AI 후보를 받아 확인하기")));
+  const nodes = [box];
+  if (out.quality) nodes.push(qualityCard(out.quality, null));
+  $("run-result").replaceChildren(...nodes);
+  await loadReleases(); await loadProposals(); markSteps();
+}
+
+// 결과 카드의 행동: RDF 받기 · 배포(사유 필수) · 그래프에서 보기
+function resultActions(releaseId) {
+  const reason = el("input", { placeholder: "배포하는 이유 (예: 데모 확인)", maxlength: 500, "aria-label": "배포 사유" });
+  const deploy = el("button", { class: "ghost", "data-action": "deploy", onclick: () => guard(async () => {
+    if (!reason.value.trim()) throw new Error("배포하는 이유를 적어 주세요");
+    await api("POST", `/projects/${state.project.id}/releases/${releaseId}/activate`,
+      { expected_active_id: state.project.active_release_id, reason: reason.value });
+    toast(`${releaseId}을 배포했어요. 그래프에서 볼 수 있어요`);
+    await refreshAll();
+    wrap.replaceChildren(el("span", { class: "chip ok" }, "배포했어요"), " ",
+      el("button", { class: "ghost", onclick: () => selectTab("graph") }, "그래프에서 보기"));
+  }) }, "배포하기");
+  const wrap = el("div", { class: "inline" }, reason, deploy);
+  return el("div", { class: "result-actions" },
+    el("button", { class: "ghost", "data-action": "rdf", onclick: () => guard(() => downloadZip(
+      `/projects/${state.project.id}/releases/${releaseId}/rdf`, `${state.project.id}-${releaseId}-rdf.zip`,
+      "RDF(Turtle) 파일을 받았어요")) }, "RDF 받기 (Turtle)"),
+    wrap);
 }
 
 // M1 품질 점수: 큰 점수 하나 + 항목별 막대 + 점수를 깎은 이유
@@ -386,95 +440,168 @@ async function showEvidence(release, id, target = "evidence") {
       el("dt", {}, "근거 번호"), el("dd", { class: "mono" }, e.id))));
 }
 
-// --- 관계 그림·옵시디언 내보내기 ---------------------------------------------------------
-const SVG_NS = "http://www.w3.org/2000/svg";
-function svg(tag, attrs = {}, text) {
-  const node = document.createElementNS(SVG_NS, tag);
-  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
-  if (text !== undefined) node.textContent = text;
-  return node;
+// --- 그래프 탭(U2): sigma.js + graphology, 저장소에 넣은 파일로 오프라인 동작 ------------------
+const PALETTE = ["#2b5ce6", "#e5533d", "#16a37b", "#9b51e0", "#d99a00", "#0e9fbf", "#d6457a", "#6b7d12", "#8a5a44", "#5f6b7a"];
+const G = { renderer: null, graph: null, summary: null, colors: {}, hidden: new Set(), selected: null, mode: null };
+
+function classColor(cls) {
+  if (!(cls in G.colors)) G.colors[cls] = PALETTE[Object.keys(G.colors).length % PALETTE.length];
+  return G.colors[cls];
 }
 
-async function loadTrace() {
-  $("trace").replaceChildren(); $("trace-evidence").replaceChildren();
-  if (!state.project || !state.project.active_release_id) {
-    fill($("trace-focus"), []);
-    $("trace-note").textContent = "아직 배포된 버전이 없어요. 3단계에서 배포하면 그림을 볼 수 있어요.";
-    $("export-obsidian").disabled = true;
-    $("export-neo4j").disabled = true;
-    $("export-protege").disabled = true;
+function graphReady() {
+  return Boolean(state.project && state.project.active_release_id);
+}
+
+async function loadGraph() {
+  $("node-panel").replaceChildren(el("p", { class: "muted" }, "노드를 누르거나 찾으면 여기에 자세히 보여 드려요."));
+  $("graph-results").replaceChildren(); $("graph-start").replaceChildren(); $("graph-legend").replaceChildren();
+  if (!graphReady()) {
+    clearGraph();
+    $("graph-note").textContent = "아직 배포된 버전이 없어요. 데이터 화면에서 RDF를 만들고 배포하면 그래프를 볼 수 있어요.";
     return;
   }
-  $("export-obsidian").disabled = false;
-  $("export-neo4j").disabled = false;
-  $("export-protege").disabled = false;
-  const list = await api("GET", `/projects/${state.project.id}/trace`);
-  const keep = $("trace-focus").value;
-  fill($("trace-focus"), list.focus.map((f) => [f.iri, f.title]), keep);
-  $("trace-note").textContent = list.focus.length ? `${list.release_id} 버전 기준이에요.` : "그릴 로트가 없어요.";
-  if (list.focus.length) await drawTrace($("trace-focus").value);
+  const s = await api("GET", `/projects/${state.project.id}/graph`);
+  G.summary = s; G.project = state.project.id; G.colors = {}; G.hidden = new Set(); G.selected = null;
+  for (const c of s.classes) classColor(c.class);
+  renderLegend(s.classes);
+  if (s.full) {
+    G.mode = "full";
+    draw(s.nodes, s.edges);
+    $("graph-note").textContent = `${s.release_id} 버전 · 노드 ${s.nodes_total}개, 연결 ${s.edges_total}개 (전체)`;
+  } else {
+    G.mode = "focus";
+    clearGraph();
+    $("graph-note").textContent = `${s.release_id} 버전 · 노드 ${s.nodes_total.toLocaleString()}개, 연결 ${s.edges_total.toLocaleString()}개. `
+      + "한 번에 그리기엔 많아서, 노드를 찾거나 아래 출발점을 고르면 주변 2단계를 그려요.";
+    $("graph-start").replaceChildren(el("span", { class: "muted" }, "출발점:"),
+      ...s.suggestions.map((n) => el("button", { class: "ghost small", onclick: () => guard(() => openNode(n.id)) }, n.label)));
+  }
+  $("graph-canvas").dataset.nodes = String(s.nodes_total);
+  $("graph-canvas").dataset.edges = String(s.edges_total);
 }
 
-async function drawTrace(focus) {
-  const t = await api("GET", `/projects/${state.project.id}/trace?focus=${encodeURIComponent(focus)}`);
-  const W = 220, H = 52, GX = 350, GY = 72, pos = {};
-  const cols = {};
-  for (const n of t.nodes) (cols[n.depth] = cols[n.depth] || []).push(n);
-  const rows = Math.max(...Object.values(cols).map((c) => c.length));
-  for (const [d, members] of Object.entries(cols)) {
-    const top = ((rows - members.length) * GY) / 2;
-    members.forEach((n, i) => { pos[n.id] = { x: 12 + Number(d) * GX, y: 12 + top + i * GY }; });
-  }
-  const width = 24 + (Object.keys(cols).length - 1) * GX + W, height = 24 + (rows - 1) * GY + H;
-  const root = svg("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": `${t.title} 추적 경로` });
-  const marker = svg("marker", { id: "trace-arrow", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 6, markerHeight: 6,
-    orient: "auto-start-reverse" });
-  marker.append(svg("path", { d: "M0 0L10 5L0 10z", class: "arrow" }));
-  const defs = svg("defs"); defs.append(marker); root.append(defs);
-  const usedLabel = {};
-  for (const e of t.edges) {
-    const a = pos[e.from], b = pos[e.to];
-    let d, lx, ly;
-    if (a.x === b.x) {  // 같은 열: 오른쪽으로 돌아가는 곡선
-      const x = a.x + W, bend = x + 36;
-      d = `M${x} ${a.y + H / 2}C${bend} ${a.y + H / 2} ${bend} ${b.y + H / 2} ${x} ${b.y + H / 2}`;
-      lx = bend + 2; ly = (a.y + b.y) / 2 + H / 2;
-    } else {
-      const [l, r, rev] = a.x < b.x ? [a, b, false] : [b, a, true];
-      const x1 = l.x + W, x2 = r.x, y1 = l.y + H / 2, y2 = r.y + H / 2, mx = (x1 + x2) / 2;
-      d = rev ? `M${x2} ${y2}C${mx} ${y2} ${mx} ${y1} ${x1} ${y1}` : `M${x1} ${y1}C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`;
-      // 이름표는 오른쪽 상자 바로 앞에 둔다(한 상자에서 여러 갈래로 퍼져도 줄마다 따로 놓인다)
-      [lx, ly] = [x2 - 6, y2 - 6];
-    }
-    root.append(svg("path", { d, class: "edge", "marker-end": "url(#trace-arrow)", "data-predicate": e.predicate }));
-    const slot = `${lx},${ly}`;  // 같은 자리에 이름표가 겹치면 위로 한 줄씩 올린다
-    ly -= 12 * (usedLabel[slot] || 0); usedLabel[slot] = (usedLabel[slot] || 0) + 1;
-    root.append(svg("text", { x: lx, y: ly, class: "edge-label", "text-anchor": a.x === b.x ? "start" : "end" }, e.label));
-  }
-  for (const n of t.nodes) {
-    const p = pos[n.id];
-    const g = svg("g", { class: n.depth === 0 ? "node focus" : "node", tabindex: 0, "data-iri": n.iri });
-    g.append(svg("rect", { x: p.x, y: p.y, width: W, height: H, rx: 10 }));
-    g.append(svg("text", { x: p.x + 12, y: p.y + 20, class: "kind" }, n.class_label));
-    const name = n.title.startsWith(n.class_label) ? n.title.slice(n.class_label.length).trim() : n.title;
-    g.append(svg("text", { x: p.x + 12, y: p.y + 40, class: "name" }, name.length > 24 ? `${name.slice(0, 23)}…` : name));
-    g.append(svg("title", {}, n.title));
-    const open = () => showNode(t, n);
-    g.addEventListener("click", open);
-    g.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); open(); } });
-    root.append(g);
-  }
-  $("trace").replaceChildren(root);
-  $("trace-note").textContent = `${t.release_id} 버전 기준 · 개체 ${t.nodes.length}개, 관계 ${t.edges.length}개` +
-    (t.omitted ? ` · 관계가 많아 ${t.omitted}개는 그림에서 뺐어요` : "");
+function renderLegend(classes) {
+  $("graph-legend").replaceChildren(...classes.map((c) => {
+    const box = el("input", { type: "checkbox", checked: true, "aria-label": `${c.label} 보이기` });
+    box.addEventListener("change", () => {
+      if (box.checked) G.hidden.delete(c.class); else G.hidden.add(c.class);
+      if (G.renderer) G.renderer.refresh();
+    });
+    const dot = el("span", { class: "dot" });
+    dot.style.background = classColor(c.class);  // CSP: style 속성 대신 CSSOM
+    return el("label", { class: "legend-item" }, box, dot, `${c.label} ${c.count.toLocaleString()}`);
+  }));
 }
 
-function showNode(t, n) {
-  $("trace-evidence").replaceChildren(el("div", { class: "card", "data-section": "node" },
-    el("h3", {}, n.title),
-    el("p", { class: "muted" }, "이 개체에 대한 사실의 근거예요. 번호를 누르면 원천 행을 보여 줘요."),
-    el("div", { class: "inline" }, n.evidence_ids.map((id) =>
-      el("button", { class: "link", onclick: () => guard(() => showEvidence(t.release_id, id, "trace-evidence")) }, id)))));
+function clearGraph() {
+  if (G.renderer) { G.renderer.kill(); G.renderer = null; }
+  G.graph = null;
+  $("graph-canvas").replaceChildren();
+}
+
+function draw(nodes, edges, focus) {
+  clearGraph();
+  const g = new graphology.MultiDirectedGraph();
+  const n = nodes.length;
+  nodes.forEach((x, i) => {  // 원 위에서 시작해 힘 배치(같은 자료면 같은 그림)
+    const a = (2 * Math.PI * i) / Math.max(n, 1);
+    g.addNode(x.id, { label: x.label, x: Math.cos(a), y: Math.sin(a), cls: x.class,
+      size: Math.min(4 + Math.sqrt(x.degree) * 2.2, 18), color: classColor(x.class) });
+  });
+  for (const e of edges) g.addEdge(e.source, e.target, { label: e.label, size: 1, color: "#b9c1cc" });
+  if (n > 1) {
+    const fa2 = graphologyLibrary.layoutForceAtlas2;
+    fa2.assign(g, { iterations: n > 300 ? 120 : 250, settings: { ...fa2.inferSettings(g), barnesHutOptimize: n > 300 } });
+  }
+  G.graph = g;
+  const fg = getComputedStyle(document.body).getPropertyValue("--fg").trim() || "#191f28";
+  try {
+    G.renderer = new Sigma(g, $("graph-canvas"), {
+      labelColor: { color: fg }, labelRenderedSizeThreshold: n > 150 ? 9 : 4, renderEdgeLabels: false,
+      allowInvalidContainer: true,  // 탭이 숨겨진 동안 창 크기가 바뀌어도 오류 없이 기다린다
+      nodeReducer: (key, attr) => {
+        const out = { ...attr };
+        if (G.hidden.has(attr.cls)) out.hidden = true;
+        if (G.selected) {
+          if (key === G.selected) { out.highlighted = true; out.size = attr.size + 4; }
+          else if (!g.areNeighbors(key, G.selected)) { out.color = "#d5dae1"; out.label = ""; }
+        }
+        return out;
+      },
+      edgeReducer: (key, attr) => {
+        const out = { ...attr };
+        const [s, t] = g.extremities(key);
+        if (G.hidden.has(g.getNodeAttribute(s, "cls")) || G.hidden.has(g.getNodeAttribute(t, "cls"))) out.hidden = true;
+        if (G.selected && s !== G.selected && t !== G.selected) out.color = "#eceff3";
+        return out;
+      },
+    });
+    G.renderer.on("clickNode", ({ node }) => guard(() => openNode(node)));
+    G.renderer.on("clickStage", () => { G.selected = null; G.renderer.refresh(); });
+  } catch (err) {
+    $("graph-canvas").replaceChildren(el("p", { class: "notice warn-box" },
+      "이 브라우저에서는 그림을 그릴 수 없어요(WebGL 필요). 노드 찾기와 오른쪽 자세히 보기는 쓸 수 있어요."));
+  }
+  if (focus) select(focus);
+}
+
+function select(iri) {
+  G.selected = iri;
+  if (G.renderer && G.graph && G.graph.hasNode(iri)) {
+    const d = G.renderer.getNodeDisplayData(iri);
+    if (d) G.renderer.getCamera().animate({ x: d.x, y: d.y, ratio: 0.6 }, { duration: 300 });
+    G.renderer.refresh();
+  }
+}
+
+// 노드 열기: 전체 그림이면 고르고, 큰 그래프면 그 노드 주변 2단계를 다시 그린다. 오른쪽에 자세히.
+async function openNode(iri) {
+  if (G.mode === "focus" && !(G.graph && G.graph.hasNode(iri))) {
+    const nb = await api("GET", `/projects/${state.project.id}/graph/neighborhood?focus=${encodeURIComponent(iri)}`);
+    draw(nb.nodes, nb.edges, iri);
+    $("graph-note").textContent = `${nb.release_id} 버전 · 고른 노드 주변 2단계: 노드 ${nb.nodes.length}개, 연결 ${nb.edges.length}개`
+      + (nb.omitted ? ` · 많아서 ${nb.omitted}개는 뺐어요` : "");
+  } else {
+    select(iri);
+  }
+  await showNodePanel(iri);
+}
+
+async function showNodePanel(iri) {
+  const d = await api("GET", `/projects/${state.project.id}/graph/node?iri=${encodeURIComponent(iri)}`);
+  const evButtons = (ids) => ids.map((id) => el("button", { class: "link", onclick: () => guard(() => showEvidence(d.release_id, id, "node-evidence")) }, "근거"));
+  const panel = $("node-panel");
+  panel.replaceChildren(el("div", { "data-section": "node", "data-iri": d.id },
+    el("h3", {}, d.label), el("p", { class: "muted" }, d.classes.join(", ")),
+    el("h4", {}, "값"),
+    d.values.length ? el("table", {}, el("tbody", {}, ...d.values.map((v) => el("tr", {},
+      el("th", {}, propLabel(v.label)), el("td", {}, v.value), el("td", { class: "nowrap" }, ...evButtons(v.evidence_ids)))))) : el("p", { class: "muted" }, "값이 없어요."),
+    el("h4", {}, `연결 ${d.links.length}개`),
+    el("ul", { class: "links" }, ...d.links.map((l) => el("li", {},
+      el("span", { class: "muted" }, l.direction === "out" ? `${l.label} →` : `← ${l.label}`), " ",
+      el("button", { class: "link", onclick: () => guard(() => openNode(l.node)) }, l.node_label)))),
+    el("p", { class: "muted" }, `이 노드의 사실 근거 ${d.evidence_ids.length}건 · '근거'를 누르면 원천 행을 보여 드려요.`),
+    el("div", { id: "node-evidence" })));
+}
+
+let searchTimer = null;
+function onSearch() {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => guard(async () => {
+    const q = $("graph-search").value.trim();
+    if (!q || !graphReady()) { $("graph-results").replaceChildren(); return; }
+    const r = await api("GET", `/projects/${state.project.id}/graph/search?q=${encodeURIComponent(q)}`);
+    $("graph-results").replaceChildren(...(r.results.length ? r.results.map((n) => el("button", { role: "option",
+      class: "hit", "data-iri": n.id, onclick: () => guard(async () => { $("graph-results").replaceChildren(); await openNode(n.id); }) },
+      n.label)) : [el("p", { class: "muted" }, "찾은 노드가 없어요.")]));
+  }), 200);
+}
+
+function updateExportButtons() {
+  const ready = graphReady();
+  for (const id of ["export-obsidian", "export-neo4j", "export-protege"]) $(id).disabled = !ready;
+  $("export-note").textContent = ready ? `${state.project.active_release_id} 버전을 내보내요.` : "아직 배포된 버전이 없어요. 배포하면 받을 수 있어요.";
 }
 
 async function downloadZip(path, filename, message) {
@@ -515,9 +642,42 @@ async function exportObsidian() {
 
 // --- 시작 ---------------------------------------------------------------------
 function selectTab(name) {
-  for (const b of document.querySelectorAll(".steps button")) b.setAttribute("aria-selected", String(b.dataset.tab === name));
+  for (const b of document.querySelectorAll(".tabs button")) b.setAttribute("aria-selected", String(b.dataset.tab === name));
+  for (const b of document.querySelectorAll("#more-menu button")) b.classList.toggle("current", b.dataset.tab === name);
+  $("more-button").classList.toggle("current", !["data", "graph"].includes(name));
   for (const s of document.querySelectorAll(".tab")) s.hidden = s.id !== `tab-${name}`;
-  if (name === "graph") guard(loadTrace);
+  closeMenu();
+  if (name === "graph") guard(async () => {
+    const same = G.summary && state.project && G.project === state.project.id && G.summary.release_id === state.project.active_release_id;
+    if (G.renderer && same) G.renderer.refresh();
+    else await loadGraph();
+  });
+  if (name === "export") updateExportButtons();
+}
+
+function closeMenu() {
+  $("more-menu").hidden = true;
+  $("more-button").setAttribute("aria-expanded", "false");
+}
+
+function tableFromFileName(name) {
+  const stem = name.replace(/\.csv$/i, "");
+  return state.packages.core.tables.includes(stem) ? stem : null;
+}
+
+async function uploadFiles(files) {
+  if (!state.project) throw new Error("프로젝트를 먼저 만들어 주세요");
+  const ns = $("up-ns").value.trim();
+  if (!ns) throw new Error("원천 계통(키 공간)을 적어 주세요");
+  let done = 0;
+  for (const file of files) {
+    const t = tableFromFileName(file.name);
+    if (!t) { toast(`${file.name}: 파일 이름이 표 이름과 달라요. 아래에서 표를 골라 올려 주세요`, true); continue; }
+    await upload(t, ns, await file.arrayBuffer());
+    done += 1;
+  }
+  if (done) toast(`표 ${done}개를 올렸어요`);
+  await loadSources(); markSteps();
 }
 
 async function init() {
@@ -531,26 +691,41 @@ async function init() {
   renderQuestionInputs();
   await refreshAll();
 
-  for (const b of document.querySelectorAll(".steps button")) b.addEventListener("click", () => selectTab(b.dataset.tab));
+  for (const b of document.querySelectorAll(".tabs button, #more-menu button"))
+    b.addEventListener("click", () => selectTab(b.dataset.tab));
+  $("more-button").addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    const open = $("more-menu").hidden;
+    $("more-menu").hidden = !open;
+    $("more-button").setAttribute("aria-expanded", String(open));
+  });
+  document.addEventListener("click", (ev) => { if (!ev.target.closest(".more")) closeMenu(); });
+  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") closeMenu(); });
   $("industry").addEventListener("change", () => { state.industry = $("industry").value; renderPackage(); renderQuestions(); });
   $("sample").addEventListener("change", () => { $("sample-note").textContent = sample().note; $("up-ns").value = sample().key_namespace; });
-  $("project").addEventListener("change", () => guard(refreshAll));
+  $("project").addEventListener("change", () => guard(async () => { await refreshAll(); $("run-result").replaceChildren(); }));
   $("question").addEventListener("change", renderQuestionInputs);
   $("new-project").addEventListener("submit", (ev) => { ev.preventDefault(); guard(async () => {
     const p = await api("POST", "/projects", { name: $("new-name").value, mode: $("new-mode").value });
     $("new-name").value = ""; await loadProjects(p.id); await refreshAll(); toast(`프로젝트 '${p.name}'을 만들었어요`);
+    selectTab("data");
   }); });
-  $("load-sample").addEventListener("click", () => guard(loadSample));
+  $("quick-demo").addEventListener("click", () => guard(quickDemo));
   $("upload-form").addEventListener("submit", (ev) => { ev.preventDefault(); guard(async () => {
     if (!state.project) throw new Error("프로젝트를 먼저 만들어 주세요");
     const file = $("up-file").files[0];
     await upload($("up-table").value, $("up-ns").value, await file.arrayBuffer());
     toast(`${file.name}을 올렸어요`); await loadSources(); markSteps();
   }); });
-  $("propose").addEventListener("click", () => guard(propose));
+  const drop = $("drop");
+  for (const t of ["dragenter", "dragover"]) drop.addEventListener(t, (ev) => { ev.preventDefault(); drop.classList.add("over"); });
+  for (const t of ["dragleave", "drop"]) drop.addEventListener(t, () => drop.classList.remove("over"));
+  drop.addEventListener("drop", (ev) => { ev.preventDefault(); guard(() => uploadFiles([...ev.dataTransfer.files])); });
   $("compile").addEventListener("click", () => guard(compileRun));
+  $("recompile").addEventListener("click", () => guard(async () => { selectTab("data"); await compileRun(); }));
+  $("propose").addEventListener("click", () => guard(propose));
   $("query-form").addEventListener("submit", (ev) => { ev.preventDefault(); guard(runQuestion); });
-  $("trace-focus").addEventListener("change", () => guard(() => drawTrace($("trace-focus").value)));
+  $("graph-search").addEventListener("input", onSearch);
   $("export-obsidian").addEventListener("click", () => guard(exportObsidian));
   $("export-neo4j").addEventListener("click", () => guard(exportNeo4j));
   $("export-protege").addEventListener("click", () => guard(exportProtege));

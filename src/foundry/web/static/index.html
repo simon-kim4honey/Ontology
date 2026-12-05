@@ -8,55 +8,86 @@
 </head>
 <body>
 <header class="top">
-  <div class="brand">온톨로지 파운드리 <span class="muted">로컬 개발 버전</span></div>
-  <div class="bar">
-    <label class="field">프로젝트
+  <div class="bar brand-row">
+    <div class="brand">온톨로지 파운드리</div>
+    <label class="field compact">프로젝트
       <select id="project"></select>
-    </label>
-    <form id="new-project" class="inline">
-      <input id="new-name" placeholder="새 프로젝트 이름" required maxlength="200" aria-label="새 프로젝트 이름">
-      <select id="new-mode" aria-label="프로젝트 종류">
-        <option value="demo">데모(합성 데이터)</option>
-        <option value="customer">고객(실제 데이터)</option>
-      </select>
-      <button type="submit" class="ghost">만들기</button>
-    </form>
-    <label class="field">업종
-      <select id="industry"></select>
     </label>
     <span id="active" class="pill"></span>
   </div>
-  <nav class="steps" role="tablist" aria-label="진행 단계">
-    <button role="tab" data-tab="upload" aria-selected="true"><span class="num">1</span>데이터 올리기</button>
-    <button role="tab" data-tab="review"><span class="num">2</span>매핑 확인·검증</button>
-    <button role="tab" data-tab="releases"><span class="num">3</span>바뀐 점 확인·배포</button>
-    <button role="tab" data-tab="query"><span class="num">4</span>질문하고 근거 보기</button>
-    <button role="tab" data-tab="graph"><span class="num">5</span>관계 그림·내보내기</button>
+  <nav class="steps" aria-label="화면">
+    <div role="tablist" class="tabs">
+      <button role="tab" data-tab="data" aria-selected="true">데이터</button>
+      <button role="tab" data-tab="graph" aria-selected="false">그래프</button>
+    </div>
+    <div class="more">
+      <button id="more-button" class="more-button" aria-haspopup="menu" aria-expanded="false" aria-controls="more-menu">⋯ 더보기</button>
+      <div id="more-menu" role="menu" hidden>
+        <button role="menuitem" data-tab="review">매핑 확인·AI 후보</button>
+        <button role="menuitem" data-tab="releases">버전 비교·배포 기록</button>
+        <button role="menuitem" data-tab="query">고정 질문</button>
+        <button role="menuitem" data-tab="export">다른 도구로 내보내기</button>
+        <button role="menuitem" data-tab="project">프로젝트 만들기</button>
+      </div>
+    </div>
   </nav>
 </header>
 <main>
-  <section id="tab-upload" class="tab">
-    <h2>데이터를 올려 주세요</h2>
-    <p class="lead">CSV를 올리면 원본은 그대로 보관하고, 바뀌지 않았는지 확인값(해시)으로 지켜요.</p>
+  <!-- 1. 데이터: CSV를 넣으면 RDF -->
+  <section id="tab-data" class="tab">
+    <h2>CSV를 넣으면 RDF로 바꿔 드려요</h2>
+    <p class="lead">원본은 그대로 보관하고, 승인된 매핑으로만 바꿔요. 바뀐 사실마다 원천 파일의 어느 행에서 왔는지 남겨요.</p>
     <div class="card">
-      <label class="field">샘플 데이터 <select id="sample"></select></label>
+      <h3>데모 데이터로 해 보기</h3>
+      <div class="inline">
+        <label class="field">업종 <select id="industry"></select></label>
+        <label class="field">데이터 묶음 <select id="sample"></select></label>
+      </div>
       <p class="muted" id="sample-note"></p>
       <p class="muted" id="disclaimer"></p>
-      <button id="load-sample" class="primary block">샘플 데이터 올리기</button>
+      <button id="quick-demo" class="primary block">데모로 RDF 만들기</button>
     </div>
-    <details class="card">
-      <summary>내 CSV 직접 올리기</summary>
+    <details class="card" id="own-csv">
+      <summary>내 CSV 올리기</summary>
+      <div id="drop" class="drop" tabindex="0">
+        <strong>CSV 파일을 여기에 끌어다 놓으세요</strong>
+        <span class="muted">파일 이름이 표 이름과 같으면(예: lots.csv) 표를 알아서 골라요</span>
+      </div>
       <form id="upload-form" class="inline">
         <label class="field">표 <select id="up-table"></select></label>
         <label class="field">원천 계통(키 공간) <input id="up-ns" required maxlength="128"></label>
         <input id="up-file" type="file" accept=".csv,text/csv" required aria-label="CSV 파일">
         <button type="submit" class="ghost">올리기</button>
       </form>
+      <p class="muted" id="source-count"></p>
+      <button id="compile" class="ghost">올린 데이터로 RDF 만들기</button>
     </details>
-    <h3>올린 데이터</h3>
-    <table id="sources"><thead><tr><th>번호</th><th>표</th><th>원천 계통</th><th>출처</th><th>확인값</th></tr></thead><tbody></tbody></table>
+    <div id="check"></div>
+    <div id="run-result"></div>
   </section>
 
+  <!-- 2. 그래프: 노드 연결 그림 -->
+  <section id="tab-graph" class="tab" hidden>
+    <h2>관계를 그래프로 보세요</h2>
+    <p class="lead">배포된 버전의 사실만 그려요. 노드를 누르면 값·연결·근거를 보여 드려요.</p>
+    <div class="graph-tools">
+      <label class="field grow">노드 찾기
+        <input id="graph-search" type="search" placeholder="ID나 이름의 일부 (예: 로트 번호)" maxlength="200" autocomplete="off">
+      </label>
+      <div id="graph-results" class="results" role="listbox" aria-label="찾은 노드"></div>
+    </div>
+    <p class="muted" id="graph-note"></p>
+    <div id="graph-legend" class="legend" aria-label="종류별로 켜고 끄기"></div>
+    <div id="graph-start" class="inline"></div>
+    <div class="graph-wrap">
+      <div id="graph-canvas" class="graph-canvas" aria-label="노드 연결 그래프"></div>
+      <aside id="node-panel" class="node-panel" aria-live="polite">
+        <p class="muted">노드를 누르거나 찾으면 여기에 자세히 보여 드려요.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 더보기: 매핑 확인·AI 후보 -->
   <section id="tab-review" class="tab" hidden>
     <h2>데이터를 어떻게 읽을지 확인해 주세요</h2>
     <p class="lead">승인된 매핑으로만 데이터를 만들어요. AI 후보는 승인하기 전까지 아무 효력이 없어요.</p>
@@ -71,12 +102,13 @@
       </div>
       <p class="muted">원본 값은 보내지 않고 열 이름과 통계만 보내요.</p>
       <table id="proposals"><thead><tr><th>번호</th><th>후보</th><th>근거</th><th>상태</th><th>이유·확인 질문</th><th>결정</th></tr></thead><tbody></tbody></table>
+      <button id="recompile" class="ghost">승인한 후보로 RDF 다시 만들기</button>
     </div>
-    <button id="compile" class="primary block">이대로 검증하기</button>
-    <p class="muted center">검증을 통과해도 바로 배포되지 않아요. 3단계에서 확인하고 배포해요.</p>
-    <div id="run-result"></div>
+    <h3>올린 데이터</h3>
+    <table id="sources"><thead><tr><th>번호</th><th>표</th><th>원천 계통</th><th>출처</th><th>확인값</th></tr></thead><tbody></tbody></table>
   </section>
 
+  <!-- 더보기: 버전 비교·배포 기록 -->
   <section id="tab-releases" class="tab" hidden>
     <h2>바뀐 점을 확인하고 배포하세요</h2>
     <p class="lead">검증을 통과한 버전만 배포할 수 있어요. 언제든 이전 버전으로 되돌릴 수 있어요.</p>
@@ -84,6 +116,7 @@
     <div id="release-detail"></div>
   </section>
 
+  <!-- 더보기: 고정 질문 -->
   <section id="tab-query" class="tab" hidden>
     <h2>궁금한 것을 물어보세요</h2>
     <p class="lead">배포된 버전에서만 답해요. 모르면 추측하지 않고 '판단 보류'라고 답해요.</p>
@@ -95,35 +128,49 @@
     <div id="answer"></div>
     <div id="evidence"></div>
   </section>
-  <section id="tab-graph" class="tab" hidden>
-    <h2>관계를 그림으로 보세요</h2>
-    <p class="lead">배포된 버전의 사실만 그려요. 상자를 누르면 그 개체의 근거를 볼 수 있어요.</p>
+
+  <!-- 더보기: 다른 도구로 내보내기 -->
+  <section id="tab-export" class="tab" hidden>
+    <h2>다른 도구로 내보내기</h2>
+    <p class="lead">배포된 버전을 파일로 받아요. 다른 도구에서 고친 내용은 여기로 돌아오지 않는 한 방향 사본이에요.</p>
+    <p class="muted" id="export-note"></p>
     <div class="card">
-      <label class="field">출발 로트 <select id="trace-focus"></select></label>
-      <p class="muted" id="trace-note"></p>
-      <div id="trace" class="trace"></div>
-    </div>
-    <div id="trace-evidence"></div>
-    <div class="card">
-      <h3>옵시디언으로 내보내기</h3>
-      <p class="muted">개체마다 노트 하나를 만들고 관계는 링크로, 로트마다 추적 경로 그림(Canvas)을 넣어요.
-        압축을 풀어 옵시디언에서 볼트로 여세요. 파일은 이 컴퓨터에만 저장돼요.</p>
-      <button id="export-obsidian" class="primary block">옵시디언 파일 받기</button>
+      <h3>옵시디언</h3>
+      <p class="muted">개체마다 노트 하나, 관계는 링크예요. 압축을 풀어 볼트로 열고 그래프 뷰를 켜면 노드 그래프로 볼 수 있어요.</p>
+      <button id="export-obsidian" class="ghost">옵시디언 파일 받기</button>
     </div>
     <div class="card">
-      <h3>Neo4j로 내보내기</h3>
-      <p class="muted">노드·관계 CSV와 적재 스크립트(Cypher)를 받아요. Neo4j에서 고친 내용은 여기로 돌아오지 않는 한 방향 사본이에요.</p>
+      <h3>Neo4j</h3>
+      <p class="muted">노드·관계 CSV와 적재 스크립트(Cypher)를 받아요.</p>
       <button id="export-neo4j" class="ghost">Neo4j 파일 받기</button>
     </div>
     <div class="card">
-      <h3>Protégé로 내보내기</h3>
-      <p class="muted">어휘(공통·업종)와 검증 규칙을 Protégé가 바로 여는 OWL 파일로 받아요. 압축을 풀고 release.ttl을 여세요.
-        고객 프로젝트는 사실 없이 어휘만 담겨요. Protégé에서 고친 내용은 자동으로 반영되지 않아요.</p>
+      <h3>Protégé</h3>
+      <p class="muted">어휘(공통·업종)와 검증 규칙을 OWL 파일로 받아요. 압축을 풀고 release.ttl을 여세요. 고객 프로젝트는 사실 없이 어휘만 담겨요.</p>
       <button id="export-protege" class="ghost">Protégé 파일 받기</button>
     </div>
   </section>
+
+  <!-- 더보기: 프로젝트 만들기 -->
+  <section id="tab-project" class="tab" hidden>
+    <h2>프로젝트를 만들어 주세요</h2>
+    <p class="lead">데모(합성 데이터)와 고객(실제 데이터) 프로젝트는 섞이지 않아요.</p>
+    <form id="new-project" class="card">
+      <label class="field">이름 <input id="new-name" required maxlength="200"></label>
+      <label class="field">종류
+        <select id="new-mode">
+          <option value="demo">데모(합성 데이터)</option>
+          <option value="customer">고객(실제 데이터)</option>
+        </select>
+      </label>
+      <button type="submit" class="primary block">만들기</button>
+    </form>
+  </section>
   <div id="toast" role="status" aria-live="polite"></div>
 </main>
+<script src="/static/graphology.umd.min.js"></script>
+<script src="/static/sigma.min.js"></script>
+<script src="/static/graphology-library.min.js"></script>
 <script src="/static/app.js"></script>
 </body>
 </html>
