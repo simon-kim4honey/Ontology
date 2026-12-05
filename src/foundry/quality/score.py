@@ -79,12 +79,16 @@ def score_release(core: CorePackage, assets: list, mapping: dict, evidence: list
     counts["rows"] = (num, den)
 
     # 3 질문 대상 범위: 필요한 표가 모두 있는 질문 ÷ 이 프로젝트에 해당하는 질문
-    #   공통 질문은 늘 해당, 업종 질문은 그 업종 표를 하나라도 올렸을 때만 해당
+    #   공통 질문은 늘 해당, 업종 질문은 그 업종 표를 하나라도 올렸을 때만 해당,
+    #   조건부 질문(설정 conditional_questions, 예: 일련번호 DF)은 지정 표 중 하나를 올렸을 때만 해당
     used_pkgs = {core.owner[t] for t in tables if t in core.owner}
+    conditional = config.get("conditional_questions", {})
     num = den = 0
     for qid in sorted(core.questions):
         pkg = core.owner.get(qid)
         if pkg is not None and pkg not in used_pkgs:
+            continue
+        if qid in conditional and not set(conditional[qid]) & tables:
             continue
         den += 1
         missing = sorted(set(core.questions[qid].get("requires_tables", [])) - tables)
@@ -96,6 +100,8 @@ def score_release(core: CorePackage, assets: list, mapping: dict, evidence: list
     counts["questions"] = (num, den)
 
     # 4 값 채움률: 선택 필드(계약 required=false)가 묶인 속성마다, 값 사실이 있는 행 ÷ 전체 행
+    #   '비어 있어도 정상'으로 선언한 필드(설정 empty_ok, 사유 필수)는 빼고 결과에 기록한다
+    empty_ok = {(e["table"], e["field"]) for e in config.get("empty_ok", [])}
     num = den = 0
     for a in sorted(assets, key=lambda x: x.asset_id):
         b, contract = core.binding(a.logical_table), core.table(a.logical_table)
@@ -105,7 +111,7 @@ def score_release(core: CorePackage, assets: list, mapping: dict, evidence: list
         props = [(d["property"], [d["field"]]) for d in b["datatype_fields"]] + \
                 [(o["property"], o["fields"]) for o in b["object_fields"]]
         for prop, fields in props:
-            if not set(fields) & optional:
+            if not set(fields) & optional or any((a.logical_table, f) in empty_ok for f in fields):
                 continue
             got = len(by_asset_pred_rows[(a.asset_id, str(ns[prop]))])
             num, den = num + got, den + len(a.records)
@@ -147,6 +153,7 @@ def score_release(core: CorePackage, assets: list, mapping: dict, evidence: list
         "config_sha256": config_sha256(config),
         "gates": {"passed": True, "note": "입력 차단·셰이프 위반 0건, 근거 연결, 고정 질문 정답 일치를 통과한 릴리스"},
         "items": items,
+        "empty_ok": [e for e in config.get("empty_ok", []) if e["table"] in tables],
         "excluded_columns": [{"table": t, "header": h, "reason": r} for (t, h), r in sorted(excluded.items())
                              if t in tables],
         "findings": findings[:MAX_FINDINGS],

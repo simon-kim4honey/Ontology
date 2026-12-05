@@ -131,7 +131,14 @@ def _quality_errors(q: dict) -> list[str]:
         errs.append("threshold는 0~100")
     if q.get("on_below") != "warn":
         errs.append("on_below는 지금은 'warn'만")
-    extra = set(q) - {"schema_version", "weights", "threshold", "on_below", "note"}
+    for e in q.get("empty_ok", []):  # 비어 있어도 정상인 선택 필드(사유 필수)
+        if set(e) != {"table", "field", "reason"} or not all(isinstance(v, str) and v for v in e.values()):
+            errs.append("empty_ok 항목은 table·field·reason(빈 문자열 불가)")
+    cq = q.get("conditional_questions", {})
+    if not isinstance(cq, dict) or not all(isinstance(v, list) and v and all(isinstance(t, str) for t in v)
+                                           for v in cq.values()):
+        errs.append("conditional_questions는 질문 ID → 표 이름 목록(하나 이상)")
+    extra = set(q) - {"schema_version", "weights", "threshold", "on_below", "note", "empty_ok", "conditional_questions"}
     if extra:
         errs.append(f"알 수 없는 키 {sorted(extra)}")
     return errs

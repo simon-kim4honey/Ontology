@@ -57,9 +57,23 @@ def test_score_is_deterministic_and_matches_formula(core, industry):
 def test_question_scope_counts_only_relevant_industry_questions(core):
     by = {i: {x["id"]: x for x in _run(core, i).quality["items"]}["questions"]
           for i in ("apparel-demo", "defense-demo", "fashion-demo")}
-    assert by["apparel-demo"]["denominator"] == 11   # 공통 Q1~Q7 + DF1~DF4, 패션 F 질문은 제외
-    assert by["defense-demo"]["denominator"] == 11
-    assert by["fashion-demo"]["denominator"] == 20   # 패션 표를 올렸으므로 F1~F9 포함
+    assert by["apparel-demo"]["denominator"] == 7    # 공통 Q1~Q7. 일련번호 표가 없어 DF, 패션 표가 없어 F 제외
+    assert by["defense-demo"]["denominator"] == 11   # units를 올렸으므로 DF1~DF4 포함
+    assert by["fashion-demo"]["denominator"] == 16   # Q1~Q7 + F1~F9
+
+
+def test_empty_ok_fields_leave_value_fill_and_are_recorded(core):
+    """미완료 로트의 빈 완료 시각은 정상(선언)이라 값 채움률에서 빠진다. 선언을 지우면 다시 감점된다."""
+    r = _run(core, "fashion-demo")
+    q = r.quality
+    assert {"table": "lots", "field": "produced_at"}.items() <= q["empty_ok"][0].items()
+    assert not any("producedAt" in f["message"] for f in q["findings"])
+    import dataclasses
+    strict = dataclasses.replace(core, quality={k: v for k, v in core.quality.items() if k != "empty_ok"})
+    q2 = score_release(strict, r.compiled.assets, r.compiled.mapping, r.compiled.evidence)
+    val = lambda x: {i["id"]: i for i in x["items"]}["values"]  # noqa: E731
+    assert val(q2)["denominator"] > val(q)["denominator"] and q2["score"] < q["score"]
+    assert any("producedAt" in f["message"] for f in q2["findings"])
 
 
 def test_dropping_a_mapped_column_lowers_column_ratio_and_score(core):
@@ -123,13 +137,17 @@ def test_config_only_allows_warn_and_full_weights():
     assert _quality_errors({**good, "on_below": "block"})  # 차단 전환은 별도 승인
     assert _quality_errors({**good, "weights": {"columns": 30}})
     assert _quality_errors({**good, "threshold": 120})
+    assert _quality_errors({**good, "empty_ok": [{"table": "lots", "field": "produced_at", "reason": ""}]})
+    assert _quality_errors({**good, "conditional_questions": {"DF1": []}})
 
 
 def test_below_threshold_warns_but_release_is_created_and_bundled(tmp_path, core, monkeypatch):
     def no_network(*a, **k):
         raise AssertionError("외부 호출 금지")
     monkeypatch.setattr(socket.socket, "connect", no_network)
-    svc = FoundryService(tmp_path, core)
+    import dataclasses
+    strict = dataclasses.replace(core, quality={**core.quality, "threshold": 99})  # 시험용 높은 기준선
+    svc = FoundryService(tmp_path, strict)
     pkg = load_industry("fashion-demo")
     s = pkg.manifest["default_sample"]
     p = svc.create_project("패션", "demo")["id"]
