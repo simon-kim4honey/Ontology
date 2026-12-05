@@ -16,7 +16,7 @@ from foundry.synth.generator import generate
 from tests.conftest import ROOT
 
 ARTIFACTS = {"ontology.ttl", "shapes.ttl", "facts.ttl", "evidence.jsonl", "validation.json", "manifest.json",
-             "report.md", "coverage.json"}
+             "report.md", "coverage.json", "quality.json"}  # M1: 품질 점수(검증 통과 릴리스에만)
 
 
 @pytest.fixture(scope="module")

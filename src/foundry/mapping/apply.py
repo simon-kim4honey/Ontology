@@ -56,6 +56,19 @@ def check_mapping(mapping: dict, core: CorePackage, extension: dict | None = Non
             issues.append(issue("TRANSFORM_TYPE_MISMATCH", f"{t}.{f}: {col['transform']}", table=t, column=f))
         if col["transform"] == "enum_lookup" and col["enum_table"] not in mapping["enum_tables"]:
             issues.append(issue("UNDEFINED_ENUM_TABLE", col["enum_table"], table=t, column=f))
+    mapped_headers = {(c["target"]["table"], c["input"]["header"]) for c in mapping["columns"]}
+    seen_excluded: set[tuple[str, str]] = set()
+    for ex in mapping.get("excluded_columns", []):  # M1: 제외 열은 사유와 함께, 매핑한 열과 겹치면 안 됨
+        key = (ex["table"], ex["header"])
+        if core.table(ex["table"]) is None:
+            issues.append(issue("UNDEFINED_TARGET", f"제외 열의 표가 계약에 없음 {ex['table']}", table=ex["table"]))
+        if key in mapped_headers:
+            issues.append(issue("EXCLUDED_COLUMN_MAPPED", f"매핑한 열을 제외 목록에도 넣음 {ex['table']}.{ex['header']}",
+                                table=ex["table"], column=ex["header"]))
+        if key in seen_excluded:
+            issues.append(issue("DUPLICATE_EXCLUDED_COLUMN", f"제외 열 중복 {ex['table']}.{ex['header']}",
+                                table=ex["table"], column=ex["header"]))
+        seen_excluded.add(key)
     for t in sorted({t for t, _ in targets}):
         for f in core.table(t)["fields"]:
             if f["required"] and (t, f["name"]) not in targets:

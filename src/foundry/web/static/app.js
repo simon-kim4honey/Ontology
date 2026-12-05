@@ -238,8 +238,36 @@ async function compileRun() {
   }
   const note = skippedNote();
   if (note) box.append(el("p", { class: "notice warn-box", "data-section": "skipped" }, note));
+  if (out.quality) box.append(qualityCard(out.quality, null));
   $("run-result").replaceChildren(box);
   await loadReleases(); markSteps();
+}
+
+// M1 품질 점수: 큰 점수 하나 + 항목별 막대 + 점수를 깎은 이유
+function qualityCard(q, diff) {
+  const ok = q.meets_threshold;
+  const head = el("div", { class: "score-head" },
+    el("strong", { class: `score ${ok ? "ok" : "warn"}`, "data-score": String(q.score) }, `${q.score}점`),
+    el("span", { class: "muted" }, `기준 ${q.threshold}점 · ${ok ? "기준을 넘었어요" : "기준에 못 미쳐요"}`
+      + (diff ? ` · 비교 버전보다 ${diff.delta >= 0 ? "+" : ""}${diff.delta}` : "")));
+  const card = el("div", { class: "card quality", "data-section": "quality" }, el("h3", {}, "RDF 품질 점수"), head);
+  if (diff && diff.config_changed) card.append(el("p", { class: "notice warn-box" }, "점수 기준(배점·기준선)이 비교 버전과 달라요."));
+  if (!ok) card.append(el("p", { class: "notice warn-box" }, "지금은 경고만 해요. 배포는 할 수 있어요."));
+  for (const i of q.items) {
+    const pct = i.applicable ? Math.round(i.ratio * 100) : null;
+    const fill = el("span", {});
+    fill.style.width = `${pct ?? 0}%`;  // CSP: style 속성 대신 CSSOM으로
+    card.append(el("div", { class: "score-row", "data-item": i.id },
+      el("span", {}, `${i.label} (배점 ${i.weight})`),
+      el("span", { class: "meter" }, fill),
+      el("span", { class: "muted" }, i.applicable ? `${i.numerator}/${i.denominator} · ${pct}%` : "해당 없음")));
+  }
+  if (q.findings.length) {
+    card.append(el("h3", {}, "점수를 깎은 이유"),
+      el("ul", { class: "findings" }, ...q.findings.slice(0, 8).map((f) => el("li", {}, f.message))));
+    if (q.findings_total > 8) card.append(el("p", { class: "muted" }, `외 ${q.findings_total - 8}건`));
+  }
+  return card;
 }
 
 // --- 3. 바뀐 점 확인·배포 ------------------------------------------------------------
@@ -287,6 +315,7 @@ async function showRelease(id) {
       el("dt", {}, "원천 데이터"), el("dd", {}, `표 ${m.sources.length}개`),
       el("dt", {}, "고객 확장"), el("dd", {}, m.extension ? "있음" : "없음")),
     controls));
+  if (r.quality) box.append(qualityCard(r.quality, imp && imp.quality));
   if (!imp || !imp.against) { box.append(el("p", { class: "muted" }, "비교할 이전 버전이 없어요.")); return; }
   const same = (changed) => (changed ? "바뀌었어요" : "같아요");
   const card = el("div", { class: "card", "data-section": "impact" }, el("h3", {}, `바뀐 점 · ${imp.against}과 비교`),
