@@ -516,7 +516,8 @@ class FoundryService:
             facts = result.compiled.facts
             stats = {"facts": len(facts), "entities": len(set(facts.subjects(RDF.type)))}
         return {"run_id": run_id, "status": result.status, "release_id": release_id,
-                "issues": [i.to_dict() for i in result.issues], "quality": result.quality, "stats": stats}
+                "issues": [i.to_dict() for i in result.issues], "quality": result.quality, "stats": stats,
+                "replay": result.validation.get("replay")}
 
     def _set_run(self, run_id: str, status: str, meta: dict | None = None) -> None:
         with self._tx():

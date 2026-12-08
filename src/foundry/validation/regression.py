@@ -61,3 +61,24 @@ def run_regression(core: CorePackage, runner: QuestionRunner, dataset: str | lis
         if problem:
             issues.append(Issue("query", "EXPECTATION_MISMATCH", f"{exp['case_id']}: {problem}"))
     return issues, results
+
+
+def replay_metrics(results: list[dict]) -> dict | None:
+    """X2(T2): 독립 정답 대조 결과를 정확도만이 아니라 자동 확정률·보류율과 함께 본다.
+    어려운 건을 모두 보류하면 확정한 건의 정확도는 높아 보여도 자동화 효과는 낮기 때문이다."""
+    if not results:
+        return None
+    total = len(results)
+    answered = [r for r in results if r["actual"]["status"] == "answered"]
+    held = [r for r in results if r["actual"]["status"] == "undetermined"]
+    ratio = lambda n, d: round(n / d, 4) if d else None  # noqa: E731
+    return {
+        "cases": total,
+        "accuracy": ratio(sum(r["passed"] for r in results), total),
+        "auto_confirm_rate": ratio(len(answered), total),
+        "hold_rate": ratio(len(held), total),
+        "confirmed_accuracy": ratio(sum(r["passed"] for r in answered), len(answered)),
+        "wrong_confirmations": sorted(r["case_id"] for r in answered if not r["passed"]),
+        "wrong_holds": sorted(r["case_id"] for r in held if not r["passed"]),
+        "note": "독립 검수 사건 = 승인된 독립 정답 사례. 잘못된 자동 확정은 0건이 목표",
+    }

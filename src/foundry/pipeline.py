@@ -14,7 +14,7 @@ from foundry.quality.score import score_release
 from foundry.questions.runner import QuestionRunner
 from foundry.releases.bundle import dumps, write_bundle
 from foundry.validation.provenance import check_provenance
-from foundry.validation.regression import run_regression
+from foundry.validation.regression import replay_metrics, run_regression
 from foundry.validation.shacl import shacl_validate
 
 DEFAULT_DATA_BASE = "https://example.org/ontology-foundry/data/"
@@ -84,6 +84,7 @@ def run_pipeline(project: Project, sources: list[SourceInput], mapping: dict, co
                             "issues": [i.to_dict() for i in issues if i.layer == layer]}
                            if layer in ran else {"ran": False}) for layer in LAYERS},
         "coverage_report": out.coverage_report,
+        "replay": replay_metrics(q_results),  # X2: 정확도·자동 확정률·보류율(막힌 실행에서도 계산)
         "questions": [{k: r[k] for k in ("case_id", "question_id", "inputs", "passed", "actual") if k in r}
                       | ({"problem": r["problem"]} if "problem" in r else {}) for r in q_results],
     }
@@ -172,6 +173,14 @@ def render_report(result: RunResult) -> str:
         lines += [f"- {i['label']}: " + (f"{i['numerator']}/{i['denominator']} ({i['points']}점)" if i["applicable"]
                                          else "해당 없음") for i in q["items"]]
         lines += [f"  - {f['message']}" for f in q["findings"][:10]]
+    rp = result.validation.get("replay")
+    if rp:
+        pct = lambda v: "—" if v is None else f"{v * 100:.1f}%"  # noqa: E731
+        lines += ["", "## 사건 재현 지표", "",
+                  f"- 독립 검수 사건 {rp['cases']}건 · 정확도 {pct(rp['accuracy'])} · 자동 확정 {pct(rp['auto_confirm_rate'])}"
+                  f" · 보류 {pct(rp['hold_rate'])} · 확정 중 정확도 {pct(rp['confirmed_accuracy'])}",
+                  f"- 잘못된 자동 확정 {len(rp['wrong_confirmations'])}건" +
+                  (f": {', '.join(rp['wrong_confirmations'])}" if rp["wrong_confirmations"] else "")]
     if result.question_results:
         lines += ["", "## 질문 회귀", ""]
         for r in result.question_results:

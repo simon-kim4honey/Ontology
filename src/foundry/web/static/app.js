@@ -267,6 +267,11 @@ async function compileRun() {
   const note = skippedNote();
   if (note) box.append(el("p", { class: "notice warn-box", "data-section": "skipped" }, note));
   if (out.stats) box.append(el("p", { "data-section": "stats" }, `사실 ${out.stats.facts.toLocaleString()}개 · 개체 ${out.stats.entities.toLocaleString()}개`));
+  if (out.replay) {  // X2: 독립 정답 대조를 정확도·자동 확정·보류로 함께 보여 준다
+    const r = out.replay, pct = (v) => (v === null ? "—" : `${Math.round(v * 1000) / 10}%`);
+    box.append(el("p", { "data-section": "replay" }, `독립 정답 ${r.cases}건과 대조 · 정확도 ${pct(r.accuracy)} · 자동 확정 ${pct(r.auto_confirm_rate)} · 판단 보류 ${pct(r.hold_rate)}`
+      + (r.wrong_confirmations.length ? ` · 잘못된 확정 ${r.wrong_confirmations.length}건` : "")));
+  }
   if (out.release_id) box.append(resultActions(out.release_id));
   if (!ok && out.issues.some((i) => ["UNMAPPED_TABLE", "MISSING_SOURCE_COLUMN", "MISSING_REQUIRED_MAPPING"].includes(i.code)))
     box.append(el("p", {}, "매핑이 없는 열이나 표가 있어요. ",

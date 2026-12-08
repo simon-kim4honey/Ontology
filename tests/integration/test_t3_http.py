@@ -351,6 +351,7 @@ def test_ui_demo_flow_in_browser(server):
         # U2 데이터 탭: 업종 고르기→데모로 RDF 만들기→RDF 받기 3클릭, 품질 점수·사실 수, 확인 카드
         assert out["clicks_to_rdf"] <= 3 and out["rdf_name"].endswith("-rdf.zip") and out["rdf_size"] > 1000
         assert 0 < out["quality"] <= 100 and out["stats"].startswith("사실 ")
+        assert out["replay"].startswith("독립 정답") and "자동 확정" in out["replay"]  # X2
         assert out["check"].startswith("확인이 필요해요")
         # U2 그래프 탭: 수는 서버 사실 그래프와 같고(아래 API 시험에서 사실 그래프와 대조), 노드 패널·근거
         g = c.call("GET", f"/projects/{out['graph_hit'].split('/demo/')[1].split('/')[0]}/graph")[1]
