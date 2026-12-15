@@ -113,6 +113,8 @@ const fs = require("fs");
     await shot("5-graph");
 
     await more("export");
+    await page.waitForFunction(() => document.querySelector("#provenance-note").textContent.length > 0);
+    out.provenance = await page.innerText("#provenance-note");  // E1
     const [download] = await Promise.all([page.waitForEvent("download"), page.click("#export-obsidian")]);
     out.download_name = download.suggestedFilename();
     out.download_sha256 = crypto.createHash("sha256").update(fs.readFileSync(await download.path())).digest("hex");

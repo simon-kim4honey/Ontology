@@ -26,7 +26,7 @@ from foundry.mapping.extension import assemble
 from foundry.pipeline import DEFAULT_DATA_BASE, run_pipeline, write_run
 from foundry.providers.base import ProposalProvider, build_request, request_candidates
 from foundry.questions.runner import QuestionRunner
-from foundry.releases import impact, review_queue
+from foundry.releases import impact, provenance, review_queue
 from foundry.releases.bundle import BundleIntegrityError, dumps, get_evidence, load_bundle
 from foundry.visual import graph_view, neo4j_export, obsidian, protege_export
 
@@ -76,6 +76,17 @@ CREATE TABLE IF NOT EXISTS release_event (
   from_id TEXT, to_id TEXT NOT NULL, action TEXT NOT NULL CHECK (action IN ('activate', 'rollback')),
   reason TEXT NOT NULL, at TEXT NOT NULL);
 """
+
+
+def canonical_turtle(g) -> bytes:
+    """같은 그래프면 같은 바이트(정렬된 N-Triples를 다시 읽어 Turtle로)."""
+    from rdflib import Graph as _G
+    from foundry.releases.bundle import canonical_nt
+    fixed = _G()
+    for prefix, ns in sorted(g.namespaces()):
+        fixed.bind(prefix, ns)
+    fixed.parse(data=canonical_nt(g).decode("utf-8"), format="nt")
+    return fixed.serialize(format="turtle").encode("utf-8")
 
 
 class ServiceError(Exception):
@@ -612,6 +623,65 @@ class FoundryService:
     def _record_event(self, project_id, actor, from_id, to_id, action, reason) -> None:
         self.db.execute("INSERT INTO release_event(project_id, actor, from_id, to_id, action, reason, at) "
                         "VALUES (?,?,?,?,?,?,?)", (project_id, actor, from_id, to_id, action, reason, self.clock()))
+
+    # --- E1 증빙 체인(PROV-O) -----------------------------------------------------------------
+    def _provenance(self, project_id: str, release_id: str) -> tuple:
+        proj = self._project(project_id)
+        row = self._release(project_id, release_id)
+        run_dir = self._release_dir(row)
+        try:
+            bundle = load_bundle(run_dir)
+            integrity_ok = True
+        except BundleIntegrityError:
+            bundle, integrity_ok = {"manifest": json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))}, False
+        man = bundle["manifest"]
+        validation = json.loads((self.root / row["validation_ref"]).read_text(encoding="utf-8"))
+        qpath = run_dir / "quality.json"
+        refs = (man.get("extension") or {}).get("proposals", []) + (man.get("mapping_proposals") or [])
+        proposals = []
+        for ref in sorted({(r["id"], r["revision"]) for r in refs}):
+            p = self.db.execute("SELECT * FROM proposal WHERE id=? AND project_id=? AND revision=?",
+                                (ref[0], project_id, ref[1])).fetchone()
+            payload = json.loads(p["payload"]) if p else {"evidence_ids": []}
+            decisions = [dict(d) for d in self.db.execute(
+                "SELECT id, actor, action, at, note FROM decision WHERE proposal_id=? AND revision=? AND project_id=? "
+                "ORDER BY at, id", (ref[0], ref[1], project_id))]
+            run = self.db.execute("SELECT meta FROM run WHERE id=?", (p["run_id"],)).fetchone() if p else None
+            meta = json.loads(run["meta"]) if run else {}
+            proposals.append({"id": ref[0], "revision": ref[1], "kind": p["kind"] if p else "unknown",
+                              "basis": p["basis"] if p else "unknown", "run_id": p["run_id"] if p else "unknown",
+                              "evidence_ids": payload["evidence_ids"],
+                              "evidence_ok": all(self._evidence(project_id, e) is not None for e in payload["evidence_ids"]),
+                              "decisions": decisions,
+                              "propose_meta": {k: meta.get(k) for k in ("provider", "model", "prompt_version")}})
+        events = [dict(r) for r in self.db.execute(
+            "SELECT * FROM release_event WHERE project_id=? AND to_id=? ORDER BY id", (project_id, release_id))]
+        ctx = {"project": {"id": proj["id"], "mode": proj["mode"]},
+               "release": {k: row[k] for k in ("id", "run_id", "parent_id", "approval_state")},
+               "manifest": man, "validation": validation, "integrity_ok": integrity_ok, "events": events,
+               "quality": json.loads(qpath.read_text(encoding="utf-8")) if qpath.exists() else None,
+               "proposals": proposals}
+        return proj, row, provenance.build(ctx, self.data_base)
+
+    def provenance_summary(self, project_id: str, release_id: str) -> dict:
+        """E1: 필수 증빙 완비율(빠진 항목을 이름으로)."""
+        _, _, (_, summary) = self._provenance(project_id, release_id)
+        return summary
+
+    def provenance_export(self, project_id: str, release_id: str, actor: str = DEV_ACTOR) -> tuple[str, bytes]:
+        """E1: 릴리스의 증빙 체인을 PROV-O(Turtle)·완비율·안내 문서로 묶는다. 고객 프로젝트는 승인자만."""
+        if self._project(project_id)["mode"] == "customer":
+            self._require(actor, self.approvers, "고객 데이터 내보내기")
+        proj, row, (graph, summary) = self._provenance(project_id, release_id)
+        root = f"{proj['id']}-{row['id']}-provenance"
+        files = {"provenance.ttl": canonical_turtle(graph),
+                 "completeness.json": dumps(summary),
+                 "README.md": (f"# 증빙 체인 · 릴리스 {row['id']}\n\n"
+                               "`provenance.ttl`은 W3C PROV-O로 쓴 증빙이에요. 원천 CSV(해시), 매핑 버전, 승인 후보와 "
+                               "승인 결정(누가·언제), 컴파일·검증, 배포·되돌리기(누가·언제·왜)를 서로 연결해요.\n\n"
+                               f"필수 증빙 완비율: {summary['complete']}/{summary['approvals_total']}\n\n"
+                               "빠진 항목은 `completeness.json`에 이름으로 적혀 있어요.\n").encode("utf-8")}
+        return f"{root}.zip", obsidian.vault_zip(files, root)
 
     def release_events(self, project_id: str) -> list[dict]:
         self._project(project_id)

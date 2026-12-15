@@ -628,7 +628,14 @@ function onSearch() {
 
 function updateExportButtons() {
   const ready = graphReady();
-  for (const id of ["export-obsidian", "export-neo4j", "export-protege"]) $(id).disabled = !ready;
+  for (const id of ["export-obsidian", "export-neo4j", "export-protege", "export-provenance"]) $(id).disabled = !ready;
+  $("provenance-note").textContent = "";
+  if (ready) guard(async () => {  // E1: 필수 증빙 완비율
+    const s = await api("GET", `/projects/${state.project.id}/releases/${state.project.active_release_id}/provenance/summary`);
+    const miss = s.items.filter((i) => i.missing.length);
+    $("provenance-note").textContent = `필수 증빙 완비율 ${s.complete}/${s.approvals_total}건`
+      + (miss.length ? ` · 빠진 것: ${miss.map((i) => `${i.id}(${i.missing.join(", ")})`).join("; ")}` : " · 빠진 것 없음");
+  });
   $("export-note").textContent = ready ? `${state.project.active_release_id} 버전을 내보내요.` : "아직 배포된 버전이 없어요. 배포하면 받을 수 있어요.";
 }
 
@@ -653,6 +660,12 @@ async function exportNeo4j() {
 async function exportProtege() {
   await downloadZip(`/projects/${state.project.id}/export/protege`,
     `${state.project.id}-${state.project.active_release_id}-protege.zip`, "Protégé 파일을 받았어요. 압축을 풀고 release.ttl을 여세요");
+}
+
+async function exportProvenance() {
+  const rel = state.project.active_release_id;
+  await downloadZip(`/projects/${state.project.id}/releases/${rel}/provenance`,
+    `${state.project.id}-${rel}-provenance.zip`, "증빙 파일을 받았어요. provenance.ttl은 PROV-O 형식이에요");
 }
 
 async function exportObsidian() {
@@ -758,6 +771,7 @@ async function init() {
   $("export-obsidian").addEventListener("click", () => guard(exportObsidian));
   $("export-neo4j").addEventListener("click", () => guard(exportNeo4j));
   $("export-protege").addEventListener("click", () => guard(exportProtege));
+  $("export-provenance").addEventListener("click", () => guard(exportProvenance));
 }
 
 guard(init);
