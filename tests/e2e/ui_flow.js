@@ -58,6 +58,11 @@ const fs = require("fs");
     await page.click("#queue-button");  // Q8: 결과가 바뀌는 후보부터
     await page.waitForSelector("#queue [data-section=queue]", { timeout: 60000 });
     out.queue = await page.innerText("#queue [data-section=queue]");
+    if (await page.isVisible("#knowledge-card")) {  // R2a: 지식 문서가 있는 업종만
+      await page.click("#rule-drafts-button");
+      await page.waitForSelector("#knowledge-results [data-section=rule-drafts]");
+      out.rule_drafts = await page.innerText("#knowledge-results [data-section=rule-drafts]");
+    }
     await page.click("button[data-tab=data]");
     out.check = await page.innerText("#check");  // '확인이 필요해요 n건' 카드
     await page.click("#check button");

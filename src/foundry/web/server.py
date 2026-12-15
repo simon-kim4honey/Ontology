@@ -106,6 +106,8 @@ class App:
         self.routes = [
             ("GET", r"/packages", self.packages),
             ("GET", rf"/packages/{ID}/samples/{ID}/tables/{ID}", self.sample_table),
+            ("GET", rf"/packages/{ID}/knowledge/search", self.knowledge_search),
+            ("GET", rf"/packages/{ID}/rule-drafts", self.rule_drafts),
             ("GET", r"/projects", lambda m, q, b: self.svc.list_projects()),
             ("POST", r"/projects", self.create_project),
             ("GET", rf"/projects/{ID}", lambda m, q, b: self.svc.get_project(m[0])),
@@ -174,6 +176,7 @@ class App:
             inds.append({"id": pid, "version": pkg.manifest["version"], "project_mode": pkg.manifest["project_mode"],
                          "origin": pkg.manifest["origin"], "disclaimer": pkg.manifest.get("disclaimer", ""),
                          "default_sample": pkg.manifest.get("default_sample"), "samples": samples,
+                         "knowledge": bool(pkg.manifest.get("knowledge")),
                          "mapping": {"id": pkg.mapping["mapping_id"], "version": pkg.mapping["version"],
                                      "columns": pkg.mapping["columns"], "enum_tables": pkg.mapping["enum_tables"]}})
         return {"core": {"id": self.core.package_id, "version": self.core.version, "questions": questions,
@@ -246,6 +249,31 @@ class App:
         return HTTPStatus.CREATED, self.svc.compile(m[0], body["source_ids"], pkg.mapping, revisions,
                                                     coverage=coverage, regression_dataset=datasets,
                                                     extra_packages=extra, expectation_files=files)
+
+    # --- R2a 지식 문서 근거 검색·규칙 초안(읽기 전용) -----------------------------------------
+    def knowledge_search(self, m, q, b):
+        from foundry.knowledge.service import KnowledgeUnavailable, knowledge_search
+        text = self.one_param(q, "q")
+        if len(text) > 300:
+            raise Invalid("질문은 300자 이하")
+        try:
+            return knowledge_search(self.core, self.industry(m[0]), text)
+        except KnowledgeUnavailable as e:
+            raise Invalid(str(e)) from None
+
+    def rule_drafts(self, m, q, b):
+        from foundry.knowledge.service import KnowledgeUnavailable, rule_drafts
+        unknown = set(q) - {"sample"}
+        if unknown:
+            raise Invalid("알 수 없는 쿼리 매개변수", {"params": sorted(unknown)})
+        pkg = self.industry(m[0])
+        sample = q.get("sample", [None])[0]
+        if sample is not None and sample not in pkg.manifest["samples"]:
+            raise Invalid("없는 샘플")
+        try:
+            return rule_drafts(self.core, pkg, sample)
+        except KnowledgeUnavailable as e:
+            raise Invalid(str(e)) from None
 
     # --- 검토 ---------------------------------------------------------------------
     def review_queue(self, m, q, b):

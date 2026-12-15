@@ -354,6 +354,10 @@ def test_ui_demo_flow_in_browser(server):
         assert out["replay"].startswith("독립 정답") and "자동 확정" in out["replay"]  # X2
         assert out["check"].startswith("확인이 필요해요")
         assert "현장 확인" in out["queue"] and "보류 유지" in out["queue"]  # Q8 후보 선별
+        if industry == "defense-demo":  # R2a: 지식 문서가 있는 업종
+            assert out["rule_drafts"].startswith("규칙 초안 7건") and "자동 생성률 80%" in out["rule_drafts"]
+        else:
+            assert "rule_drafts" not in out
         assert out["provenance"].startswith("필수 증빙 완비율") and "빠진 것 없음" in out["provenance"]  # E1
         # U2 그래프 탭: 수는 서버 사실 그래프와 같고(아래 API 시험에서 사실 그래프와 대조), 노드 패널·근거
         g = c.call("GET", f"/projects/{out['graph_hit'].split('/demo/')[1].split('/')[0]}/graph")[1]

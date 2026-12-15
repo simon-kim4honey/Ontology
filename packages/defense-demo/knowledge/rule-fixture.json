@@ -1,0 +1,32 @@
+{
+  "schema_version": "1",
+  "note": "오프라인 규칙 초안 고정 응답(합성 데모). 실제 모델 출력이 아니다. 인용은 지식 문서의 절 ID다.",
+  "model": "none",
+  "prompt_version": "rule-fixture-1",
+  "drafts": [
+    {"schema_version": "1", "kind": "key_scope",
+     "target": {"table": "lots", "field": "lot_id", "scope_label": "라인 번호", "scope_header": null, "separator": "/"},
+     "citations": ["lot-numbering.md#s2"], "reason": "로트 번호는 라인 안에서만 고유하다고 적혀 있음",
+     "blocking_question": "원천 데이터에서 라인 번호는 어느 열에 있나요?"},
+    {"schema_version": "1", "kind": "empty_ok", "target": {"table": "lots", "field": "produced_at"},
+     "citations": ["lot-numbering.md#s3"], "reason": "끝나지 않은 로트는 생산 완료 시각을 비워 둔다고 적혀 있음",
+     "blocking_question": null},
+    {"schema_version": "1", "kind": "same_as_ref",
+     "target": {"table": "units", "field": "product_id", "via_fields": ["site_id", "lot_id"], "ref_table": "lots", "ref_field": "product_id"},
+     "citations": ["serial-assembly.md#s1"], "reason": "일련번호 단위의 품목 = 만든 로트의 품목",
+     "blocking_question": null},
+    {"schema_version": "1", "kind": "acyclic",
+     "target": {"table": "assemblies", "from_fields": ["child_product_id", "child_serial_no"], "to_fields": ["parent_product_id", "parent_serial_no"]},
+     "citations": ["serial-assembly.md#s2"], "reason": "자기 자신·하위 부품에 다시 장착 금지",
+     "blocking_question": null},
+    {"schema_version": "1", "kind": "cardinality", "target": {"table": "inspections", "field": "lot_id", "min": 1, "max": 1},
+     "citations": ["inspection.md#s1"], "reason": "검사 실행마다 대상 로트는 정확히 하나",
+     "blocking_question": null},
+    {"schema_version": "1", "kind": "cardinality", "target": {"table": "shipments", "field": "approver", "min": 1, "max": 1},
+     "citations": ["inspection.md#s3"], "reason": "출하 판정은 품질팀장이 한다",
+     "blocking_question": null},
+    {"schema_version": "1", "kind": "acyclic", "target": {"table": "steps", "from_fields": ["step_id"], "to_fields": ["step_id"]},
+     "citations": ["inspection.md#s9"], "reason": "공정은 순환하지 않는다(문서에 없는 인용)",
+     "blocking_question": null}
+  ]
+}

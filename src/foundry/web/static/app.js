@@ -122,6 +122,8 @@ function renderPackage() {
   $("sample-note").textContent = sample() ? sample().note : "";
   $("up-ns").value = sample() ? sample().key_namespace : "";
   $("mapping-version").textContent = `${p.mapping.id} v${p.mapping.version}`;
+  $("knowledge-card").hidden = !p.knowledge;  // R2a: 지식 문서가 있는 업종만
+  $("knowledge-results").replaceChildren();
   table("mapping", p.mapping.columns.map((c) => el("tr", {},
     el("td", {}, el("span", { class: "mono" }, c.input.header)),
     el("td", {}, c.target.field ? colName(c.target.field) : `확장: ${c.target.extension_property}`),
@@ -252,6 +254,37 @@ async function loadQueue() {
           el("td", {}, `${say("answer_status", d.status_before)} → ${say("answer_status", d.status_after)}`),
           el("td", { class: "added" }, String(d.added_rows.length)), el("td", { class: "removed" }, String(d.removed_rows.length))))))
         : null))));
+}
+
+// R2a: 문서 근거 검색과 규칙 초안 미리보기(저장·적용 없음)
+const DRAFT_CLASS = { compiles: "ok", already_enforced: "ok", needs_answer: "warn", unsupported: "bad", rejected: "bad" };
+async function searchKnowledge() {
+  const q = $("knowledge-q").value.trim();
+  if (!q) throw new Error("찾을 내용을 적어 주세요");
+  const r = await api("GET", `/packages/${pkg().id}/knowledge/search?q=${encodeURIComponent(q)}`);
+  $("knowledge-results").replaceChildren(el("div", { "data-section": "knowledge" },
+    el("p", { class: "muted" }, r.tables.length ? `찾은 표: ${r.tables.join(", ")} · 함께 본 표: ${r.expanded.join(", ") || "없음"}` : "질문에서 표 이름을 찾지 못해 낱말로만 찾았어요."),
+    ...(r.results.length ? r.results.map((h) => el("div", { class: "issue", "data-passage": h.id },
+      el("div", { class: "what" }, `${h.doc} · ${h.title}`), el("div", {}, h.text),
+      el("div", { class: "where" }, `${h.lines[0]}~${h.lines[1]}행 · 점수 ${h.score}`))) : [el("p", {}, "근거를 찾지 못했어요.")])));
+}
+
+async function showRuleDrafts() {
+  const r = await api("GET", `/packages/${pkg().id}/rule-drafts`);
+  const c = r.counts;
+  $("knowledge-results").replaceChildren(el("div", { "data-section": "rule-drafts" },
+    el("p", {}, `규칙 초안 ${r.items.length}건 · 검사로 바뀜 ${c.compiles} · 이미 있는 검사 ${c.already_enforced} · 확인 필요 ${c.needs_answer} · 근거 불충분 ${c.rejected}`
+      + (c.unsupported ? ` · 쓸 수 없음 ${c.unsupported}` : "")
+      + (r.auto_generation_rate === null ? "" : ` · 검수 항목 자동 생성률 ${Math.round(r.auto_generation_rate * 100)}%`)),
+    el("p", { class: "muted" }, r.note),
+    ...r.items.map((i) => el("div", { class: "issue", "data-status": i.status },
+      el("div", { class: "what" }, el("span", { class: `chip ${DRAFT_CLASS[i.status]}` }, i.label), " ",
+        `${i.kind || "형식 오류"}${i.target ? ` · ${i.target.table}${i.target.field ? "." + i.target.field : ""}` : ""}`),
+      i.reason ? el("div", {}, i.reason) : null,
+      ...(i.citations || []).map((ct) => el("div", { class: "where" }, `근거 ${ct.doc} · ${ct.title}: ${ct.text}`)),
+      ...(i.checks || []).map((ck) => el("div", {}, `→ ${ck}`)),
+      i.detail ? el("div", { class: "where" }, i.detail) : null,
+      i.problems ? el("div", { class: "where" }, i.problems.join(" / ")) : null))));
 }
 
 async function decide(p, action) {
@@ -766,6 +799,8 @@ async function init() {
   $("recompile").addEventListener("click", () => guard(async () => { selectTab("data"); await compileRun(); }));
   $("propose").addEventListener("click", () => guard(propose));
   $("queue-button").addEventListener("click", () => guard(loadQueue));
+  $("knowledge-form").addEventListener("submit", (ev) => { ev.preventDefault(); guard(searchKnowledge); });
+  $("rule-drafts-button").addEventListener("click", () => guard(showRuleDrafts));
   $("query-form").addEventListener("submit", (ev) => { ev.preventDefault(); guard(runQuestion); });
   $("graph-search").addEventListener("input", onSearch);
   $("export-obsidian").addEventListener("click", () => guard(exportObsidian));

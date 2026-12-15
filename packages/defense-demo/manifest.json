@@ -43,5 +43,33 @@
   "review_demo": {
     "base_sample": "base",
     "extension_sample": "base"
+  },
+  "knowledge": {
+    "dir": "knowledge",
+    "rule_fixture": "knowledge/rule-fixture.json",
+    "aliases": {
+      "lots": [
+        "로트"
+      ],
+      "inspections": [
+        "검사"
+      ],
+      "defects": [
+        "불량"
+      ],
+      "units": [
+        "일련번호"
+      ],
+      "assemblies": [
+        "장착"
+      ],
+      "steps": [
+        "공정"
+      ],
+      "consumptions": [
+        "자재 투입"
+      ]
+    },
+    "note": "aliases는 문서 용어 → 입력 계약 표의 별칭(검색·인용 확인용). 공통 어휘 IRI·이름은 바꾸지 않는다"
   }
 }

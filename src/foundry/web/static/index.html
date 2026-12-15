@@ -106,6 +106,16 @@
       <table id="proposals"><thead><tr><th>번호</th><th>후보</th><th>근거</th><th>상태</th><th>이유·확인 질문</th><th>결정</th></tr></thead><tbody></tbody></table>
       <button id="recompile" class="ghost">승인한 후보로 RDF 다시 만들기</button>
     </div>
+    <div class="card" id="knowledge-card">
+      <h3>문서에서 규칙 찾기</h3>
+      <p class="muted">업무 절차서·표준 문서에서 근거를 찾고, 규칙 초안이 어떤 검사로 바뀌는지 미리 보여 드려요. 초안은 저장하거나 적용하지 않아요.</p>
+      <form id="knowledge-form" class="inline">
+        <input id="knowledge-q" type="search" maxlength="300" placeholder="예: 로트 번호는 어떻게 식별하나요?" aria-label="문서에서 찾을 내용">
+        <button type="submit" class="ghost">근거 찾기</button>
+        <button type="button" id="rule-drafts-button" class="ghost">규칙 초안 보기</button>
+      </form>
+      <div id="knowledge-results"></div>
+    </div>
     <h3>올린 데이터</h3>
     <table id="sources"><thead><tr><th>번호</th><th>표</th><th>원천 계통</th><th>출처</th><th>확인값</th></tr></thead><tbody></tbody></table>
   </section>
