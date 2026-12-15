@@ -16,6 +16,8 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
+from rdflib import RDF
+
 from foundry.domain.model import ALLOWED_ORIGIN, Issue, Project, SourceInput
 from foundry.domain.packages import CorePackage
 from foundry.ingest.csv_input import parse_csv
@@ -26,7 +28,7 @@ from foundry.providers.base import ProposalProvider, build_request, request_cand
 from foundry.questions.runner import QuestionRunner
 from foundry.releases import impact
 from foundry.releases.bundle import BundleIntegrityError, dumps, get_evidence, load_bundle
-from foundry.visual import neo4j_export, obsidian, protege_export
+from foundry.visual import graph_view, neo4j_export, obsidian, protege_export
 
 DEV_ACTOR = "local-dev"  # 루프백 단일 사용자 개발 설정에서 서버가 주입하는 로컬 사용자 ID
 
@@ -133,6 +135,7 @@ class FoundryService:
         self.db = sqlite3.connect(self.root / "foundry.sqlite3", isolation_level=None, check_same_thread=False)
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
+        self._graph_models: dict[tuple[str, str], obsidian.VaultModel] = {}  # U2: (프로젝트, 릴리스) → 모델
 
     # --- 공통 ----------------------------------------------------------------
     def _tx(self):
@@ -508,8 +511,12 @@ class FoundryService:
                 self.db.execute("INSERT INTO release VALUES (?,?,?,?,?,?,?)",
                                 (release_id, project_id, run_id, parent, f"{rel_dir}/manifest.json",
                                  f"{rel_dir}/validation.json", "pending"))
+        stats = None
+        if result.status == "validated":  # U2: 결과 카드용 사실·개체 수
+            facts = result.compiled.facts
+            stats = {"facts": len(facts), "entities": len(set(facts.subjects(RDF.type)))}
         return {"run_id": run_id, "status": result.status, "release_id": release_id,
-                "issues": [i.to_dict() for i in result.issues], "quality": result.quality}
+                "issues": [i.to_dict() for i in result.issues], "quality": result.quality, "stats": stats}
 
     def _set_run(self, run_id: str, status: str, meta: dict | None = None) -> None:
         with self._tx():
@@ -641,6 +648,59 @@ class FoundryService:
         proj, row, view = self._active_view(project_id)
         root = f"{proj['id']}-{row['id']}-protege"
         return f"{root}.zip", protege_export.export_zip(self.core, view, row["id"], proj["mode"], proj["id"], root)
+
+    # --- U2 그래프 탭(활성 릴리스, 읽기 전용) ------------------------------------------------
+    def _graph_model(self, project_id: str) -> tuple[str, obsidian.VaultModel]:
+        proj = self._project(project_id)
+        if proj["active_release_id"] is None:
+            raise Conflict("활성 릴리스 없음")
+        key = (project_id, proj["active_release_id"])
+        if key not in self._graph_models:
+            _, row, view = self._active_view(project_id)
+            if len(self._graph_models) >= 4:  # 최근 몇 개만 기억한다
+                self._graph_models.pop(next(iter(self._graph_models)))
+            self._graph_models[key] = obsidian.model_from_view(self.core, view, self.data_base)
+        return key[1], self._graph_models[key]
+
+    def graph_summary(self, project_id: str) -> dict:
+        rel, m = self._graph_model(project_id)
+        return {"release_id": rel, **graph_view.summary(m)}
+
+    def graph_neighborhood(self, project_id: str, focus: str) -> dict:
+        rel, m = self._graph_model(project_id)
+        try:
+            return {"release_id": rel, **graph_view.neighborhood(m, focus)}
+        except KeyError:
+            raise NotFound("그래프에 없는 노드") from None
+
+    def graph_search(self, project_id: str, text: str) -> dict:
+        rel, m = self._graph_model(project_id)
+        return {"release_id": rel, "results": graph_view.search(m, text)}
+
+    def graph_node(self, project_id: str, iri: str) -> dict:
+        rel, m = self._graph_model(project_id)
+        try:
+            return {"release_id": rel, **graph_view.node_detail(m, iri)}
+        except KeyError:
+            raise NotFound("그래프에 없는 노드") from None
+
+    def release_rdf(self, project_id: str, release_id: str, actor: str = DEV_ACTOR) -> tuple[str, bytes]:
+        """U2 'RDF 받기': 검증을 통과한 릴리스의 Turtle 3개(어휘·검증 규칙·사실)를 해시 확인 후 그대로 묶는다.
+        고객 프로젝트는 승인자만(다른 내보내기와 같다)."""
+        proj = self._project(project_id)
+        if proj["mode"] == "customer":
+            self._require(actor, self.approvers, "고객 데이터 내보내기")
+        row = self._release(project_id, release_id)
+        run_dir = self._release_dir(row)
+        load_bundle(run_dir)  # 해시 검증
+        root = f"{proj['id']}-{row['id']}-rdf"
+        files = {n: (run_dir / n).read_bytes() for n in ("ontology.ttl", "shapes.ttl", "facts.ttl")}
+        files["README.md"] = (
+            f"# RDF · 릴리스 {row['id']}\n\n"
+            f"{'합성 데이터(데모)' if proj['mode'] == 'demo' else '실제 데이터(고객)'}. 검증을 통과한 버전의 Turtle 파일이에요.\n\n"
+            "- `facts.ttl`: 원천 CSV에서 만든 사실(개체·값·관계)\n- `ontology.ttl`: 어휘(클래스·속성)\n"
+            "- `shapes.ttl`: 검증 규칙(SHACL)\n\n사실마다의 근거(원천 파일·행)는 파운드리에서 확인할 수 있어요.\n").encode()
+        return f"{root}.zip", obsidian.vault_zip(files, root)
 
     def trace(self, project_id: str, focus: str | None) -> dict:
         """V1 관계 그림: focus가 없으면 출발점(생산 로트) 목록, 있으면 그 로트의 추적 경로."""

@@ -83,9 +83,10 @@ class _Buttons(HTMLParser):
 def test_one_primary_action_per_screen():
     p = _Buttons()
     p.feed((STATIC / "index.html").read_text(encoding="utf-8"))
-    # 3단계(배포)의 핵심 버튼은 선택한 버전에 따라 화면에서 만들어진다
-    assert p.primary == {"tab-upload": 1, "tab-review": 1, "tab-releases": 0, "tab-query": 1,
-                         "tab-graph": 1}
+    # U2: 탭은 데이터·그래프 두 개 + 더보기 화면들. 데이터 화면의 핵심 행동은 '데모로 RDF 만들기' 하나,
+    # 그래프는 누르는 화면이라 핵심 버튼이 없다. 배포 화면의 핵심 버튼은 선택한 버전에 따라 만들어진다
+    assert p.primary == {"tab-data": 1, "tab-graph": 0, "tab-review": 0, "tab-releases": 0, "tab-query": 1,
+                         "tab-export": 0, "tab-project": 1}
     js = (STATIC / "app.js").read_text(encoding="utf-8")
     assert js.count('class: "primary block"') == 1  # 배포·되돌리기 버튼 하나
 
@@ -128,4 +129,4 @@ def test_server_serves_messages_and_font_offline(base):
     with urllib.request.urlopen(base + "/") as r:
         html = r.read().decode("utf-8")
         assert "default-src 'self'" in r.headers["Content-Security-Policy"]
-    assert "데이터를 올려 주세요" in html and "궁금한 것을 물어보세요" in html
+    assert "CSV를 넣으면 RDF로 바꿔 드려요" in html and "궁금한 것을 물어보세요" in html

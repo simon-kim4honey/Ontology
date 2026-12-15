@@ -304,8 +304,9 @@ def test_no_industry_specific_values_in_source_code():
     markers = _industry_markers()
     assert {"apparel-demo", "defense-demo", "M-FAB", "HEAT_NO", "Jacket"} <= markers
     hits = []
+    vendor = {"graphology.umd.min.js", "sigma.min.js", "graphology-library.min.js"}  # U2: 저장소에 넣은 외부 라이브러리(우리 코드 아님)
     for path in (ROOT / "src").rglob("*"):
-        if path.suffix in {".py", ".js", ".html", ".css"}:
+        if path.suffix in {".py", ".js", ".html", ".css"} and path.name not in vendor:
             text = path.read_text(encoding="utf-8")
             hits += [(path.relative_to(ROOT).as_posix(), m) for m in markers if m in text
                      and re.search(rf"(?<![A-Za-z0-9_]){re.escape(m)}(?![A-Za-z0-9_])", text)]  # 낱말 단위로 찾는다
@@ -331,22 +332,29 @@ def test_defense_package_uses_mapping_features_and_human_draft_expectations():
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="Node 없음")
 def test_ui_demo_flow_in_browser(server):
-    """업로드→매핑 검토→릴리스 비교→질의·출처를 실제 브라우저로 시연(두 업종)."""
+    """U2 화면(데이터·그래프 + 더보기)으로 RDF 만들기→받기→배포→후보 승인→버전 비교→질의·출처→그래프를
+    실제 브라우저로 시연(두 업종)."""
     probe = subprocess.run(["node", "-e", "require('playwright')"], capture_output=True)
     if probe.returncode != 0:
         pytest.skip("Node용 Playwright 없음")
     _, c = server
-    for industry, ext, qid, params in (("defense-demo", "-", "Q5", {"site_id": "K1", "lot_id": "L0001"}),
-                                       ("apparel-demo", "t2", "Q7", {"material_id": "M-FAB",
-                                                                     "material_lot_id": "R-1001"})):
+    for industry, ext, qid, params, find in (("defense-demo", "-", "Q5", {"site_id": "K1", "lot_id": "L0001"}, "L0001"),
+                                             ("apparel-demo", "t2", "Q7", {"material_id": "M-FAB",
+                                                                           "material_lot_id": "R-1001"}, "001")):
         proc = subprocess.run(["node", str(ROOT / "tests" / "e2e" / "ui_flow.js"), c.base + "/", industry, ext, qid,
-                               json.dumps(params)], capture_output=True, text=True, timeout=180)
+                               json.dumps(params), find], capture_output=True, text=True, timeout=240)
         out = json.loads(proc.stdout.strip().splitlines()[-1])
         assert "failure" not in out and not out["errors"], out
         assert out["sources"] >= 11 and out["base"] == out["extension"] == "validated"
         assert out["hypothesis_state"] == "needs_answer" and out["answer_status"] == "answered"
         assert "원천 값" in out["evidence"] and "바뀐 점" in out["impact"]
-        # V1: 관계 그림(출발 로트 + 관계)과 근거, 옵시디언 파일 받기
-        assert out["trace_nodes"] >= 3 and out["trace_edges"] >= 2 and out["trace_focus"].startswith("https://")
-        assert "원천 값" in out["trace_evidence"]
+        # U2 데이터 탭: 업종 고르기→데모로 RDF 만들기→RDF 받기 3클릭, 품질 점수·사실 수, 확인 카드
+        assert out["clicks_to_rdf"] <= 3 and out["rdf_name"].endswith("-rdf.zip") and out["rdf_size"] > 1000
+        assert 0 < out["quality"] <= 100 and out["stats"].startswith("사실 ")
+        assert out["check"].startswith("확인이 필요해요")
+        # U2 그래프 탭: 수는 서버 사실 그래프와 같고(아래 API 시험에서 사실 그래프와 대조), 노드 패널·근거
+        g = c.call("GET", f"/projects/{out['graph_hit'].split('/demo/')[1].split('/')[0]}/graph")[1]
+        assert (out["graph_nodes"], out["graph_edges"]) == (g["nodes_total"], g["edges_total"])
+        assert out["graph_canvas"] >= 1 and "값" in out["node_panel"] and "원천 값" in out["node_evidence"]
+        assert not [k for k in out if k.startswith("overflow_")]  # 휴대폰 폭에서 가로 넘침 없음
         assert out["download_name"].endswith("-obsidian.zip") and len(out["download_sha256"]) == 64
