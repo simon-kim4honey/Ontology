@@ -9,11 +9,29 @@
       "kind": "error",
       "title_ko": "같은 공장의 두 라인이 같은 로트 번호를 씀(1라인·3라인 L0001)",
       "mutations": [
-        {"op": "add_column", "table": "lots", "header": "LINE_NO", "value": "1"},
-        {"op": "append_row", "table": "lots", "row": {"PLANT_CD": "K1", "LOT_NO": "L0001", "ITEM_CD": "P-100",
-          "PROD_END_DT": "2026-03-02T16:00:00+09:00", "INSP_REQ_YN": "Y", "SURFACE_CD": "ZN", "LINE_NO": "3"}}
+        {
+          "op": "add_column",
+          "table": "lots",
+          "header": "LINE_NO",
+          "value": "1"
+        },
+        {
+          "op": "append_row",
+          "table": "lots",
+          "row": {
+            "PLANT_CD": "K1",
+            "LOT_NO": "L0001",
+            "ITEM_CD": "P-100",
+            "PROD_END_DT": "2026-03-02T16:00:00+09:00",
+            "INSP_REQ_YN": "Y",
+            "SURFACE_CD": "ZN",
+            "LINE_NO": "3"
+          }
+        }
       ],
-      "expect": {"blocked": "PK_DUPLICATE"},
+      "expect": {
+        "blocked": "PK_DUPLICATE"
+      },
       "basis": "입력 계약: 로트 키 = 공장 + 로트 번호. 라인을 키에 두지 않았으므로 섞어 연결하지 않고 멈춰야 한다"
     },
     {
@@ -21,7 +39,9 @@
       "kind": "control",
       "title_ko": "다른 공장(K1·K2)의 같은 로트 번호 L0001: K1 설비 조회에 K2 설비가 섞이지 않음",
       "mutations": [],
-      "expect": {"expected_case": "Q5_K1_L0001"},
+      "expect": {
+        "expected_case": "Q5_K1_L0001"
+      },
       "basis": "승인된 독립 정답 Q5_K1_L0001"
     },
     {
@@ -29,10 +49,21 @@
       "kind": "error",
       "title_ko": "없는 검사 번호에 붙은 불량",
       "mutations": [
-        {"op": "append_row", "table": "defects", "row": {"PLANT_CD": "K1", "LOT_NO": "L0001", "INSP_NO": "I-09",
-          "DEFECT_SEQ": "1", "DEFECT_CD": "BURR"}}
+        {
+          "op": "append_row",
+          "table": "defects",
+          "row": {
+            "PLANT_CD": "K1",
+            "LOT_NO": "L0001",
+            "INSP_NO": "I-09",
+            "DEFECT_SEQ": "1",
+            "DEFECT_CD": "BURR"
+          }
+        }
       ],
-      "expect": {"blocked": "ORPHAN_FK"},
+      "expect": {
+        "blocked": "ORPHAN_FK"
+      },
       "basis": "입력 계약: 불량은 있는 검사를 가리켜야 한다"
     },
     {
@@ -40,9 +71,21 @@
       "kind": "error",
       "title_ko": "로트 행의 공장 키가 비어 있음",
       "mutations": [
-        {"op": "set_value", "table": "lots", "where": {"PLANT_CD": "K1", "LOT_NO": "L0002"}, "set": {"PLANT_CD": ""}}
+        {
+          "op": "set_value",
+          "table": "lots",
+          "where": {
+            "PLANT_CD": "K1",
+            "LOT_NO": "L0002"
+          },
+          "set": {
+            "PLANT_CD": ""
+          }
+        }
       ],
-      "expect": {"blocked": "PK_MISSING"},
+      "expect": {
+        "blocked": "PK_MISSING"
+      },
       "basis": "입력 계약: 로트 키는 비어 있을 수 없다"
     },
     {
@@ -50,9 +93,20 @@
       "kind": "error",
       "title_ko": "일련번호 장비의 품목이 그 장비를 만든 로트의 품목과 다름",
       "mutations": [
-        {"op": "set_value", "table": "units", "where": {"SERIAL_NO": "SN-0003"}, "set": {"PLANT_CD": "K2"}}
+        {
+          "op": "set_value",
+          "table": "units",
+          "where": {
+            "SERIAL_NO": "SN-0003"
+          },
+          "set": {
+            "PLANT_CD": "K2"
+          }
+        }
       ],
-      "expect": {"blocked": "REF_VALUE_MISMATCH"},
+      "expect": {
+        "blocked": "REF_VALUE_MISMATCH"
+      },
       "basis": "업무 규칙 ①(사용자 승인 2026-12-03): 장비 품목 = 그 장비를 만든 로트의 품목"
     },
     {
@@ -60,10 +114,20 @@
       "kind": "error",
       "title_ko": "장착 순환(A→B→A)",
       "mutations": [
-        {"op": "append_row", "table": "assemblies", "row": {"PARENT_ITEM_CD": "P-100", "PARENT_SERIAL_NO": "SN-0001",
-          "CHILD_ITEM_CD": "P-200", "CHILD_SERIAL_NO": "SN-9001"}}
+        {
+          "op": "append_row",
+          "table": "assemblies",
+          "row": {
+            "PARENT_ITEM_CD": "P-100",
+            "PARENT_SERIAL_NO": "SN-0001",
+            "CHILD_ITEM_CD": "P-200",
+            "CHILD_SERIAL_NO": "SN-9001"
+          }
+        }
       ],
-      "expect": {"blocked": "LINK_CYCLE"},
+      "expect": {
+        "blocked": "LINK_CYCLE"
+      },
       "basis": "업무 규칙 ②(사용자 승인 2026-12-03): 장착은 순환하지 않는다"
     },
     {
@@ -71,7 +135,9 @@
       "kind": "control",
       "title_ko": "없는 로트를 물으면 추측하지 않고 판단 보류",
       "mutations": [],
-      "expect": {"expected_case": "Q1_unknown_lot"},
+      "expect": {
+        "expected_case": "Q1_unknown_lot"
+      },
       "basis": "승인된 독립 정답 Q1_unknown_lot"
     },
     {
@@ -79,8 +145,412 @@
       "kind": "control",
       "title_ko": "최종 검사 직전 기준 시각의 미검사 판정",
       "mutations": [],
-      "expect": {"expected_case": "Q4_before_final_inspection"},
+      "expect": {
+        "expected_case": "Q4_before_final_inspection"
+      },
       "basis": "승인된 독립 정답 Q4_before_final_inspection"
+    },
+    {
+      "id": "line_qualified_isolation",
+      "kind": "control",
+      "review": "draft",
+      "title_ko": "라인 + 로트 번호 키(L1): 1라인 L0001의 설비 조회에 3라인 설비가 섞이지 않음",
+      "mutations": [
+        {
+          "op": "add_column",
+          "table": "lots",
+          "header": "LINE_NO",
+          "value": "1"
+        },
+        {
+          "op": "add_column",
+          "table": "steps",
+          "header": "LINE_NO",
+          "value": "1"
+        },
+        {
+          "op": "add_column",
+          "table": "step_equipment",
+          "header": "LINE_NO",
+          "value": "1"
+        },
+        {
+          "op": "add_column",
+          "table": "inspections",
+          "header": "LINE_NO",
+          "value": "1"
+        },
+        {
+          "op": "add_column",
+          "table": "defects",
+          "header": "LINE_NO",
+          "value": "1"
+        },
+        {
+          "op": "add_column",
+          "table": "consumptions",
+          "header": "LINE_NO",
+          "value": "1"
+        },
+        {
+          "op": "add_column",
+          "table": "units",
+          "header": "LINE_NO",
+          "value": "1"
+        },
+        {
+          "op": "append_row",
+          "table": "lots",
+          "row": {
+            "PLANT_CD": "K1",
+            "LINE_NO": "3",
+            "LOT_NO": "L0001",
+            "ITEM_CD": "P-100",
+            "PROD_END_DT": "2026-03-02T16:00:00+09:00",
+            "INSP_REQ_YN": "Y",
+            "SURFACE_CD": "ZN"
+          }
+        },
+        {
+          "op": "append_row",
+          "table": "steps",
+          "row": {
+            "PLANT_CD": "K1",
+            "LINE_NO": "3",
+            "LOT_NO": "L0001",
+            "OPER_SEQ": "10",
+            "OPER_CD": "BLANK",
+            "START_DT": "2026-03-02T13:00:00+09:00"
+          }
+        },
+        {
+          "op": "append_row",
+          "table": "step_equipment",
+          "row": {
+            "PLANT_CD": "K1",
+            "LINE_NO": "3",
+            "LOT_NO": "L0001",
+            "OPER_SEQ": "10",
+            "EQP_ID": "WD-01"
+          }
+        }
+      ],
+      "mapping_patch": {
+        "qualify": [
+          {
+            "table": "lots",
+            "field": "lot_id",
+            "header": "LINE_NO",
+            "separator": "/"
+          },
+          {
+            "table": "steps",
+            "field": "lot_id",
+            "header": "LINE_NO",
+            "separator": "/"
+          },
+          {
+            "table": "step_equipment",
+            "field": "lot_id",
+            "header": "LINE_NO",
+            "separator": "/"
+          },
+          {
+            "table": "inspections",
+            "field": "lot_id",
+            "header": "LINE_NO",
+            "separator": "/"
+          },
+          {
+            "table": "defects",
+            "field": "lot_id",
+            "header": "LINE_NO",
+            "separator": "/"
+          },
+          {
+            "table": "consumptions",
+            "field": "lot_id",
+            "header": "LINE_NO",
+            "separator": "/"
+          },
+          {
+            "table": "units",
+            "field": "lot_id",
+            "header": "LINE_NO",
+            "separator": "/"
+          }
+        ]
+      },
+      "expect": {
+        "expected_case": "Q5_K1_L0001",
+        "inputs": {
+          "site_id": "K1",
+          "lot_id": "1/L0001"
+        }
+      },
+      "basis": "승인된 독립 정답 Q5_K1_L0001(1라인 데이터는 base와 같음). 3라인 로트는 WD-01만 쓰므로 섞이면 다름"
+    },
+    {
+      "id": "line_qualified_other_line",
+      "kind": "control",
+      "review": "draft",
+      "title_ko": "라인 + 로트 번호 키(L1): 3라인 L0001은 따로 연결되어 자기 설비만 나옴",
+      "mutations": [
+        {
+          "op": "add_column",
+          "table": "lots",
+          "header": "LINE_NO",
+          "value": "1"
+        },
+        {
+          "op": "add_column",
+          "table": "steps",
+          "header": "LINE_NO",
+          "value": "1"
+        },
+        {
+          "op": "add_column",
+          "table": "step_equipment",
+          "header": "LINE_NO",
+          "value": "1"
+        },
+        {
+          "op": "add_column",
+          "table": "inspections",
+          "header": "LINE_NO",
+          "value": "1"
+        },
+        {
+          "op": "add_column",
+          "table": "defects",
+          "header": "LINE_NO",
+          "value": "1"
+        },
+        {
+          "op": "add_column",
+          "table": "consumptions",
+          "header": "LINE_NO",
+          "value": "1"
+        },
+        {
+          "op": "add_column",
+          "table": "units",
+          "header": "LINE_NO",
+          "value": "1"
+        },
+        {
+          "op": "append_row",
+          "table": "lots",
+          "row": {
+            "PLANT_CD": "K1",
+            "LINE_NO": "3",
+            "LOT_NO": "L0001",
+            "ITEM_CD": "P-100",
+            "PROD_END_DT": "2026-03-02T16:00:00+09:00",
+            "INSP_REQ_YN": "Y",
+            "SURFACE_CD": "ZN"
+          }
+        },
+        {
+          "op": "append_row",
+          "table": "steps",
+          "row": {
+            "PLANT_CD": "K1",
+            "LINE_NO": "3",
+            "LOT_NO": "L0001",
+            "OPER_SEQ": "10",
+            "OPER_CD": "BLANK",
+            "START_DT": "2026-03-02T13:00:00+09:00"
+          }
+        },
+        {
+          "op": "append_row",
+          "table": "step_equipment",
+          "row": {
+            "PLANT_CD": "K1",
+            "LINE_NO": "3",
+            "LOT_NO": "L0001",
+            "OPER_SEQ": "10",
+            "EQP_ID": "WD-01"
+          }
+        }
+      ],
+      "mapping_patch": {
+        "qualify": [
+          {
+            "table": "lots",
+            "field": "lot_id",
+            "header": "LINE_NO",
+            "separator": "/"
+          },
+          {
+            "table": "steps",
+            "field": "lot_id",
+            "header": "LINE_NO",
+            "separator": "/"
+          },
+          {
+            "table": "step_equipment",
+            "field": "lot_id",
+            "header": "LINE_NO",
+            "separator": "/"
+          },
+          {
+            "table": "inspections",
+            "field": "lot_id",
+            "header": "LINE_NO",
+            "separator": "/"
+          },
+          {
+            "table": "defects",
+            "field": "lot_id",
+            "header": "LINE_NO",
+            "separator": "/"
+          },
+          {
+            "table": "consumptions",
+            "field": "lot_id",
+            "header": "LINE_NO",
+            "separator": "/"
+          },
+          {
+            "table": "units",
+            "field": "lot_id",
+            "header": "LINE_NO",
+            "separator": "/"
+          }
+        ]
+      },
+      "expect": {
+        "question": "Q5",
+        "inputs": {
+          "site_id": "K1",
+          "lot_id": "3/L0001"
+        },
+        "status": "answered",
+        "rows": [
+          {
+            "step_id": "10",
+            "step_code": "BLANK",
+            "started_at": "2026-03-02T04:00:00Z",
+            "equipment_id": "WD-01",
+            "equipment_label": "용접기 1호"
+          }
+        ]
+      },
+      "basis": "시나리오 구성상 정해짐: 주입한 3라인 공정 1건(KST 13:00 = UTC 04:00)과 설비 WD-01"
+    },
+    {
+      "id": "line_key_missing_in_child",
+      "kind": "error",
+      "review": "draft",
+      "title_ko": "라인을 로트에만 붙이고 하위 표(검사·불량 등)에는 빠뜨린 연결 설정",
+      "mutations": [
+        {
+          "op": "add_column",
+          "table": "lots",
+          "header": "LINE_NO",
+          "value": "1"
+        },
+        {
+          "op": "add_column",
+          "table": "steps",
+          "header": "LINE_NO",
+          "value": "1"
+        },
+        {
+          "op": "add_column",
+          "table": "step_equipment",
+          "header": "LINE_NO",
+          "value": "1"
+        },
+        {
+          "op": "add_column",
+          "table": "inspections",
+          "header": "LINE_NO",
+          "value": "1"
+        },
+        {
+          "op": "add_column",
+          "table": "defects",
+          "header": "LINE_NO",
+          "value": "1"
+        },
+        {
+          "op": "add_column",
+          "table": "consumptions",
+          "header": "LINE_NO",
+          "value": "1"
+        },
+        {
+          "op": "add_column",
+          "table": "units",
+          "header": "LINE_NO",
+          "value": "1"
+        },
+        {
+          "op": "append_row",
+          "table": "lots",
+          "row": {
+            "PLANT_CD": "K1",
+            "LINE_NO": "3",
+            "LOT_NO": "L0001",
+            "ITEM_CD": "P-100",
+            "PROD_END_DT": "2026-03-02T16:00:00+09:00",
+            "INSP_REQ_YN": "Y",
+            "SURFACE_CD": "ZN"
+          }
+        },
+        {
+          "op": "append_row",
+          "table": "steps",
+          "row": {
+            "PLANT_CD": "K1",
+            "LINE_NO": "3",
+            "LOT_NO": "L0001",
+            "OPER_SEQ": "10",
+            "OPER_CD": "BLANK",
+            "START_DT": "2026-03-02T13:00:00+09:00"
+          }
+        },
+        {
+          "op": "append_row",
+          "table": "step_equipment",
+          "row": {
+            "PLANT_CD": "K1",
+            "LINE_NO": "3",
+            "LOT_NO": "L0001",
+            "OPER_SEQ": "10",
+            "EQP_ID": "WD-01"
+          }
+        }
+      ],
+      "mapping_patch": {
+        "qualify": [
+          {
+            "table": "lots",
+            "field": "lot_id",
+            "header": "LINE_NO",
+            "separator": "/"
+          },
+          {
+            "table": "steps",
+            "field": "lot_id",
+            "header": "LINE_NO",
+            "separator": "/"
+          },
+          {
+            "table": "step_equipment",
+            "field": "lot_id",
+            "header": "LINE_NO",
+            "separator": "/"
+          }
+        ]
+      },
+      "expect": {
+        "blocked": "QUALIFIER_FK_MISMATCH"
+      },
+      "basis": "L1 규칙: 같은 키를 가리키는 표는 같은 키 한정자를 써야 한다(아니면 다른 라인에 붙을 수 있음)"
     }
   ]
 }

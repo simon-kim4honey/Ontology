@@ -22,6 +22,7 @@ from foundry.validation.regression import compare
 OPS = {"add_column": {"table", "header", "value"}, "append_row": {"table", "row"},
        "set_value": {"table", "where", "set"}}
 SCENARIO_KEYS = {"id", "kind", "title_ko", "mutations", "expect", "basis"}
+OPTIONAL_KEYS = {"review", "mapping_patch"}  # review: draft면 기대 결과가 사용자 검토 대기
 
 
 class ScenarioError(ValueError):
@@ -38,15 +39,23 @@ def load_scenarios(pkg: IndustryPackage, sample: str) -> dict:
         raise ScenarioError("schema_version '1'과 scenarios 목록이 필요해요")
     seen = set()
     for s in doc["scenarios"]:
-        if set(s) != SCENARIO_KEYS or s["kind"] not in ("error", "control") or s["id"] in seen:
+        if not SCENARIO_KEYS <= set(s) <= SCENARIO_KEYS | OPTIONAL_KEYS or s["kind"] not in ("error", "control") \
+                or s["id"] in seen or s.get("review", "approved") not in ("approved", "draft"):
             raise ScenarioError(f"시나리오 형식 오류: {s.get('id')}")
         seen.add(s["id"])
         for m in s["mutations"]:
             if m.get("op") not in OPS or set(m) - {"op"} != OPS[m["op"]]:
                 raise ScenarioError(f"{s['id']}: 알 수 없는 주입 {m}")
         e = s["expect"]
-        if not (set(e) == {"blocked"} or set(e) == {"expected_case"}):
-            raise ScenarioError(f"{s['id']}: expect는 blocked 또는 expected_case 하나")
+        if not (set(e) == {"blocked"} or set(e) in ({"expected_case"}, {"expected_case", "inputs"})
+                or set(e) == {"question", "inputs", "status", "rows"}):
+            raise ScenarioError(f"{s['id']}: expect는 blocked, expected_case(+inputs) 또는 question·inputs·status·rows")
+        if "mapping_patch" in s:
+            mp = s["mapping_patch"]
+            if not isinstance(mp, dict) or set(mp) != {"qualify"} or not isinstance(mp["qualify"], list) \
+                    or not all(isinstance(q, dict) and set(q) == {"table", "field", "header", "separator"}
+                               for q in mp["qualify"]):
+                raise ScenarioError(f"{s['id']}: mapping_patch는 qualify 목록(table·field·header·separator)만")
     return doc
 
 
@@ -84,6 +93,19 @@ def _apply(tables: dict[str, bytes], mutations: list[dict]) -> dict[str, bytes]:
     return out
 
 
+def _patched_mapping(mapping: dict, patch: dict | None) -> dict:
+    """L1: 시나리오가 선언한 키 한정자를 매핑 사본에 붙인다(저장소 매핑은 그대로). 대상 열이 없으면 거부."""
+    if not patch:
+        return mapping
+    m = json.loads(json.dumps(mapping))
+    for q in patch["qualify"]:
+        cols = [c for c in m["columns"] if c["target"].get("field") == q["field"] and c["target"]["table"] == q["table"]]
+        if len(cols) != 1:
+            raise ScenarioError(f"매핑에 {q['table']}.{q['field']} 열이 없어요")
+        cols[0]["qualifier"] = {"header": q["header"], "separator": q["separator"]}
+    return m
+
+
 def run_counterexamples(core: CorePackage, pkg: IndustryPackage, sample: str) -> dict:
     doc = load_scenarios(pkg, sample)
     ns = pkg.sample_key_namespace(sample)
@@ -97,16 +119,23 @@ def run_counterexamples(core: CorePackage, pkg: IndustryPackage, sample: str) ->
     for s in doc["scenarios"]:
         tables = _apply(base, s["mutations"])
         sources = [SourceInput(t, data, "synthetic", ns) for t, data in sorted(tables.items())]
-        r = run_pipeline(Project("x1", "demo"), sources, pkg.mapping, core, coverage=coverage)
+        r = run_pipeline(Project("x1", "demo"), sources, _patched_mapping(pkg.mapping, s.get("mapping_patch")), core,
+                         coverage=coverage)
         codes = sorted({i.code for i in r.issues})
         e = s["expect"]
         if "blocked" in e:
             ok = r.status == "blocked" and e["blocked"] in codes
             detail = f"막힘: {', '.join(codes)}" if r.status == "blocked" else "막히지 않고 검증을 통과함"
         else:
-            case = cases.get(e["expected_case"])
-            if case is None:
-                raise ScenarioError(f"{s['id']}: 독립 정답 {e['expected_case']} 없음")
+            if "question" in e:  # 시나리오 구성상 정해지는 기대(review로 승인 여부 표시)
+                case = {"question_id": e["question"], "inputs": e["inputs"],
+                        "expected": {"status": e["status"], "rows": e["rows"]}}
+            else:
+                case = cases.get(e["expected_case"])
+                if case is None:
+                    raise ScenarioError(f"{s['id']}: 독립 정답 {e['expected_case']} 없음")
+                if "inputs" in e:  # 같은 정답을 다른 키 표현(예: 라인 한정 로트 번호)으로 묻는다
+                    case = dict(case, inputs=e["inputs"])
             if r.status != "validated":
                 ok, detail = False, f"검증이 막힘: {', '.join(codes)}"
             else:
@@ -117,6 +146,7 @@ def run_counterexamples(core: CorePackage, pkg: IndustryPackage, sample: str) ->
                 ok = problem is None
                 detail = f"{case['question_id']} {actual['status']} · 승인 정답과 " + ("같음" if ok else f"다름({problem})")
         results.append({"id": s["id"], "kind": s["kind"], "title_ko": s["title_ko"], "basis": s["basis"],
+                        "review": s.get("review", "approved"),
                         "expect": e, "outcome": "detected" if ok and s["kind"] == "error" else
                         "held" if ok else "missed", "detail": detail})
     err = [x for x in results if x["kind"] == "error"]
