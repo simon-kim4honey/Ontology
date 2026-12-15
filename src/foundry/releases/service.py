@@ -26,7 +26,7 @@ from foundry.mapping.extension import assemble
 from foundry.pipeline import DEFAULT_DATA_BASE, run_pipeline, write_run
 from foundry.providers.base import ProposalProvider, build_request, request_candidates
 from foundry.questions.runner import QuestionRunner
-from foundry.releases import impact
+from foundry.releases import impact, review_queue
 from foundry.releases.bundle import BundleIntegrityError, dumps, get_evidence, load_bundle
 from foundry.visual import graph_view, neo4j_export, obsidian, protege_export
 
@@ -518,6 +518,19 @@ class FoundryService:
         return {"run_id": run_id, "status": result.status, "release_id": release_id,
                 "issues": [i.to_dict() for i in result.issues], "quality": result.quality, "stats": stats,
                 "replay": result.validation.get("replay")}
+
+    def review_queue(self, project_id: str, source_ids: list[str], base_mapping: dict,
+                     coverage: dict | None = None) -> dict:
+        """Q8(T4): 결정이 필요한 후보를 '고정 질문의 답이 바뀌는가'로 나누고 우선순위를 매긴다. 읽기 전용 가정 계산."""
+        proj = self._project(project_id)
+        project = Project(project_id, proj["mode"])
+        sources = self._sources(project_id, source_ids)
+        props = self.list_proposals(project_id)
+        approved = [(p["id"], p["revision"], p["payload"]) for p in props if p["state"] == "approved"]
+        pending = [p for p in props if p["state"] in ("proposed", "needs_answer")]
+        out = review_queue.build_queue(self.core, project, sources, base_mapping, approved, pending, coverage,
+                                       self.data_base)
+        return {"project_id": project_id, **out}
 
     def _set_run(self, run_id: str, status: str, meta: dict | None = None) -> None:
         with self._tx():
