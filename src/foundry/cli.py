@@ -187,6 +187,16 @@ def cmd_serve(args) -> int:
     return 0
 
 
+def cmd_counterexamples(args) -> int:
+    """X1: 반례 시나리오를 돌려 탐지율·정상 유지율을 JSON으로 출력한다. 놓친 시나리오가 있으면 1을 돌려준다."""
+    from foundry.validation.counterexamples import run_counterexamples
+
+    pkg = load_industry(args.industry)
+    report = run_counterexamples(load_core(), pkg, args.sample or pkg.manifest["default_sample"])
+    _print(report)
+    return 1 if report["summary"]["missed"] else 0
+
+
 def cmd_mcp(args) -> int:
     from foundry.mcp_server import run_stdio  # mcp는 선택 의존성: 이 명령에서만 불러온다
 
@@ -234,6 +244,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--provider-config", default=None,
                    help="후보 제공자 설정 JSON(provider: offline|claude|cloudflare). 기본은 오프라인 픽스처")
     p.set_defaults(fn=cmd_serve)
+    p = sub.add_parser("counterexamples", help="반례 시나리오(T3) 실행: 주입 오류 탐지율·정상 유지율")
+    p.add_argument("industry", nargs="?", default=None, help="업종 패키지 ID(기본: packages/index.json default_demo)")
+    p.add_argument("--sample", default=None, help="샘플 이름(기본: 패키지 default_sample)")
+    p.set_defaults(fn=cmd_counterexamples)
     p = sub.add_parser("mcp", help="읽기 전용 제품 MCP 서버(stdio). mcp 패키지 필요")
     p.add_argument("--store", default="out/store")
     p.set_defaults(fn=cmd_mcp)
