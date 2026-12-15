@@ -30,6 +30,7 @@ const fs = require("fs");
     out.base = await page.getAttribute("#run-result [data-status]", "data-status");
     out.quality = Number(await page.getAttribute("#run-result [data-score]", "data-score"));
     out.stats = await page.innerText("#run-result [data-section=stats]");
+    out.replay = await page.innerText("#run-result [data-section=replay]");  // X2
     const baseRel = await relOf();
     const [rdf] = await Promise.all([page.waitForEvent("download"), page.click("#run-result [data-action=rdf]")]);
     out.clicks_to_rdf += 1;
