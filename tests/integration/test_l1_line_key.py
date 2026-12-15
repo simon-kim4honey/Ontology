@@ -103,5 +103,5 @@ def test_scenarios_include_line_key_cases(pkg, core):
     rep = cx.run_counterexamples(core, pkg, "base")
     by = {x["id"]: x for x in rep["results"]}
     for sid in ("line_qualified_isolation", "line_qualified_other_line", "line_key_missing_in_child"):
-        assert by[sid]["review"] == "draft" and by[sid]["outcome"] in ("held", "detected")
+        assert by[sid]["review"] == "approved" and by[sid]["outcome"] in ("held", "detected")
     assert rep["summary"]["missed"] == []

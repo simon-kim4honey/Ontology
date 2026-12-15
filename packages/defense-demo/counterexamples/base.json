@@ -153,7 +153,7 @@
     {
       "id": "line_qualified_isolation",
       "kind": "control",
-      "review": "draft",
+      "review": "approved",
       "title_ko": "라인 + 로트 번호 키(L1): 1라인 L0001의 설비 조회에 3라인 설비가 섞이지 않음",
       "mutations": [
         {
@@ -288,12 +288,12 @@
           "lot_id": "1/L0001"
         }
       },
-      "basis": "승인된 독립 정답 Q5_K1_L0001(1라인 데이터는 base와 같음). 3라인 로트는 WD-01만 쓰므로 섞이면 다름"
+      "basis": "승인된 독립 정답 Q5_K1_L0001(1라인 데이터는 base와 같음). 3라인 로트는 WD-01만 쓰므로 섞이면 다름 (사용자 승인 2026-12-15)"
     },
     {
       "id": "line_qualified_other_line",
       "kind": "control",
-      "review": "draft",
+      "review": "approved",
       "title_ko": "라인 + 로트 번호 키(L1): 3라인 L0001은 따로 연결되어 자기 설비만 나옴",
       "mutations": [
         {
@@ -438,12 +438,12 @@
           }
         ]
       },
-      "basis": "시나리오 구성상 정해짐: 주입한 3라인 공정 1건(KST 13:00 = UTC 04:00)과 설비 WD-01"
+      "basis": "시나리오 구성상 정해짐: 주입한 3라인 공정 1건(KST 13:00 = UTC 04:00)과 설비 WD-01 (사용자 승인 2026-12-15)"
     },
     {
       "id": "line_key_missing_in_child",
       "kind": "error",
-      "review": "draft",
+      "review": "approved",
       "title_ko": "라인을 로트에만 붙이고 하위 표(검사·불량 등)에는 빠뜨린 연결 설정",
       "mutations": [
         {
@@ -550,7 +550,7 @@
       "expect": {
         "blocked": "QUALIFIER_FK_MISMATCH"
       },
-      "basis": "L1 규칙: 같은 키를 가리키는 표는 같은 키 한정자를 써야 한다(아니면 다른 라인에 붙을 수 있음)"
+      "basis": "L1 규칙: 같은 키를 가리키는 표는 같은 키 한정자를 써야 한다(아니면 다른 라인에 붙을 수 있음) (사용자 승인 2026-12-15)"
     }
   ]
 }
