@@ -128,6 +128,8 @@ class App:
             ("GET", rf"/projects/{ID}/export/neo4j", self.neo4j_export),
             ("GET", rf"/projects/{ID}/export/protege", self.protege_export),
             ("GET", rf"/projects/{ID}/releases/{ID}/rdf", self.release_rdf),
+            ("GET", rf"/projects/{ID}/releases/{ID}/provenance", self.provenance_export),
+            ("GET", rf"/projects/{ID}/releases/{ID}/provenance/summary", self.provenance_summary),
             ("GET", rf"/projects/{ID}/graph", self.graph),
             ("GET", rf"/projects/{ID}/graph/neighborhood", self.graph_neighborhood),
             ("GET", rf"/projects/{ID}/graph/search", self.graph_search),
@@ -336,6 +338,17 @@ class App:
 
     def graph_node(self, m, q, b):
         return self.svc.graph_node(m[0], self.one_param(q, "iri"))
+
+    def provenance_export(self, m, q, b):
+        if q:
+            raise Invalid("알 수 없는 쿼리 매개변수", {"params": sorted(q)})
+        _, data = self.svc.provenance_export(m[0], m[1], self.actor)
+        return HTTPStatus.OK, ("application/zip", data)
+
+    def provenance_summary(self, m, q, b):
+        if q:
+            raise Invalid("알 수 없는 쿼리 매개변수", {"params": sorted(q)})
+        return self.svc.provenance_summary(m[0], m[1])
 
     def release_rdf(self, m, q, b):
         if q:
