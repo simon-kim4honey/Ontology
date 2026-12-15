@@ -115,6 +115,7 @@ class App:
             ("GET", rf"/projects/{ID}/proposals", self.list_proposals),
             ("GET", rf"/projects/{ID}/proposals/{ID}", lambda m, q, b: self.svc.get_proposal(m[0], m[1])),
             ("POST", rf"/projects/{ID}/proposals/{ID}/decisions", self.decide),
+            ("POST", rf"/projects/{ID}/review-queue", self.review_queue),
             ("GET", rf"/projects/{ID}/releases", lambda m, q, b: self.svc.list_releases(m[0])),
             ("GET", rf"/projects/{ID}/releases/{ID}", self.get_release),
             ("POST", rf"/projects/{ID}/releases/{ID}/activate", self.activate),
@@ -245,6 +246,19 @@ class App:
                                                     extra_packages=extra, expectation_files=files)
 
     # --- 검토 ---------------------------------------------------------------------
+    def review_queue(self, m, q, b):
+        """Q8: 후보별 업무 영향(가정 계산). 상태를 바꾸지 않는다."""
+        body = self.fields(b, {"source_ids": list, "industry_package": str}, {"sample": str})
+        if not all(isinstance(s, str) for s in body["source_ids"]) or not body["source_ids"]:
+            raise Invalid("source_ids는 문자열 목록")
+        pkg = self.industry(body["industry_package"])
+        coverage = None
+        if "sample" in body:
+            if self.svc.get_project(m[0])["mode"] != "demo" or body["sample"] not in pkg.manifest["samples"]:
+                raise Invalid("sample은 데모 프로젝트에서 패키지 샘플 이름으로만 쓸 수 있음")
+            coverage = pkg.coverage(body["sample"])
+        return self.svc.review_queue(m[0], body["source_ids"], pkg.mapping, coverage)
+
     def list_proposals(self, m, q, b):
         unknown = set(q) - {"run_id"}
         if unknown:

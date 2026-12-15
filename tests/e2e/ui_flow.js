@@ -55,6 +55,9 @@ const fs = require("fs");
     await page.click("#propose");
     await page.waitForFunction(() => document.querySelectorAll("#proposals tbody tr").length >= 4);
     out.proposals = await page.locator("#proposals tbody tr").count();
+    await page.click("#queue-button");  // Q8: 결과가 바뀌는 후보부터
+    await page.waitForSelector("#queue [data-section=queue]", { timeout: 60000 });
+    out.queue = await page.innerText("#queue [data-section=queue]");
     await page.click("button[data-tab=data]");
     out.check = await page.innerText("#check");  // '확인이 필요해요 n건' 카드
     await page.click("#check button");

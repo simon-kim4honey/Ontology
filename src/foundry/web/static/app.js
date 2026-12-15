@@ -232,6 +232,28 @@ async function loadProposals() {
   renderCheck();
 }
 
+// Q8: 후보마다 '승인하면 고정 질문의 답이 바뀌는가'를 가정 계산해 현장 확인이 필요한 것부터 보여 준다
+const QUEUE_CLASS = { ask: "warn", together: "", blocked: "bad", batch: "ok", hold: "" };
+async function loadQueue() {
+  const body = { source_ids: latestSources(), industry_package: pkg().id };
+  if (projectMode() === "demo" && sample()) body.sample = sample().name;
+  const q = await api("POST", `/projects/${state.project.id}/review-queue`, body);
+  const c = q.counts;
+  $("queue").replaceChildren(el("div", { "data-section": "queue" },
+    el("p", {}, `결정이 필요한 후보 ${q.items.length}건 · 현장 확인 ${c.ask}건 · 함께 승인 ${c.together}건 · 일괄 검토 ${c.batch}건 · 보류 유지 ${c.hold}건`
+      + (c.blocked ? ` · 쓸 수 없음 ${c.blocked}건` : "")),
+    el("p", { class: "muted" }, `${q.note} 고정 질문 ${q.cases}개로 비교했어요.`),
+    ...q.items.map((e) => el("div", { class: "issue", "data-category": e.category, "data-proposal": e.proposal_id },
+      el("div", { class: "what" }, el("span", { class: `chip ${QUEUE_CLASS[e.category]}` }, e.label), " ", `${e.proposal_id} · ${e.summary}`),
+      el("div", {}, e.reason),
+      e.changes.length ? el("table", {}, el("thead", {}, el("tr", {}, ...["질문", "입력", "상태", "생기는 행", "사라지는 행"].map((h) => el("th", {}, h)))),
+        el("tbody", {}, ...e.changes.slice(0, 5).map((d) => el("tr", {}, el("td", {}, d.question_id),
+          el("td", {}, Object.entries(d.inputs).map(([k, v]) => `${colName(k)} ${v}`).join(" / ")),
+          el("td", {}, `${say("answer_status", d.status_before)} → ${say("answer_status", d.status_after)}`),
+          el("td", { class: "added" }, String(d.added_rows.length)), el("td", { class: "removed" }, String(d.removed_rows.length))))))
+        : null))));
+}
+
 async function decide(p, action) {
   await api("POST", `/projects/${state.project.id}/proposals/${p.id}/decisions`,
     { expected_revision: p.revision, action, note: "로컬 화면 검토" });
@@ -730,6 +752,7 @@ async function init() {
   $("compile").addEventListener("click", () => guard(compileRun));
   $("recompile").addEventListener("click", () => guard(async () => { selectTab("data"); await compileRun(); }));
   $("propose").addEventListener("click", () => guard(propose));
+  $("queue-button").addEventListener("click", () => guard(loadQueue));
   $("query-form").addEventListener("submit", (ev) => { ev.preventDefault(); guard(runQuestion); });
   $("graph-search").addEventListener("input", onSearch);
   $("export-obsidian").addEventListener("click", () => guard(exportObsidian));
