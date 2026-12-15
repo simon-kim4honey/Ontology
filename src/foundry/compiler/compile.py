@@ -17,7 +17,8 @@ from foundry.compiler.iri import entity_iri
 from foundry.domain.model import ALLOWED_ORIGIN, Issue, Project, SourceInput
 from foundry.domain.packages import CorePackage
 from foundry.ingest.csv_input import ParsedTable, parse_csv
-from foundry.mapping.apply import MappedRecord, apply_mapping, check_mapping, extension_headers, source_headers
+from foundry.mapping.apply import (MappedRecord, apply_mapping, check_mapping, extension_headers, source_columns,
+                                   source_headers)
 from foundry.mapping.extension import check_extension, extension_property, is_empty
 
 
@@ -225,9 +226,9 @@ def _build_facts(project: Project, assets: list[ParsedTable], mapped: dict[str, 
         if b is None:
             if a.logical_table in links:
                 _link_facts(g, ns, evidence, project, a, mapped[a.asset_id], links[a.logical_table], mapping_ref,
-                            source_headers(mapping, a.logical_table), data_base)
+                            source_columns(mapping, a.logical_table), data_base)
             continue
-        headers = source_headers(mapping, a.logical_table)
+        cols = source_columns(mapping, a.logical_table)
         ext_headers = extension_headers(mapping, a.logical_table)
 
         def iri(table: str, key: list[str]) -> URIRef:
@@ -244,7 +245,8 @@ def _build_facts(project: Project, assets: list[ParsedTable], mapped: dict[str, 
                     "subject": str(subj), "predicate": str(p), "object": o.n3(),
                     "asset_id": a.asset_id, "content_sha256": a.sha256, "logical_table": a.logical_table,
                     "locator": {"record_index": r.record_index,
-                                "columns": columns if columns is not None else [headers[f] for f in fields]},
+                                "columns": columns if columns is not None
+                                else list(dict.fromkeys(h for f in fields for h in cols[f]))},
                     "basis": "source_observed", "mapping": mapping_ref,
                 })
 
@@ -258,7 +260,7 @@ def _build_facts(project: Project, assets: list[ParsedTable], mapped: dict[str, 
                 if value in pdef.get("omit_values", []):
                     omitted.append({"subject": str(subj), "property": d["property"], "value": value,
                                     "asset_id": a.asset_id, "record_index": r.record_index,
-                                    "column": headers[d["field"]]})
+                                    "column": cols[d["field"]][-1]})
                     continue
                 add(ns[d["property"]], _literal(value, pdef["datatype"]), [d["field"]])
             for o in b["object_fields"]:
@@ -277,7 +279,7 @@ def _build_facts(project: Project, assets: list[ParsedTable], mapped: dict[str, 
 
 
 def _link_facts(g: Graph, ns, evidence: list[dict], project: Project, a: ParsedTable, records: list[MappedRecord],
-                link: dict, mapping_ref: dict, headers: dict[str, str], data_base: str) -> None:
+                link: dict, mapping_ref: dict, cols: dict[str, list[str]], data_base: str) -> None:
     """연결 표: 클래스를 만들지 않고 (주어 표의 개체) —속성→ (목적 표의 개체) 관계 하나만 만든다.
     두 끝점은 같은 키 공간의 기존 개체이며(FK 검사 통과), 근거는 연결 표의 레코드다."""
     p = ns[link["property"]]
@@ -292,6 +294,7 @@ def _link_facts(g: Graph, ns, evidence: list[dict], project: Project, a: ParsedT
             "subject": str(s), "predicate": str(p), "object": o.n3(),
             "asset_id": a.asset_id, "content_sha256": a.sha256, "logical_table": a.logical_table,
             "locator": {"record_index": r.record_index,
-                        "columns": [headers[f] for f in dict.fromkeys(link["subject_fields"] + link["object_fields"])]},
+                        "columns": list(dict.fromkeys(h for f in link["subject_fields"] + link["object_fields"]
+                                                      for h in cols[f]))},
             "basis": "source_observed", "mapping": mapping_ref,
         })

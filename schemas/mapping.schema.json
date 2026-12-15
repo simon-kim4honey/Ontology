@@ -146,6 +146,29 @@
           },
           "enum_table": {
             "type": "string"
+          },
+          "qualifier": {
+            "description": "L1: 키 한정자. 다른 원천 열 값을 앞에 붙여 키를 만든다(예: 라인 + 로트 번호 → '3/LOT-101'). 공통 어휘·IRI 규칙은 그대로이고 매핑 승인 대상이다.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "header",
+              "separator"
+            ],
+            "properties": {
+              "header": {
+                "type": "string",
+                "minLength": 1
+              },
+              "separator": {
+                "enum": [
+                  "/",
+                  "-",
+                  ":",
+                  "|"
+                ]
+              }
+            }
           }
         },
         "if": {

@@ -56,7 +56,28 @@ def check_mapping(mapping: dict, core: CorePackage, extension: dict | None = Non
             issues.append(issue("TRANSFORM_TYPE_MISMATCH", f"{t}.{f}: {col['transform']}", table=t, column=f))
         if col["transform"] == "enum_lookup" and col["enum_table"] not in mapping["enum_tables"]:
             issues.append(issue("UNDEFINED_ENUM_TABLE", col["enum_table"], table=t, column=f))
-    mapped_headers = {(c["target"]["table"], c["input"]["header"]) for c in mapping["columns"]}
+    qualifiers: dict[tuple[str, str], str] = {}  # (표, 필드) → 구분자
+    for col in mapping["columns"]:
+        if "qualifier" not in col:
+            continue
+        t, f = col["target"]["table"], col["target"].get("field")
+        table = core.table(t)
+        field = next((x for x in table["fields"] if x["name"] == f), None) if table and f else None
+        if field is None or field["type"] not in ("code", "text") or col["transform"] not in ("identity", "trim"):
+            issues.append(issue("QUALIFIER_NOT_ALLOWED", f"{t}.{f}: 키 한정자는 코드·문자 필드의 그대로/공백 제거 변환에만",
+                                table=t, column=f or col["input"]["header"]))
+            continue
+        qualifiers[(t, f)] = col["qualifier"]["separator"]
+    for t, f in sorted({(c["target"]["table"], c["target"]["field"]) for c in mapping["columns"]
+                        if not is_extension_column(c)}):
+        for fk in core.table(t)["foreign_keys"] if core.table(t) else []:  # 참조하는 쪽과 받는 쪽의 키 한정자가 같아야
+            for cf, rf in zip(fk["fields"], fk["ref_fields"]):
+                if cf == f and qualifiers.get((t, cf)) != qualifiers.get((fk["ref_table"], rf)) \
+                        and any(c["target"]["table"] == fk["ref_table"] for c in mapping["columns"]):
+                    issues.append(issue("QUALIFIER_FK_MISMATCH",
+                                        f"{t}.{cf} → {fk['ref_table']}.{rf}: 키 한정자가 한쪽에만 있거나 구분자가 달라요",
+                                        table=t, column=cf))
+    mapped_headers = {(c["target"]["table"], c["input"]["header"]) for c in mapping["columns"]} | qualifier_headers(mapping)
     seen_excluded: set[tuple[str, str]] = set()
     for ex in mapping.get("excluded_columns", []):  # M1: 제외 열은 사유와 함께, 매핑한 열과 겹치면 안 됨
         key = (ex["table"], ex["header"])
@@ -134,6 +155,16 @@ def normalize_datetime(raw: str) -> str | None:
     return dt.strftime("%Y-%m-%dT%H:%M:%S") + frac + "Z"
 
 
+def source_columns(mapping: dict, table: str) -> dict[str, list[str]]:
+    """필드 → 값을 만든 원천 열(L1 키 한정자가 있으면 한정자 열 + 본 열). 근거 위치에 쓴다."""
+    return {c["target"]["field"]: ([c["qualifier"]["header"]] if "qualifier" in c else []) + [c["input"]["header"]]
+            for c in mapping["columns"] if c["target"]["table"] == table and not is_extension_column(c)}
+
+
+def qualifier_headers(mapping: dict) -> set[tuple[str, str]]:
+    return {(c["target"]["table"], c["qualifier"]["header"]) for c in mapping["columns"] if "qualifier" in c}
+
+
 def source_headers(mapping: dict, table: str) -> dict[str, str]:
     return {c["target"]["field"]: c["input"]["header"] for c in mapping["columns"]
             if c["target"]["table"] == table and not is_extension_column(c)}
@@ -156,9 +187,9 @@ def apply_mapping(parsed: ParsedTable, mapping: dict, core: CorePackage,
         return Issue("input", code, msg, table=parsed.logical_table, asset_id=parsed.asset_id, **kw)
 
     for c in all_cols:
-        if c["input"]["header"] not in parsed.headers:
-            issues.append(issue("MISSING_SOURCE_COLUMN", f"원천 헤더 없음 {c['input']['header']!r}",
-                                column=c["input"]["header"]))
+        for h in [c["input"]["header"]] + ([c["qualifier"]["header"]] if "qualifier" in c else []):
+            if h not in parsed.headers:
+                issues.append(issue("MISSING_SOURCE_COLUMN", f"원천 헤더 없음 {h!r}", column=h))
     if issues:
         return [], issues
     fields = {f["name"]: f for f in contract["fields"]}
@@ -182,6 +213,19 @@ def apply_mapping(parsed: ParsedTable, mapping: dict, core: CorePackage,
                     continue
             if value == "":
                 value = None
+            if value is not None and "qualifier" in c:  # L1: 한정자 열 값을 앞에 붙인다(예: 3/LOT-101)
+                qh, sep = c["qualifier"]["header"], c["qualifier"]["separator"]
+                q = rec[qh].strip()
+                if not q:
+                    code = "PK_MISSING" if fname in pk else "MISSING_VALUE"
+                    issues.append(issue(code, f"{fname} 키 한정자 빈 값", record_index=i, column=qh))
+                    ok = False
+                    continue
+                if sep in q:  # 구분자가 값 안에 있으면 키가 모호해진다
+                    issues.append(issue("QUALIFIER_AMBIGUOUS", f"{q!r}에 구분자 {sep!r}가 있어요", record_index=i, column=qh))
+                    ok = False
+                    continue
+                value = f"{q}{sep}{value}"
             if value is None:
                 if fdef["required"]:
                     code = "PK_MISSING" if fname in pk else "MISSING_VALUE"

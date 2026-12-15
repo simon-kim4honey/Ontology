@@ -17,7 +17,7 @@ from collections import defaultdict
 
 from foundry.compiler.emit import vocab
 from foundry.domain.packages import QUALITY_ITEMS, CorePackage
-from foundry.mapping.apply import is_extension_column, source_headers
+from foundry.mapping.apply import is_extension_column, qualifier_headers, source_headers
 
 LABELS = {"columns": "원천 열 반영률", "rows": "원천 행 반영률", "questions": "질문 대상 범위",
           "values": "값 채움률", "vocabulary": "공통 어휘 사용률"}
@@ -41,7 +41,7 @@ def score_release(core: CorePackage, assets: list, mapping: dict, evidence: list
         by_asset_cols[e["asset_id"]].update(loc["columns"])
         by_asset_rows[e["asset_id"]].add(loc["record_index"])
         by_asset_pred_rows[(e["asset_id"], e["predicate"])].add(loc["record_index"])
-    mapped = {(c["target"]["table"], c["input"]["header"]) for c in mapping["columns"]}
+    mapped = {(c["target"]["table"], c["input"]["header"]) for c in mapping["columns"]} | qualifier_headers(mapping)
     excluded = {(x["table"], x["header"]): x["reason"] for x in mapping.get("excluded_columns", [])}
     findings: list[dict] = []
     counts: dict[str, tuple[int, int]] = {}

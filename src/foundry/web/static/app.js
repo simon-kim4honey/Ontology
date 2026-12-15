@@ -127,7 +127,8 @@ function renderPackage() {
     el("td", {}, c.target.field ? colName(c.target.field) : `확장: ${c.target.extension_property}`),
     el("td", {}, c.target.table),
     el("td", {}, ({ identity: "그대로", trim: "앞뒤 공백 제거", parse_iso_datetime: "시각을 UTC로", enum_lookup: "값 변환표" })[c.transform]
-      + (c.enum_table ? ` (${c.enum_table})` : "")))));
+      + (c.enum_table ? ` (${c.enum_table})` : "")
+      + (c.qualifier ? ` · 앞에 ${c.qualifier.header} 값과 '${c.qualifier.separator}' 붙임` : "")))));
 }
 
 // --- 1. 올리기 -------------------------------------------------------------------

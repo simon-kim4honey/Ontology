@@ -32,8 +32,8 @@ def report(core, pkg):
 
 def test_all_scenarios_behave_as_expected(report):
     s = report["summary"]
-    assert (s["errors_total"], s["errors_detected"], s["detection_rate"]) == (5, 5, 1.0)
-    assert (s["controls_total"], s["controls_held"], s["control_rate"]) == (3, 3, 1.0)
+    assert (s["errors_total"], s["errors_detected"], s["detection_rate"]) == (6, 6, 1.0)  # L1 시나리오 1종 추가
+    assert (s["controls_total"], s["controls_held"], s["control_rate"]) == (5, 5, 1.0)  # L1 시나리오 2종 추가
     assert s["missed"] == []
     by = {r["id"]: r for r in report["results"]}
     assert by["line_duplicate_lot"]["outcome"] == "detected" and "PK_DUPLICATE" in by["line_duplicate_lot"]["detail"]
