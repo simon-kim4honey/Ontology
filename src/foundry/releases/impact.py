@@ -32,7 +32,16 @@ def load_view(run_dir: Path) -> dict:
     sources = [SourceInput(s["logical_table"], (run_dir / "sources" / f"{s['asset_id']}.csv").read_bytes(),
                            s["origin"], s["key_namespace"]) for s in b["manifest"]["sources"]]
     return {**b, "dir": run_dir, "coverage": opt("coverage.json"), "mapping": opt("mapping.json"),
+            "quality": opt("quality.json"),
             "extension": opt("extension.json"), "source_inputs": sources}
+
+
+def _quality_diff(new: dict | None, old: dict | None) -> dict | None:
+    """M1: 품질 점수 변화. 점수 기준(배점·기준선)이 바뀌었으면 숨기지 않고 표시한다."""
+    if new is None or old is None:
+        return None
+    return {"score": new["score"], "previous": old["score"], "delta": round(new["score"] - old["score"], 1),
+            "config_changed": new["config_sha256"] != old["config_sha256"]}
 
 
 def source_tables(view: dict) -> set[str]:
@@ -129,6 +138,7 @@ def compare(core: CorePackage, new: dict, old: dict | None, data_base: str, agai
         "graphs": {n: _graph_diff(old["graphs"].get(n), new["graphs"].get(n))
                    for n in ("ontology.ttl", "shapes.ttl", "facts.ttl")},
         "cases": len(cases),
+        "quality": _quality_diff(new.get("quality"), old.get("quality")),
         "vs_previous": [d for d in _diff_answers(core, cases, _answers(core, old_facts, old["coverage"], cases, source_tables(old)),
                                                  new_ans) if d["changed"]],
     }

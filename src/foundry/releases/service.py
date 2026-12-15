@@ -509,7 +509,7 @@ class FoundryService:
                                 (release_id, project_id, run_id, parent, f"{rel_dir}/manifest.json",
                                  f"{rel_dir}/validation.json", "pending"))
         return {"run_id": run_id, "status": result.status, "release_id": release_id,
-                "issues": [i.to_dict() for i in result.issues]}
+                "issues": [i.to_dict() for i in result.issues], "quality": result.quality}
 
     def _set_run(self, run_id: str, status: str, meta: dict | None = None) -> None:
         with self._tx():
@@ -551,7 +551,7 @@ class FoundryService:
         validation = json.loads((self.root / row["validation_ref"]).read_text(encoding="utf-8"))
         return {"id": row["id"], "parent_id": row["parent_id"], "approval_state": row["approval_state"],
                 "active": proj["active_release_id"] == release_id, "validation_status": validation["status"],
-                "manifest": new["manifest"],
+                "manifest": new["manifest"], "quality": new.get("quality"),
                 "impact": impact.compare(self.core, new, old, self.data_base, against if old else None)}
 
     def activate(self, project_id: str, release_id: str, expected_active_id: str | None, actor: str,

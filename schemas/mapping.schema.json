@@ -206,6 +206,33 @@
           }
         }
       }
+    },
+    "excluded_columns": {
+      "description": "M1: 일부러 RDF로 옮기지 않는 원천 열(사유 필수). 품질 점수의 열 반영률 분모에서 빠지고 릴리스에 기록된다.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "table",
+          "header",
+          "reason"
+        ],
+        "properties": {
+          "table": {
+            "type": "string",
+            "minLength": 1
+          },
+          "header": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 2
+          }
+        }
+      }
     }
   }
 }

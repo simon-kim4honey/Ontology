@@ -24,7 +24,8 @@
       "lot_exists": "questions/_lot_exists.rq",
       "material_lot_exists": "questions/_material_lot_exists.rq",
       "unit_exists": "questions/_unit_exists.rq"
-    }
+    },
+    "quality": "quality.json"
   },
   "content_sha256": null,
   "note": "content_sha256은 릴리스 고정 시(T1 이후) 정규화된 내용으로 계산한다. T0에서는 미고정."

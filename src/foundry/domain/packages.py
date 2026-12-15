@@ -42,6 +42,8 @@ class CorePackage:
     term_ns: dict = field(default_factory=dict)
     namespaces: dict = field(default_factory=dict)   # 접두어 → 네임스페이스(공통 포함)
     vocabularies: tuple = ()                          # (패키지 ID, 버전, 내용 해시)
+    quality: dict = field(default_factory=dict)       # M1 품질 점수 설정(기준선·배점)
+    owner: dict = field(default_factory=dict)         # 업종 표·질문 이름 → 업종 패키지 ID(공통은 없음)
 
     @property
     def package_id(self) -> str:
@@ -92,11 +94,13 @@ def load_core(root: Path | None = None, *, industry_vocabularies: bool | None = 
         texts[contract["id"]] = (root / rel).parent.joinpath(contract["query_file"]).read_text(encoding="utf-8")
     pre = {name: (root / rel).read_text(encoding="utf-8")
            for name, rel in files.get("question_preconditions", {}).items()}
+    quality = _load(root / files["quality"]) if "quality" in files else {}
+    errors += [f"quality: {e}" for e in _quality_errors(quality)] if quality else []
     if errors:
         raise PackageError("; ".join(errors))
     core = CorePackage(
         root=root, manifest=manifest, terms=terms, constraints=constraints, bindings=bindings,
-        questions=questions, query_texts=texts, precondition_texts=pre,
+        questions=questions, query_texts=texts, precondition_texts=pre, quality=quality,
         content_sha256=content_hash(root, _all_files(root)),
         questions_sha256=content_hash(root, [p for p in _all_files(root) if p.startswith("questions/")]),
     )
@@ -109,6 +113,35 @@ def load_core(root: Path | None = None, *, industry_vocabularies: bool | None = 
                 core = compose_vocabulary(core, mroot, manifest)
     _check_bindings(core)
     return core
+
+
+QUALITY_ITEMS = ("columns", "rows", "questions", "values", "vocabulary")
+
+
+def _quality_errors(q: dict) -> list[str]:
+    """M1 설정 검사. 기준선 미달 처리는 지금은 경고(warn)만 허용한다(차단 전환은 별도 승인)."""
+    errs = []
+    if q.get("schema_version") != "1":
+        errs.append("schema_version은 '1'")
+    w = q.get("weights", {})
+    if set(w) != set(QUALITY_ITEMS) or not all(isinstance(v, int) and v > 0 for v in w.values()):
+        errs.append(f"weights는 {QUALITY_ITEMS} 각각 양의 정수")
+    t = q.get("threshold")
+    if not isinstance(t, (int, float)) or not 0 <= t <= 100:
+        errs.append("threshold는 0~100")
+    if q.get("on_below") != "warn":
+        errs.append("on_below는 지금은 'warn'만")
+    for e in q.get("empty_ok", []):  # 비어 있어도 정상인 선택 필드(사유 필수)
+        if set(e) != {"table", "field", "reason"} or not all(isinstance(v, str) and v for v in e.values()):
+            errs.append("empty_ok 항목은 table·field·reason(빈 문자열 불가)")
+    cq = q.get("conditional_questions", {})
+    if not isinstance(cq, dict) or not all(isinstance(v, list) and v and all(isinstance(t, str) for t in v)
+                                           for v in cq.values()):
+        errs.append("conditional_questions는 질문 ID → 표 이름 목록(하나 이상)")
+    extra = set(q) - {"schema_version", "weights", "threshold", "on_below", "note", "empty_ok", "conditional_questions"}
+    if extra:
+        errs.append(f"알 수 없는 키 {sorted(extra)}")
+    return errs
 
 
 def compose_vocabulary(core: CorePackage, root: Path, manifest: dict) -> CorePackage:
@@ -166,7 +199,9 @@ def compose_vocabulary(core: CorePackage, root: Path, manifest: dict) -> CorePac
                    questions_sha256=hashlib.sha256((core.questions_sha256 + vocab_hash).encode()).hexdigest(),
                    term_ns={**core.term_ns, **{n: terms["namespace"] for n in new_terms}},
                    namespaces={**core.namespaces, terms["prefix"]: terms["namespace"]},
-                   vocabularies=core.vocabularies + ((pid, manifest["version"], vocab_hash),))
+                   vocabularies=core.vocabularies + ((pid, manifest["version"], vocab_hash),),
+                   owner={**core.owner, **{t["name"]: pid for t in constraints["tables"]},
+                          **{q: pid for q in questions if q not in core.questions}})
 
 
 def _all_files(root: Path) -> list[str]:

@@ -10,6 +10,7 @@ from foundry import __version__
 from foundry.compiler.compile import CompileOutput, compile_snapshot
 from foundry.domain.model import LAYERS, Issue, Project, SourceInput
 from foundry.domain.packages import CorePackage
+from foundry.quality.score import score_release
 from foundry.questions.runner import QuestionRunner
 from foundry.releases.bundle import dumps, write_bundle
 from foundry.validation.provenance import check_provenance
@@ -28,6 +29,7 @@ class RunResult:
     validation: dict
     question_results: list[dict]
     input_hash: str
+    quality: dict | None = None  # M1: 검증 통과 릴리스만
 
     def layer_issues(self, layer: str) -> list[Issue]:
         return [i for i in self.issues if i.layer == layer]
@@ -85,7 +87,9 @@ def run_pipeline(project: Project, sources: list[SourceInput], mapping: dict, co
         "questions": [{k: r[k] for k in ("case_id", "question_id", "inputs", "passed", "actual") if k in r}
                       | ({"problem": r["problem"]} if "problem" in r else {}) for r in q_results],
     }
-    return RunResult(run_id, status, out, issues, validation, q_results, input_hash)
+    quality = (score_release(core, out.assets, out.mapping, out.evidence)
+               if status == "validated" and core.quality else None)
+    return RunResult(run_id, status, out, issues, validation, q_results, input_hash, quality)
 
 
 def write_run(result: RunResult, out_root: Path, core: CorePackage, coverage: dict | None,
@@ -105,6 +109,8 @@ def write_run(result: RunResult, out_root: Path, core: CorePackage, coverage: di
                                           for e in out.evidence).encode("utf-8")
         if coverage is not None:
             files["coverage.json"] = dumps(coverage)
+        if result.quality is not None:
+            files["quality.json"] = dumps(result.quality)
 
     def manifest(artifacts: dict) -> dict:
         return {
@@ -159,6 +165,13 @@ def render_report(result: RunResult) -> str:
         lines += ["", "## 커버리지(생략된 값)", ""]
         lines += [f"- {o['subject']} {o['property']}={o['value']} (원천 {o['asset_id']}#{o['record_index']})"
                   for o in omitted]
+    q = result.quality
+    if q is not None:
+        mark = "기준 이상" if q["meets_threshold"] else "기준 미달(경고)"
+        lines += ["", "## 품질 점수", "", f"- **{q['score']}점** / 기준 {q['threshold']}점 · {mark}"]
+        lines += [f"- {i['label']}: " + (f"{i['numerator']}/{i['denominator']} ({i['points']}점)" if i["applicable"]
+                                         else "해당 없음") for i in q["items"]]
+        lines += [f"  - {f['message']}" for f in q["findings"][:10]]
     if result.question_results:
         lines += ["", "## 질문 회귀", ""]
         for r in result.question_results:

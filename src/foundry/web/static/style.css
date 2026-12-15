@@ -88,3 +88,13 @@ dd { margin: 0; overflow-wrap: anywhere; }
 .trace .edge-label { fill: var(--muted); font-size: 11px; }
 .trace .arrow { fill: var(--muted); }
 @media (max-width: 640px) { header.top, main { padding-left: 16px; padding-right: 16px; } h2 { font-size: 22px; } }
+
+/* M1 품질 점수 */
+.score-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.score { font-size: 32px; font-weight: 700; }
+.score-row { display: grid; grid-template-columns: minmax(140px, 1.2fr) 2fr minmax(90px, auto); gap: 12px;
+             align-items: center; padding: 6px 0; font-size: 14px; }
+.meter { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.meter > span { display: block; height: 100%; background: var(--accent); }
+.findings { margin: 0; padding-left: 20px; font-size: 14px; }
+@media (max-width: 560px) { .score-row { grid-template-columns: 1fr; gap: 4px; } }
