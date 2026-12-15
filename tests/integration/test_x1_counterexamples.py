@@ -38,7 +38,7 @@ def test_all_scenarios_behave_as_expected(report):
     by = {r["id"]: r for r in report["results"]}
     assert by["line_duplicate_lot"]["outcome"] == "detected" and "PK_DUPLICATE" in by["line_duplicate_lot"]["detail"]
     assert by["cross_site_same_lot"]["outcome"] == "held"  # 다른 공장 같은 로트 번호: K2 설비가 섞이지 않음
-    assert report["author"].startswith("draft:")  # 사용자 검토 대기
+    assert report["author"].startswith("approved:")  # 사용자 승인 2026-12-15
 
 
 def test_same_input_same_report(core, pkg, report):
